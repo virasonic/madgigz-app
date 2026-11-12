@@ -5,11 +5,13 @@ import { createPortal } from "react-dom";
 import { logPosterWallExport } from "@/app/(app)/profile/attendance-actions";
 import { useT } from "@/lib/i18n/LocaleProvider";
 import {
+  canShareToInstagramStories,
   renderNightStory,
   renderPosterWall,
   renderTimelineStory,
   savePosterWall,
   sharePosterWall,
+  sharePosterWallToStories,
   type StoryCopy,
   type WallFormat,
 } from "@/lib/poster-wall-export";
@@ -28,8 +30,12 @@ import type { EventItem } from "@/lib/types";
 //   night    - the most recent night spotlit with its own photos
 // The preview is the REAL exported image, re-rendered when anything changes, so
 // what you see is exactly what leaves.
+//
+// In the native apps, when Instagram is installed and the Meta app id is set,
+// a third action leads: "Instagram Stories" hands the image straight to the
+// Stories composer (native/instagram-stories); "Share…" keeps the OS sheet.
 
-type Note = "unsupported" | "failed" | null;
+type Note = "unsupported" | "failed" | "storiesFailed" | null;
 type WallContent = "posters" | "both" | "photos";
 const FILENAME = "madgigz-wall.jpg";
 
@@ -68,6 +74,7 @@ export default function PosterWallExportButton({
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [blob, setBlob] = useState<Blob | null>(null);
   const [note, setNote] = useState<Note>(null);
+  const [stories, setStories] = useState(false);
   const urlRef = useRef<string | null>(null);
   const { handleProps, sheetStyle } = useDragToDismiss(() => setOpen(false));
 
@@ -171,6 +178,18 @@ export default function PosterWallExportButton({
     };
   }, [open, format, wallContent, photosByEvent, allPhotos, ordered, count, formatDate, monthName, t]);
 
+  // Offer the direct Instagram route only where it can work (native app, app id
+  // set, Instagram installed); anything else keeps the two-button sheet.
+  useEffect(() => {
+    let cancelled = false;
+    void canShareToInstagramStories().then((ok) => {
+      if (!cancelled && ok) setStories(true);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
   // Revoke the last preview URL when the component goes away.
   useEffect(
     () => () => {
@@ -227,12 +246,28 @@ export default function PosterWallExportButton({
     finish(await savePosterWall(blob, FILENAME, t("profile.wallImageTitle")));
   }
 
+  async function onStories() {
+    if (!blob) return;
+    setNote(null);
+    const outcome = await sharePosterWallToStories(blob, FILENAME);
+    if (outcome === "shared") {
+      finish(outcome);
+      return;
+    }
+    // Instagram went missing or refused the hand-off: point at "Share…", which
+    // still lists Instagram among its targets, and stop offering the direct route.
+    setStories(false);
+    setNote("storiesFailed");
+  }
+
   const noteText =
     note === "unsupported"
       ? t("profile.wallShareUnsupported")
       : note === "failed"
         ? t("profile.wallShareFailed")
-        : null;
+        : note === "storiesFailed"
+          ? t("profile.wallStoriesFailed")
+          : null;
   const ready = Boolean(blob);
 
   return (
@@ -320,17 +355,36 @@ export default function PosterWallExportButton({
               )}
 
               <div className="mt-5 flex flex-col gap-2">
+                {stories && (
+                  <button
+                    type="button"
+                    onClick={onStories}
+                    disabled={!ready}
+                    className="flex w-full items-center justify-center gap-2 rounded-full bg-primary px-6 py-3.5 font-heading font-semibold text-foreground transition-colors hover:bg-primary-dark disabled:opacity-50"
+                  >
+                    <svg viewBox="0 0 24 24" className="h-[18px] w-[18px]" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <rect x="3" y="3" width="18" height="18" rx="5" />
+                      <circle cx="12" cy="12" r="4" />
+                      <circle cx="17.5" cy="6.5" r="0.6" fill="currentColor" />
+                    </svg>
+                    {t("profile.wallShareStories")}
+                  </button>
+                )}
                 <button
                   type="button"
                   onClick={onShare}
                   disabled={!ready}
-                  className="flex w-full items-center justify-center gap-2 rounded-full bg-primary px-6 py-3.5 font-heading font-semibold text-foreground transition-colors hover:bg-primary-dark disabled:opacity-50"
+                  className={
+                    stories
+                      ? "flex w-full items-center justify-center gap-2 rounded-full border border-muted/25 bg-background px-6 py-3.5 font-heading font-semibold text-foreground transition-colors hover:border-muted/40 disabled:opacity-50"
+                      : "flex w-full items-center justify-center gap-2 rounded-full bg-primary px-6 py-3.5 font-heading font-semibold text-foreground transition-colors hover:bg-primary-dark disabled:opacity-50"
+                  }
                 >
                   <svg viewBox="0 0 24 24" className="h-[18px] w-[18px]" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                     <path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7" />
                     <path d="M12 15V4m0 0L8 8m4-4 4 4" />
                   </svg>
-                  {t("profile.wallShareStory")}
+                  {stories ? t("profile.wallShareOther") : t("profile.wallShareStory")}
                 </button>
                 <button
                   type="button"

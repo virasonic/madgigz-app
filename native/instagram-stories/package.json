@@ -1,0 +1,21 @@
+{
+  "name": "madgigz-instagram-stories",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Local Capacitor plugin: hand the poster-wall image straight to Instagram's Stories composer (iOS URL scheme + pasteboard, Android ADD_TO_STORY intent). Native code only - the JS side lives in src/lib/instagram-stories.ts.",
+  "license": "UNLICENSED",
+  "files": [
+    "android/src/main/",
+    "android/build.gradle",
+    "ios/Sources",
+    "Package.swift"
+  ],
+  "capacitor": {
+    "ios": {
+      "src": "ios"
+    },
+    "android": {
+      "src": "android"
+    }
+  }
+}
