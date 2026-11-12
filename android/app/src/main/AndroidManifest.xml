@@ -69,6 +69,14 @@
         </provider>
     </application>
 
+    <!-- Package visibility (Android 11+): "Instagram Stories" on Share my wall
+         (#228) asks whether Instagram is installed and resolves its
+         ADD_TO_STORY intent (native/instagram-stories); both answer "no app"
+         unless the package is declared here. -->
+    <queries>
+        <package android:name="com.instagram.android" />
+    </queries>
+
     <!-- Permissions -->
 
     <uses-permission android:name="android.permission.INTERNET" />

@@ -1,4 +1,5 @@
 import supabaseImageLoader from "@/lib/image-loader";
+import { InstagramStories, metaAppId } from "@/lib/instagram-stories";
 import { isNativeApp } from "@/lib/native";
 import { bestLayout, layoutHeight, STORY_HEIGHT, STORY_WIDTH } from "@/lib/poster-wall-image";
 import type { EventItem } from "@/lib/types";
@@ -190,8 +191,24 @@ function blobToBase64(blob: Blob): Promise<string> {
   });
 }
 
+function errorCode(error: unknown): string | undefined {
+  return typeof error === "object" && error !== null ? (error as { code?: string }).code : undefined;
+}
+
 function isUnimplemented(error: unknown): boolean {
-  return typeof error === "object" && error !== null && (error as { code?: string }).code === "UNIMPLEMENTED";
+  return errorCode(error) === "UNIMPLEMENTED";
+}
+
+/**
+ * Writes the image into the app's cache directory and returns its file URI -
+ * the form both the share sheet and the Instagram hand-off take. Throws the
+ * plugin's UNIMPLEMENTED on an installed build that predates @capacitor/filesystem.
+ */
+async function writeToShellCache(blob: Blob, filename: string): Promise<string> {
+  const { Filesystem, Directory } = await import("@capacitor/filesystem");
+  const data = await blobToBase64(blob);
+  const { uri } = await Filesystem.writeFile({ path: filename, data, directory: Directory.Cache });
+  return uri;
 }
 
 /**
@@ -205,12 +222,7 @@ function isUnimplemented(error: unknown): boolean {
  */
 async function shareViaShell(blob: Blob, filename: string, title: string): Promise<WallShareOutcome | "unavailable"> {
   try {
-    const [{ Filesystem, Directory }, { Share }] = await Promise.all([
-      import("@capacitor/filesystem"),
-      import("@capacitor/share"),
-    ]);
-    const data = await blobToBase64(blob);
-    const { uri } = await Filesystem.writeFile({ path: filename, data, directory: Directory.Cache });
+    const [uri, { Share }] = await Promise.all([writeToShellCache(blob, filename), import("@capacitor/share")]);
     try {
       await Share.share({ title, files: [uri] });
       return "shared";
@@ -222,6 +234,42 @@ async function shareViaShell(blob: Blob, filename: string, title: string): Promi
     }
   } catch (error) {
     return isUnimplemented(error) ? "unavailable" : "failed";
+  }
+}
+
+/**
+ * Whether the dedicated "Instagram Stories" action can be offered: native app,
+ * Meta app id configured, and Instagram installed on this device. Any failure
+ * (a build without the plugin, a plugin error) means "no" - the generic share
+ * sheet is always there as the fallback.
+ */
+export async function canShareToInstagramStories(): Promise<boolean> {
+  if (!isNativeApp() || !metaAppId()) return false;
+  try {
+    const { value } = await InstagramStories.isAvailable();
+    return value === true;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Hands the image straight to Instagram's Stories composer (see the plugin in
+ * native/instagram-stories). "shared" means Instagram opened with the image;
+ * neither OS reports whether the fan then posted it. `unsupported` covers the
+ * cases canShareToInstagramStories would have hidden the option for, in case
+ * Instagram was removed between the check and the tap.
+ */
+export async function sharePosterWallToStories(blob: Blob, filename: string): Promise<WallShareOutcome> {
+  const appId = metaAppId();
+  if (!isNativeApp() || !appId) return "unsupported";
+  try {
+    const path = await writeToShellCache(blob, filename);
+    await InstagramStories.shareToStory({ path, sourceApplication: appId });
+    return "shared";
+  } catch (error) {
+    const code = errorCode(error);
+    return code === "UNIMPLEMENTED" || code === "UNAVAILABLE" ? "unsupported" : "failed";
   }
 }
 

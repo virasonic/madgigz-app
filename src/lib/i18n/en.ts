@@ -486,6 +486,10 @@ export const en = {
     wallShareUnsupported: "Sharing isn't available in this app version yet. Open madgigz.aurasonic.es in your browser to share it.",
     wallShareFailed: "Couldn't make the image. Check your connection and try again.",
     wallShareDownloaded: "Saved to your downloads.",
+    // Native apps only, and only when Instagram is installed (#228).
+    wallShareStories: "Instagram Stories",
+    wallShareOther: "Share…",
+    wallStoriesFailed: "Couldn't open Instagram. Try “Share…” instead.",
     wallImageTitle: "Where I've been",
     wallImageCountOne: "1 gig with MadGigz",
     wallImageCount: "{count} gigs with MadGigz",

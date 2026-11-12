@@ -52,6 +52,14 @@
 	     from inside the app; without this string iOS kills the app instead. -->
 	<key>NSPhotoLibraryAddUsageDescription</key>
 	<string>MadGigz saves your poster wall image to your Photos when you ask it to.</string>
+	<!-- "Instagram Stories" on Share my wall (#228): canOpenURL only answers
+	     truthfully for schemes listed here, so without this entry the native
+	     plugin (native/instagram-stories) reports Instagram as absent and the
+	     option stays hidden. -->
+	<key>LSApplicationQueriesSchemes</key>
+	<array>
+		<string>instagram-stories</string>
+	</array>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>UIApplicationSceneManifest</key>

@@ -31,6 +31,7 @@
     "@types/qrcode": "^1.5.6",
     "hls.js": "^1.7.0",
     "jsqr": "^1.4.0",
+    "madgigz-instagram-stories": "file:native/instagram-stories",
     "next": "16.3.0",
     "passkit-generator": "^3.5.7",
     "qrcode": "^1.5.4",
