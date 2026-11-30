@@ -87,3 +87,56 @@ export async function openExternal(url: string): Promise<void> {
   const { Browser } = await import("@capacitor/browser");
   await Browser.open({ url });
 }
+
+// The app's canvas colour, used for the strip the status bar sits on while the
+// webview is inset (below).
+const STATUS_BAR_BACKGROUND = "#0a0807";
+
+/**
+ * Navigates the MAIN webview to a Stripe-hosted page (Checkout, Connect
+ * onboarding) - i.e. somewhere we deliberately stay inside the app rather than
+ * handing off to a browser sheet (see `openExternal` and the
+ * server.allowNavigation note in capacitor.config.ts).
+ *
+ * Why this isn't just `location.href =`: on iOS the WKWebView is full-bleed, so
+ * the page paints *under* the status bar / notch, and MadGigz's own screens pad
+ * for that with env(safe-area-inset-top). Stripe's pages don't - they're built
+ * for a browser that always has chrome above them - so Checkout's back arrow
+ * lands under the clock and can't be tapped (#241). There's no injecting CSS
+ * into a cross-origin page, so instead we stop the webview overlapping the
+ * status bar for the duration of the trip: `setOverlaysWebView(false)` shifts
+ * the whole webview down natively, and Stripe's header comes with it.
+ *
+ * Android needs none of this - MainActivity already insets the WebView itself,
+ * so every page it loads is below the system bars - and the plain web has real
+ * browser chrome. Both go straight to the navigation.
+ *
+ * Restoring is deliberately NOT done here: the return trip is a full page load
+ * of our own origin (success_url / cancel_url / Stripe's own back), which
+ * remounts `NativeBridge` - and that's where overlay mode is put back, so an
+ * abandoned checkout can't strand the app in the inset layout either.
+ */
+export async function navigateToStripe(url: string): Promise<void> {
+  if (currentPlatform() === "ios") {
+    try {
+      const { StatusBar } = await import("@capacitor/status-bar");
+      await StatusBar.setBackgroundColor({ color: STATUS_BAR_BACKGROUND });
+      await StatusBar.setOverlaysWebView({ overlay: false });
+    } catch {
+      // Never block a payment on the chrome: worst case the back arrow is where
+      // it was before.
+    }
+  }
+  window.location.href = url;
+}
+
+/** Puts the webview back under the status bar after `navigateToStripe`. */
+export async function restoreStatusBarOverlay(): Promise<void> {
+  if (currentPlatform() !== "ios") return;
+  try {
+    const { StatusBar } = await import("@capacitor/status-bar");
+    await StatusBar.setOverlaysWebView({ overlay: true });
+  } catch {
+    /* no-op */
+  }
+}

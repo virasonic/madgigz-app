@@ -1,7 +1,11 @@
 "use client";
 
 import { useEffect } from "react";
-import { NATIVE_AUTH_REDIRECT, isNativeApp } from "@/lib/native";
+import {
+  NATIVE_AUTH_REDIRECT,
+  isNativeApp,
+  restoreStatusBarOverlay,
+} from "@/lib/native";
 
 // Native-shell wiring, mounted app-wide from the root layout so it's listening
 // whichever screen a sign-in was started from. A complete no-op on the web.
@@ -35,6 +39,12 @@ export default function NativeBridge() {
       // they apply uniformly across every screen - see the WindowInsets padding
       // there; iOS uses env(safe-area-inset-*) in globals.css.)
       StatusBar.setStyle({ style: Style.Light }).catch(() => {});
+      // Put the webview back under the status bar. It is only ever moved out
+      // from under it for a trip to a Stripe-hosted page (navigateToStripe in
+      // src/lib/native.ts, #241); every way back from one - success_url,
+      // cancel_url, Stripe's own back arrow - is a full load of our own origin,
+      // so restoring here covers the lot, abandoned checkouts included.
+      void restoreStatusBarOverlay();
       SplashScreen.hide().catch(() => {});
 
       const sub = await App.addListener("appUrlOpen", ({ url }) => {

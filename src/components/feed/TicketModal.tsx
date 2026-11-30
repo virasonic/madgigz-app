@@ -33,7 +33,7 @@ import { dateLocale } from "@/lib/dates";
 import { useStripeTestMode } from "@/lib/stripe-mode";
 import { useLiveEventStats } from "@/lib/realtime";
 import { useDragToDismiss } from "@/components/ui/useDragToDismiss";
-import { openExternal } from "@/lib/native";
+import { navigateToStripe, openExternal } from "@/lib/native";
 import { recordEventLinkClick } from "@/lib/track";
 import {
   fetchPublicOrganiser,
@@ -312,7 +312,7 @@ export default function TicketModal({
     }
 
     if (result.url) {
-      window.location.href = result.url;
+      void navigateToStripe(result.url);
       return;
     }
 
@@ -344,7 +344,7 @@ export default function TicketModal({
       { email: guestEmail.trim(), turnstileToken, locale }
     );
     if (result.url) {
-      window.location.href = result.url;
+      void navigateToStripe(result.url);
       return;
     }
     setBuying(false);

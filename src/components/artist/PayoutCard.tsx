@@ -8,6 +8,7 @@ import {
   startPayoutOnboarding,
 } from "@/app/(app)/profile/payout-actions";
 import { FEE_PERCENT } from "@/lib/pricing";
+import { navigateToStripe } from "@/lib/native";
 import InfoTip from "@/components/ui/InfoTip";
 import { useT } from "@/lib/i18n/LocaleProvider";
 
@@ -40,7 +41,7 @@ export default function PayoutCard({
     startTransition(async () => {
       const result = await startPayoutOnboarding();
       if (result.error) setError(result.error);
-      else if (result.url) window.location.href = result.url;
+      else if (result.url) void navigateToStripe(result.url);
     });
   }
 
