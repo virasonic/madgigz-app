@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
-import { Wordmark } from "@/components/ui/Wordmark";
 import { createClient } from "@/lib/supabase/server";
 import { fetchEvents } from "@/lib/supabase/queries";
 import { CURRENT_CITY } from "@/lib/city";
@@ -12,6 +12,8 @@ import { getServerT } from "@/lib/i18n/server";
 import type { Locale } from "@/lib/i18n/config";
 import { absoluteUrl } from "@/lib/site";
 import type { EventItem } from "@/lib/types";
+import PublicShell from "@/components/public/PublicShell";
+import PublicEventTile from "@/components/public/PublicEventTile";
 
 // The page for the search nobody was finding us with: "conciertos Madrid hoy",
 // "live music Madrid tonight" (#239, from Alex's traffic plan). Explore answers
@@ -24,6 +26,11 @@ import type { EventItem } from "@/lib/types";
 // guest-readable, outside the (app) group - no session, no bottom nav - and in
 // the sitemap. It renders per request so the date in the heading is the date
 // it is in Madrid right now, not the date of the last build.
+//
+// From lg it is the Resident Advisor shape (#242): the dated list on the left,
+// wide enough for a thumbnail per row, and a sticky rail on the right with the
+// first show of the night as a poster and the way into the app. The text the
+// crawler reads is the same at every width.
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t, locale } = await getServerT();
@@ -66,11 +73,12 @@ function dayLabel(isoDate: string, locale: Locale): string {
 
 export default async function TodayPage() {
   const supabase = await createClient();
-  const [{ t, locale }, events] = await Promise.all([
+  const [{ t, locale }, events, { data: auth }] = await Promise.all([
     getServerT(),
     // The same query Explore makes for a guest: active, upcoming, this city.
     // Cancelled shows are dropped here - a cancelled gig is not "what's on".
     fetchEvents(supabase, { activeOnly: true, city: CURRENT_CITY, upcomingOnly: true }),
+    supabase.auth.getUser(),
   ]);
 
   const today = todayInMadrid();
@@ -82,6 +90,10 @@ export default async function TodayPage() {
   // Group the week by day so the list reads as a diary, not a jumble.
   const byDay = new Map<string, EventItem[]>();
   for (const e of week) byDay.set(e.date, [...(byDay.get(e.date) ?? []), e]);
+
+  // The rail's poster: tonight's first show, else the first of the week - the
+  // one a visitor is most likely to go to.
+  const pick = tonight[0] ?? week[0] ?? null;
 
   // A schema.org ItemList of tonight's shows, each pointing at the page that
   // carries the full MusicEvent block. Tells a crawler this is a list page and
@@ -99,64 +111,70 @@ export default async function TodayPage() {
   };
 
   return (
-    <div className="pt-safe-page mx-auto flex min-h-screen w-full max-w-md flex-1 flex-col bg-background px-6 pb-12">
+    <PublicShell signedIn={Boolean(auth.user)}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(jsonLd) }} />
-      <header className="flex items-center justify-between py-2">
-        <Link href="/" aria-label={t("eventPage.homeAria")}>
-          <Wordmark width={160} className="w-28" />
-        </Link>
-        <Link href="/explore" className="font-heading text-sm text-accent">
-          {t("today.browseAll")}
-        </Link>
-      </header>
 
-      <main className="mt-6">
-        <h1 className="font-display text-3xl leading-tight text-foreground">{t("today.heading")}</h1>
-        {/* The "this is current" line: an answer engine quoting the page
-            needs a date it can trust, so it is plain text, not a tooltip. */}
-        <p className="mt-2 text-sm text-muted">{t("today.updated", { date: headingDate(today, locale) })}</p>
-        <p className="mt-4 text-sm leading-relaxed text-foreground/80">{t("today.intro")}</p>
+      <div className="mx-auto w-full max-w-md px-5 pb-6 pt-6 lg:grid lg:max-w-6xl lg:grid-cols-[minmax(0,7fr)_minmax(0,4fr)] lg:gap-16 lg:px-8 lg:pt-12">
+        <main className="min-w-0">
+          <h1 className="font-display text-3xl leading-tight text-foreground lg:text-5xl">{t("today.heading")}</h1>
+          {/* The "this is current" line: an answer engine quoting the page
+              needs a date it can trust, so it is plain text, not a tooltip. */}
+          <p className="mt-2 text-sm text-muted">{t("today.updated", { date: headingDate(today, locale) })}</p>
+          <p className="mt-4 max-w-2xl text-sm leading-relaxed text-foreground/80 lg:text-base">{t("today.intro")}</p>
 
-        <section className="mt-8">
-          <h2 className="font-heading text-lg text-foreground">
-            {t("today.tonight", { date: headingDate(today, locale) })}
-          </h2>
-          {tonight.length === 0 ? (
-            <p className="mt-3 text-sm text-muted">{t("today.nothingTonight")}</p>
-          ) : (
-            <ShowList events={tonight} locale={locale} t={t} />
-          )}
-        </section>
+          <section className="mt-8">
+            <h2 className="font-heading text-lg text-foreground lg:text-xl">
+              {t("today.tonight", { date: headingDate(today, locale) })}
+            </h2>
+            {tonight.length === 0 ? (
+              <p className="mt-3 text-sm text-muted">{t("today.nothingTonight")}</p>
+            ) : (
+              <ShowList events={tonight} locale={locale} t={t} />
+            )}
+          </section>
 
-        <section className="mt-10">
-          <h2 className="font-heading text-lg text-foreground">{t("today.thisWeek")}</h2>
-          {week.length === 0 ? (
-            <p className="mt-3 text-sm text-muted">{t("today.nothingThisWeek")}</p>
-          ) : (
-            [...byDay.entries()].map(([date, shows]) => (
-              <div key={date} className="mt-5">
-                <h3 className="font-heading text-sm uppercase tracking-wide text-muted">
-                  {dayLabel(date, locale)}
-                </h3>
-                <ShowList events={shows} locale={locale} t={t} />
-              </div>
-            ))
-          )}
-        </section>
+          <section className="mt-10">
+            <h2 className="font-heading text-lg text-foreground lg:text-xl">{t("today.thisWeek")}</h2>
+            {week.length === 0 ? (
+              <p className="mt-3 text-sm text-muted">{t("today.nothingThisWeek")}</p>
+            ) : (
+              [...byDay.entries()].map(([date, shows]) => (
+                <div key={date} className="mt-5">
+                  <h3 className="font-heading text-sm uppercase tracking-wide text-muted">
+                    {dayLabel(date, locale)}
+                  </h3>
+                  <ShowList events={shows} locale={locale} t={t} />
+                </div>
+              ))
+            )}
+          </section>
 
-        <p className="mt-12 text-center text-sm">
-          <Link href="/explore" className="font-heading text-accent underline underline-offset-2">
-            {t("today.browseAll")}
-          </Link>
-        </p>
-      </main>
-    </div>
+          <p className="mt-12 text-center text-sm lg:text-left">
+            <Link href="/explore" className="font-heading text-accent underline underline-offset-2">
+              {t("today.browseAll")}
+            </Link>
+          </p>
+        </main>
+
+        {pick && (
+          <aside className="hidden lg:sticky lg:top-24 lg:block lg:self-start">
+            <PublicEventTile event={pick} locale={locale} freeLabel={t("today.free")} priority />
+            <Link
+              href="/explore"
+              className="mt-6 block rounded-2xl bg-primary px-6 py-4 text-center font-heading text-base text-foreground transition-colors hover:bg-primary-dark"
+            >
+              {t("today.browseAll")}
+            </Link>
+          </aside>
+        )}
+      </div>
+    </PublicShell>
   );
 }
 
-// One line per show, in reading order: time, who, where, price. Everything a
-// "what's on tonight" answer needs is in the text of the line itself; the link
-// is the whole line so it works as a list on a phone.
+// One row per show, in reading order: thumbnail, time, who, where, price.
+// Everything a "what's on tonight" answer needs is in the text of the row
+// itself; the link is the whole row so it works as a list on a phone.
 function ShowList({
   events,
   locale,
@@ -170,10 +188,17 @@ function ShowList({
     <ul className="mt-3 flex flex-col divide-y divide-foreground/10">
       {events.map((e) => (
         <li key={e.id}>
-          <Link href={eventPath(e)} className="flex gap-4 py-3">
+          <Link href={eventPath(e)} className="group flex items-center gap-4 py-3">
+            <span className="relative h-14 w-14 shrink-0 overflow-hidden rounded-xl bg-surface lg:h-[4.5rem] lg:w-[4.5rem]">
+              {e.image ? (
+                <Image src={e.image} alt="" fill sizes="72px" className="object-cover" />
+              ) : (
+                <span aria-hidden="true" className="absolute inset-0" style={{ backgroundColor: e.accentColor }} />
+              )}
+            </span>
             <span className="w-12 shrink-0 font-heading text-sm text-accent">{clockTime(e.time)}</span>
             <span className="flex min-w-0 flex-1 flex-col">
-              <span className="font-heading text-base text-foreground">{e.title}</span>
+              <span className="font-heading text-base text-foreground group-hover:underline">{e.title}</span>
               <span className="text-sm text-muted">
                 {e.venue}
                 {e.venueAddress ? ` · ${e.venueAddress}` : ""}

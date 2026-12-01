@@ -111,12 +111,17 @@ export default function PublicEventActions({
   }
 
   return (
-    <div className="mt-6 flex flex-col gap-3">
-      {ticketButton()}
-
-      <Button variant="ghost" onClick={handleShare}>
-        {shareLabel ?? t("publicEvent.share")}
-      </Button>
+    <div className="mt-5 flex flex-col gap-3">
+      {/* Side by side from lg (#242): the two buttons share the width of the
+          price box they sit in, instead of stacking two full-width pills. */}
+      <div className="flex flex-col gap-3 lg:flex-row">
+        <div className="min-w-0 flex-1">{ticketButton()}</div>
+        <div className="min-w-0 flex-1">
+          <Button variant="ghost" onClick={handleShare}>
+            {shareLabel ?? t("publicEvent.share")}
+          </Button>
+        </div>
+      </div>
 
       {fallbackUrl && (
         <div className="rounded-xl bg-surface px-4 py-3">

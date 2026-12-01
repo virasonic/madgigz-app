@@ -24,3 +24,14 @@ export function movesDateIntoPast(currentDate: string, nextDate: string, now?: D
   return nextDate !== currentDate && nextDate < todayInMadrid(now);
 }
 
+
+// "Thu 10 Dec" / "jue 10 dic" - the compact form for a tile or a list row, where
+// the full weekday-and-year form of the event page would crowd the line.
+export function shortEventDate(isoDate: string, locale: Locale): string {
+  return new Date(`${isoDate}T00:00:00Z`).toLocaleDateString(dateLocale(locale), {
+    weekday: "short",
+    day: "numeric",
+    month: "short",
+    timeZone: "UTC",
+  });
+}

@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { Wordmark } from "@/components/ui/Wordmark";
 import Image from "next/image";
 import Link from "next/link";
 import {
   fetchEventGenreNames,
+  fetchEvents,
   fetchIsManuallyAttended,
   fetchPublicOrganiser,
   fetchTaggedArtistProfiles,
@@ -14,13 +14,15 @@ import { absoluteUrl, mapsUrl } from "@/lib/site";
 import { eventPath } from "@/lib/event-url";
 import { eventJsonLd, jsonLdScript } from "@/lib/event-jsonld";
 import { eventSeoDescription, eventSeoTitle } from "@/lib/event-seo";
+import { CURRENT_CITY } from "@/lib/city";
 import type { EventItem } from "@/lib/types";
 import PublicEventActions from "./PublicEventActions";
 import AttendedToggle from "./AttendedToggle";
 import FanPhotosSection from "@/components/fan-photos/FanPhotosSection";
 import { fetchFanPhotosForEvent } from "@/lib/fan-photos";
-import BackButton from "@/components/ui/BackButton";
 import ClampText from "@/components/ui/ClampText";
+import PublicShell from "@/components/public/PublicShell";
+import PublicEventTile from "@/components/public/PublicEventTile";
 import { getServerT } from "@/lib/i18n/server";
 import { dateLocale } from "@/lib/dates";
 
@@ -96,6 +98,13 @@ export async function eventMetadata(
  * The page itself, given a resolved, active show. Shared with the legacy
  * /e/<id> route (#236) so a link shared before the slug existed renders the
  * same page instead of a 404 while the SQL is still to be run.
+ *
+ * Layout (#242): a single column on a phone, as before; from lg a two-column
+ * page in the public shell - the poster sticks on the left while the facts,
+ * the price box and the ticket button sit on the right, above the fold. That
+ * is the DICE/RA shape, and the point of it is that someone arriving from a
+ * search result on a laptop sees the price and the button without scrolling
+ * past a 600px poster first.
  */
 export async function EventPageView({
   event,
@@ -105,10 +114,14 @@ export async function EventPageView({
   supabase: SupabaseClient;
 }) {
 
-  const [genres, { data: auth }, tagged] = await Promise.all([
+  const [genres, { data: auth }, tagged, upcoming] = await Promise.all([
     fetchEventGenreNames(supabase, event.id),
     supabase.auth.getUser(),
     fetchTaggedArtistProfiles(supabase, event.id),
+    // The "more gigs" grid at the foot of the page: the same query Explore
+    // makes for a guest. Public and cached by the query layer, so this is the
+    // one request Explore would have made anyway.
+    fetchEvents(supabase, { activeOnly: true, city: CURRENT_CITY, upcomingOnly: true }),
   ]);
   const signedIn = Boolean(auth.user);
   const { t, locale } = await getServerT();
@@ -150,6 +163,10 @@ export async function EventPageView({
 
   const soldOut = event.capacity - event.sold <= 0;
 
+  // Eight other live shows, soonest first, for the grid under the page. A
+  // cancelled night is not a recommendation.
+  const more = upcoming.filter((e) => e.id !== event.id && !e.cancelled).slice(0, 8);
+
   // schema.org MusicEvent (#238): the same facts the page shows, in the form
   // Google's event rich results read. Performers are the line-up, linked to a
   // profile where the act is a tagged MadGigz artist; the organiser is the
@@ -169,146 +186,163 @@ export async function EventPageView({
     soldOut,
   });
 
-  return (
-    <div className="mx-auto flex min-h-screen w-full max-w-md flex-col bg-background">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(jsonLd) }} />
-      <header className="pt-safe-page flex items-center gap-3 px-5 pb-4">
-        {/* Signed-in fans reach this from a notification, Explore or a reel, so
-            they need a way back (#feedback). A logged-out stranger arriving on a
-            shared link has no in-app history — the wordmark home link is their
-            affordance instead. */}
-        {signedIn && <BackButton />}
-        <Link href="/" aria-label={t("eventPage.homeAria")}>
-          <Wordmark width={280} className="w-28" />
-        </Link>
-        {!signedIn && (
-          <Link href="/signin" className="ml-auto font-heading text-sm text-accent">
-            {t("common.signIn")}
-          </Link>
-        )}
-      </header>
+  const sectionHeading = "mb-2 mt-8 font-heading text-sm uppercase tracking-wide text-muted";
 
-      <div className="px-5 pb-12">
-        <div className="relative aspect-[3/4] w-full overflow-hidden rounded-2xl bg-surface">
-          <Image
-            src={event.image}
-            alt={event.title}
-            fill
-            sizes="(max-width: 448px) 100vw, 448px"
-            className="object-contain"
-            priority
-          />
+  return (
+    // Signed-in fans reach this from a notification, Explore or a reel, so they
+    // get the back chip (#feedback). A logged-out stranger arriving on a shared
+    // link has no in-app history - the wordmark home link is their affordance.
+    <PublicShell signedIn={signedIn} back={signedIn}>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(jsonLd) }} />
+
+      <div className="mx-auto w-full max-w-md px-5 pb-6 pt-4 lg:grid lg:max-w-6xl lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-12 lg:px-8 lg:pt-10">
+        {/* The poster. Sticky from lg so it stays in view while the facts
+            scroll beside it; self-start keeps the sticky box the poster's own
+            height rather than stretching it to the taller column. */}
+        <div className="lg:sticky lg:top-24 lg:self-start">
+          <div className="relative aspect-[3/4] w-full overflow-hidden rounded-2xl bg-surface">
+            <Image
+              src={event.image}
+              alt={event.title}
+              fill
+              sizes="(min-width: 1024px) 480px, (max-width: 448px) 100vw, 448px"
+              className="object-contain"
+              priority
+            />
+          </div>
         </div>
 
-        {event.cancelled && (
-          <p className="mt-4 rounded-xl bg-primary/10 px-4 py-3 font-heading text-sm text-primary">
-            {t("eventPage.cancelledNotice")}
+        <div className="min-w-0">
+          {event.cancelled && (
+            <p className="mt-4 rounded-xl bg-primary/10 px-4 py-3 font-heading text-sm text-primary lg:mt-0">
+              {t("eventPage.cancelledNotice")}
+            </p>
+          )}
+
+          <h1 className="font-display mt-5 text-3xl text-foreground lg:mt-0 lg:text-5xl lg:leading-[1.05]">
+            {event.title}
+          </h1>
+          <p className="mt-1 text-base text-foreground/90 lg:mt-3 lg:text-lg">{event.artist}</p>
+          <a
+            href={mapsUrl(event.venue, event.venueAddress)}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mt-2 block text-sm text-accent lg:text-base"
+          >
+            {event.venue}
+            {event.venueAddress ? ` · ${event.venueAddress}` : ` · ${event.city}`} &rarr;
+          </a>
+          <p className="text-sm text-muted lg:text-base">
+            {formatDate(event.date, dateLocale(locale))} · {t("eventPage.doors")} {event.doors}
           </p>
-        )}
 
-        <h1 className="font-display mt-5 text-3xl text-foreground">{event.title}</h1>
-        <p className="mt-1 text-base text-foreground/90">{event.artist}</p>
-        <a
-          href={mapsUrl(event.venue, event.venueAddress)}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="mt-2 block text-sm text-accent"
-        >
-          {event.venue}
-          {event.venueAddress ? ` · ${event.venueAddress}` : ` · ${event.city}`} &rarr;
-        </a>
-        <p className="text-sm text-muted">
-          {formatDate(event.date, dateLocale(locale))} · {t("eventPage.doors")} {event.doors}
-        </p>
+          {genres.length > 0 && (
+            <div className="mt-4 flex flex-wrap gap-2">
+              {genres.map((genre) => (
+                <span
+                  key={genre}
+                  className="rounded-full bg-surface px-3 py-1 text-xs font-heading uppercase tracking-wide text-muted"
+                >
+                  {genre}
+                </span>
+              ))}
+            </div>
+          )}
 
-        {genres.length > 0 && (
-          <div className="mt-4 flex flex-wrap gap-2">
-            {genres.map((genre) => (
-              <span
-                key={genre}
-                className="rounded-full bg-surface px-3 py-1 text-xs font-heading uppercase tracking-wide text-muted"
-              >
-                {genre}
-              </span>
+          {/* The price box: price, the no-surprises line, the buttons - the
+              block DICE puts under the title and the one thing a visitor from
+              a search result needs above the fold. On a phone it is the same
+              content with the box drawn around it. */}
+          <div className="mt-6 rounded-2xl bg-surface p-5">
+            <p className="font-display text-2xl text-foreground lg:text-3xl">
+              {/* events.price is euros; pricing.ts's formatEuros takes cents, so
+                  it is the wrong tool here - it rendered a EUR14 gig as EUR0.14. */}
+              {event.price === 0 ? t("eventPage.freeEntry") : `€${event.price.toFixed(2)}`}
+            </p>
+            {!event.cancelled && !isPast && event.ticketing?.mode !== "external" && (
+              <p className="mt-1 text-xs text-muted">{t("eventPage.noFees")}</p>
+            )}
+            <PublicEventActions event={event} signedIn={signedIn} soldOut={soldOut} isPast={isPast} />
+          </div>
+
+          {signedIn && isPast && (
+            <AttendedToggle eventId={event.id} initialAttended={attendedThis} />
+          )}
+
+          {isPast && (
+            <FanPhotosSection
+              eventId={event.id}
+              photos={fanPhotos}
+              userId={auth.user?.id ?? null}
+              attended={canAddPhotos}
+            />
+          )}
+
+          {event.description && (
+            <>
+              <h2 className={sectionHeading}>{t("eventPage.about")}</h2>
+              <ClampText
+                text={event.description}
+                lines={4}
+                className="text-sm leading-relaxed text-foreground/90 lg:text-base"
+              />
+            </>
+          )}
+
+          {event.lineup.length > 0 && (
+            <>
+              <h2 className={sectionHeading}>{t("eventPage.lineup")}</h2>
+              <ol className="flex flex-col gap-1 text-sm text-foreground/90 lg:text-base">
+                {event.lineup.map((act, index) => {
+                  const profileId = lineupLinks[normName(act)];
+                  return (
+                    <li key={act}>
+                      {index + 1}.{" "}
+                      {profileId ? (
+                        <Link href={`/profile/${profileId}`} className="text-accent hover:underline">
+                          {act}
+                        </Link>
+                      ) : (
+                        act
+                      )}
+                      {index === 0 && (
+                        <span className="ml-2 text-xs text-accent">{t("ticket.headliner")}</span>
+                      )}
+                    </li>
+                  );
+                })}
+              </ol>
+            </>
+          )}
+
+          {organiser && (
+            <>
+              <h2 className={sectionHeading}>{t("eventPage.presentedBy")}</h2>
+              <Link href={`/profile/${organiser.id}`} className="text-sm text-accent hover:underline lg:text-base">
+                {organiser.name}
+              </Link>
+            </>
+          )}
+
+          <p className="mt-8 text-xs text-muted">{event.ageRestriction}</p>
+        </div>
+      </div>
+
+      {more.length > 0 && (
+        <section className="mx-auto w-full max-w-md px-5 pt-8 lg:max-w-6xl lg:px-8 lg:pt-16">
+          <div className="flex items-baseline justify-between">
+            <h2 className="font-display text-xl text-foreground lg:text-2xl">{t("eventPage.moreInMadrid")}</h2>
+            <Link href="/explore" className="font-heading text-sm text-accent hover:underline">
+              {t("eventPage.seeAll")}
+            </Link>
+          </div>
+          <div className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+            {more.map((e) => (
+              <PublicEventTile key={e.id} event={e} locale={locale} freeLabel={t("today.free")} />
             ))}
           </div>
-        )}
-
-        <p className="font-display mt-5 text-2xl text-foreground">
-          {/* events.price is euros; pricing.ts's formatEuros takes cents, so
-              it is the wrong tool here - it rendered a EUR14 gig as EUR0.14. */}
-          {event.price === 0 ? t("eventPage.freeEntry") : `€${event.price.toFixed(2)}`}
-        </p>
-
-        <PublicEventActions event={event} signedIn={signedIn} soldOut={soldOut} isPast={isPast} />
-
-        {signedIn && isPast && (
-          <AttendedToggle eventId={event.id} initialAttended={attendedThis} />
-        )}
-
-        {isPast && (
-          <FanPhotosSection
-            eventId={event.id}
-            photos={fanPhotos}
-            userId={auth.user?.id ?? null}
-            attended={canAddPhotos}
-          />
-        )}
-
-        {event.description && (
-          <>
-            <h2 className="mb-2 mt-8 font-heading text-sm uppercase tracking-wide text-muted">
-              {t("eventPage.about")}
-            </h2>
-            <ClampText
-              text={event.description}
-              lines={4}
-              className="text-sm leading-relaxed text-foreground/90"
-            />
-          </>
-        )}
-
-        {event.lineup.length > 0 && (
-          <>
-            <h2 className="mb-2 mt-8 font-heading text-sm uppercase tracking-wide text-muted">
-              {t("eventPage.lineup")}
-            </h2>
-            <ol className="flex flex-col gap-1 text-sm text-foreground/90">
-              {event.lineup.map((act, index) => {
-                const profileId = lineupLinks[normName(act)];
-                return (
-                  <li key={act}>
-                    {index + 1}.{" "}
-                    {profileId ? (
-                      <Link href={`/profile/${profileId}`} className="text-accent hover:underline">
-                        {act}
-                      </Link>
-                    ) : (
-                      act
-                    )}
-                    {index === 0 && (
-                      <span className="ml-2 text-xs text-accent">{t("ticket.headliner")}</span>
-                    )}
-                  </li>
-                );
-              })}
-            </ol>
-          </>
-        )}
-
-        {organiser && (
-          <>
-            <h2 className="mb-2 mt-8 font-heading text-sm uppercase tracking-wide text-muted">
-              {t("eventPage.presentedBy")}
-            </h2>
-            <Link href={`/profile/${organiser.id}`} className="text-sm text-accent hover:underline">
-              {organiser.name}
-            </Link>
-          </>
-        )}
-
-        <p className="mt-8 text-xs text-muted">{event.ageRestriction}</p>
-      </div>
-    </div>
+        </section>
+      )}
+    </PublicShell>
   );
 }

@@ -267,7 +267,10 @@
       "notFoundBody": "It may have been removed or cancelled. There's plenty more live music happening in Madrid.",
       "notFoundCta": "Browse gigs",
       "attendedMark": "Were you here? Add it to your wall",
-      "attendedYes": "You were here"
+      "attendedYes": "You were here",
+      "noFees": "No booking fee at checkout. The price shown is what you pay.",
+      "moreInMadrid": "More gigs in Madrid",
+      "seeAll": "See all"
     },
     "publicEvent": {
       "getTickets": "Get tickets",
@@ -304,7 +307,23 @@
       "artistBadge": "Artist",
       "haveAccount": "Already have an account?",
       "browse": "Just looking? Browse shows",
-      "today": "Live music in Madrid today"
+      "today": "Live music in Madrid today",
+      "tonightHeading": "Tonight in Madrid",
+      "upcomingHeading": "Coming up in Madrid",
+      "seeAll": "See all gigs"
+    },
+    "publicShell": {
+      "explore": "Explore",
+      "tonight": "Tonight in Madrid",
+      "forArtists": "For artists",
+      "openApp": "Open MadGigz",
+      "feed": "Browse the feed",
+      "discover": "Discover",
+      "organisers": "Organisers",
+      "legal": "Legal",
+      "appStore": "App Store",
+      "googlePlay": "Google Play",
+      "copyright": "© {year} AuraSonic SL. MadGigz is a brand of AuraSonic SL."
     },
     "today": {
       "heading": "Live music in Madrid today",
@@ -1611,7 +1630,10 @@
       "notFoundBody": "Puede que se haya eliminado o cancelado. Hay mucha más música en directo en Madrid.",
       "notFoundCta": "Explorar bolos",
       "attendedMark": "¿Estuviste aquí? Añádelo a tu muro",
-      "attendedYes": "Estuviste aquí"
+      "attendedYes": "Estuviste aquí",
+      "noFees": "Sin gastos de gestión al pagar. El precio que ves es el que pagas.",
+      "moreInMadrid": "Más bolos en Madrid",
+      "seeAll": "Ver todos"
     },
     "publicEvent": {
       "getTickets": "Conseguir entradas",
@@ -1648,7 +1670,23 @@
       "artistBadge": "Artista",
       "haveAccount": "¿Ya tienes cuenta?",
       "browse": "¿Solo mirando? Explora los bolos",
-      "today": "Conciertos hoy en Madrid"
+      "today": "Conciertos hoy en Madrid",
+      "tonightHeading": "Esta noche en Madrid",
+      "upcomingHeading": "Próximamente en Madrid",
+      "seeAll": "Ver todos los bolos"
+    },
+    "publicShell": {
+      "explore": "Explorar",
+      "tonight": "Conciertos hoy en Madrid",
+      "forArtists": "Para artistas",
+      "openApp": "Abrir MadGigz",
+      "feed": "Ver el feed",
+      "discover": "Descubre",
+      "organisers": "Organizadores",
+      "legal": "Legal",
+      "appStore": "App Store",
+      "googlePlay": "Google Play",
+      "copyright": "© {year} AuraSonic SL. MadGigz es una marca de AuraSonic SL."
     },
     "today": {
       "heading": "Conciertos hoy en Madrid",

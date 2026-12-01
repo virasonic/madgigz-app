@@ -323,6 +323,9 @@ export const es: Messages = {
     notFoundCta: "Explorar bolos",
     attendedMark: "¿Estuviste aquí? Añádelo a tu muro",
     attendedYes: "Estuviste aquí",
+    noFees: "Sin gastos de gestión al pagar. El precio que ves es el que pagas.",
+    moreInMadrid: "Más bolos en Madrid",
+    seeAll: "Ver todos",
   },
 
   publicEvent: {
@@ -363,6 +366,22 @@ export const es: Messages = {
     haveAccount: "¿Ya tienes cuenta?",
     browse: "¿Solo mirando? Explora los bolos",
     today: "Conciertos hoy en Madrid",
+    tonightHeading: "Esta noche en Madrid",
+    upcomingHeading: "Próximamente en Madrid",
+    seeAll: "Ver todos los bolos",
+  },
+  publicShell: {
+    explore: "Explorar",
+    tonight: "Conciertos hoy en Madrid",
+    forArtists: "Para artistas",
+    openApp: "Abrir MadGigz",
+    feed: "Ver el feed",
+    discover: "Descubre",
+    organisers: "Organizadores",
+    legal: "Legal",
+    appStore: "App Store",
+    googlePlay: "Google Play",
+    copyright: "© {year} AuraSonic SL. MadGigz es una marca de AuraSonic SL.",
   },
 
   today: {

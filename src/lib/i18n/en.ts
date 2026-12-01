@@ -351,6 +351,10 @@ export const en = {
     notFoundCta: "Browse gigs",
     attendedMark: "Were you here? Add it to your wall",
     attendedYes: "You were here",
+    // The price box (#242): the DICE "no surprises" line under the figure.
+    noFees: "No booking fee at checkout. The price shown is what you pay.",
+    moreInMadrid: "More gigs in Madrid",
+    seeAll: "See all",
   },
 
   publicEvent: {
@@ -391,6 +395,25 @@ export const en = {
     haveAccount: "Already have an account?",
     browse: "Just looking? Browse shows",
     today: "Live music in Madrid today",
+    // The row of real shows under the role picker (#242).
+    tonightHeading: "Tonight in Madrid",
+    upcomingHeading: "Coming up in Madrid",
+    seeAll: "See all gigs",
+  },
+  // The top bar and footer around the public pages (#242): event page,
+  // landing, /conciertos-hoy, /for-artists.
+  publicShell: {
+    explore: "Explore",
+    tonight: "Tonight in Madrid",
+    forArtists: "For artists",
+    openApp: "Open MadGigz",
+    feed: "Browse the feed",
+    discover: "Discover",
+    organisers: "Organisers",
+    legal: "Legal",
+    appStore: "App Store",
+    googlePlay: "Google Play",
+    copyright: "© {year} AuraSonic SL. MadGigz is a brand of AuraSonic SL.",
   },
 
   // /conciertos-hoy (#239): a public, guest-readable list of tonight's and
