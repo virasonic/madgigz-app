@@ -56,7 +56,7 @@ problem is mostly **outside** that shell:
 | P0 | Public event page | Phone column, no nav/footer; poster fills the fold, price and buy button below it. DICE/RA have Buy above the fold on every event. |
 | P0 | Landing, `/signin`, `/conciertos-hoy`, `/for-artists` | Same phone column. The SEO listing is a 448px text list; For Artists is the organiser pitch at phone width. |
 | P1 | 768–1023px | Phone column + floating bottom nav + scrollbar (iPad 11", half-screen windows). |
-| P1 | Gated tabs signed out | Tickets/Memories/Friends/Profile leave the shell for a full sign-in page (#211a). |
+| P2 | Sign-in signed out | The side nav already opens a modal for gated tabs (#211a); the event page's "Sign in to get tickets" button and /signin itself still leave the page. |
 | P1 | Artist profile | Header spread across 1,300px with nothing in the middle; Content tab = 2 columns of 9:16 tiles. |
 | P2 | Explore | Genre chips only (no date/price/venue), no list toggle, no price on cards, title overlaid on posters, right third unused. |
 | P2 | Feed | Card is right; actions inside the card; small floating city pill + tabs; space either side empty. |
@@ -103,7 +103,7 @@ problem is mostly **outside** that shell:
 |---|---|---|
 | A | Public shell + two-column event page + wide `/conciertos-hoy` + landing "tonight" row | M · 2–3 days |
 | B | Shell breakpoint to 768px with icon rail (closes #154) | S · 1 day |
-| C | Sign-in modal for gated tabs (#211a); Announcements dropdown (#211c) | S · 1 day |
+| C | Sign-in modal from the event page's ticket button (reuse `SignInModal`); Announcements dropdown (#211c) | S · 1 day |
 | D | Explore filters + price on cards + grid/list toggle + text under poster; profile header + 5-col grid | M · 2 days |
 | E | Feed action column outside the card + "This week" rail; wider event panel | M · 2 days |
 
