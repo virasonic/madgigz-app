@@ -1,0 +1,64 @@
+"use client";
+
+import { useEffect, useState } from "react";
+
+export interface FormStep {
+  /** The id of the <section> it scrolls to. */
+  id: string;
+  label: string;
+}
+
+// The numbered section list beside a long form on a desktop (#242 round 2),
+// the shape DICE's event editor uses: the form stays one scroll, and this
+// rail says where you are in it and jumps you to a section. Hidden below lg,
+// where the form is the phone column it always was. The active step follows
+// the section nearest the top of the viewport (IntersectionObserver, set only
+// from its callback - never synchronously in the effect body).
+export default function FormSteps({ steps }: { steps: FormStep[] }) {
+  const [active, setActive] = useState(steps[0]?.id ?? "");
+
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const hit = entries.find((e) => e.isIntersecting);
+        if (hit) setActive(hit.target.id);
+      },
+      // A band across the upper third of the viewport: a section becomes the
+      // current one as its top crosses into it.
+      { rootMargin: "-10% 0px -65% 0px", threshold: 0 }
+    );
+    steps.forEach((step) => {
+      const el = document.getElementById(step.id);
+      if (el) observer.observe(el);
+    });
+    return () => observer.disconnect();
+  }, [steps]);
+
+  return (
+    <ol className="sticky top-6 hidden flex-col gap-1 self-start lg:flex">
+      {steps.map((step, i) => {
+        const current = step.id === active;
+        return (
+          <li key={step.id}>
+            <button
+              type="button"
+              onClick={() => document.getElementById(step.id)?.scrollIntoView({ behavior: "smooth", block: "start" })}
+              className={`flex w-full items-center gap-3 rounded-full py-2 pl-1 pr-3 text-left font-heading text-sm transition-colors ${
+                current ? "text-foreground" : "text-muted hover:text-foreground"
+              }`}
+            >
+              <span
+                className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full border text-xs transition-colors ${
+                  current ? "border-primary bg-primary text-foreground" : "border-muted/30"
+                }`}
+              >
+                {i + 1}
+              </span>
+              {step.label}
+            </button>
+          </li>
+        );
+      })}
+    </ol>
+  );
+}

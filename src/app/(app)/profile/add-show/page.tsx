@@ -7,6 +7,7 @@ import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
 import DateInput from "@/components/ui/DateInput";
 import BackButton from "@/components/ui/BackButton";
+import FormSteps from "@/components/ui/FormSteps";
 import TierRowsEditor from "@/components/artist/TierRowsEditor";
 import {
   type TierRow,
@@ -416,12 +417,30 @@ export default function AddShowPage() {
 
   const payoutsReady = user.stripePayoutsReady;
 
+  // The desktop stepper's sections (#242 round 2). Same ids as the <section>s
+  // below; on a phone the form is one column and the headings are hidden.
+  const steps = [
+    { id: "basics", label: t("addShow.secBasics") },
+    { id: "when", label: t("addShow.secWhen") },
+    { id: "tickets", label: t("addShow.secTickets") },
+    { id: "look", label: t("addShow.secLook") },
+    { id: "lineup", label: t("addShow.secLineup") },
+    { id: "publish", label: t("addShow.secPublish") },
+  ];
+
   return (
-    <div className="p-4">
+    // Phone: the column it always was. From lg (#242 round 2): a DICE-shaped
+    // editor - numbered section rail on the left, the form in sections with
+    // headings on the right, capped so fields don't stretch across a monitor.
+    <div className="p-4 lg:mx-auto lg:max-w-5xl lg:px-8 lg:pt-8">
       <div className="mb-6 flex items-center gap-3">
         <BackButton />
-        <h1 className="font-display text-2xl text-foreground">{t("addShow.title")}</h1>
+        <h1 className="font-display text-2xl text-foreground lg:text-3xl">{t("addShow.title")}</h1>
       </div>
+
+      <div className="lg:grid lg:grid-cols-[12rem_minmax(0,1fr)] lg:gap-12">
+      <FormSteps steps={steps} />
+      <div className="min-w-0">
 
       {restoredFromDraft && (
         <div className="mb-6 rounded-2xl border border-accent/40 bg-accent-dark/15 p-4">
@@ -450,226 +469,253 @@ export default function AddShowPage() {
       )}
 
       <form onSubmit={handleSubmit} className="flex flex-col gap-5">
-        <Input label={t("addShow.showName")} value={name} onChange={(e) => setName(e.target.value)} error={errors.name} />
-        <div className="flex flex-col gap-1.5">
-          <span className="font-heading text-sm text-muted">{t("addShow.venue")}</span>
-          <VenuePicker
-            value={venue}
-            onChange={setVenue}
-            venues={venues}
-            error={errors.location}
-          />
-        </div>
-
-        <div className="flex flex-col gap-2">
-          <span className="font-heading text-sm text-muted">{t("addShow.genres")}</span>
-          <GenrePicker genres={allGenres} selectedIds={genreIds} onChange={setGenreIds} />
-        </div>
-        {/* Date + Time are short values — side by side at half width each so
-            they read as an app form, not full-width web fields. */}
-        <div className="grid grid-cols-2 gap-3">
-          <DateInput
-            label={t("addShow.date")}
-            value={date}
-            onChange={setDate}
-            error={errors.date}
-          />
-          <Input
-            label={t("addShow.time")}
-            type="time"
-            value={time}
-            onChange={(e) => setTime(e.target.value)}
-            error={errors.time}
-          />
-        </div>
-        {/* Capacity first — the room total the ticket types allocate within. */}
-        <div className="flex flex-col gap-1.5">
-          <Input
-            label={t("addShow.capacity")}
-            type="number"
-            min={1}
-            value={capacity}
-            onChange={(e) => setCapacity(e.target.value)}
-            error={errors.capacity}
-          />
-          <p className="text-xs text-muted">{t("addShow.capacityHint")}</p>
-        </div>
-
-        {ticketingMode === "external" ? (
-          // Sold elsewhere: no ticket types, just the price shown on the card.
-          <Input
-            label={t("addShow.price")}
-            type="number"
-            min={0}
-            value={price}
-            onChange={(e) => setPrice(e.target.value)}
-            error={errors.price}
-          />
-        ) : (
-          // Pricing IS the ticket types (#151): at least one — a single-price
-          // show is one type. Each carries its price, availability and per-order
-          // cap; the cheapest sets the "from" price on cards.
-          <div className="rounded-2xl border border-muted/15 p-3">
-            {/* No "You keep" line on a house show: there is no commission. */}
-            <TierRowsEditor
-              rows={tierRows}
-              onChange={setTierRows}
-              showNet={!(houseShow && user.role === "admin")}
+        <section id="basics" className="scroll-mt-6 flex flex-col gap-5">
+          <SectionHeading title={t("addShow.secBasics")} hint={t("addShow.secBasicsHint")} />
+          <Input label={t("addShow.showName")} value={name} onChange={(e) => setName(e.target.value)} error={errors.name} />
+          <div className="flex flex-col gap-1.5">
+            <span className="font-heading text-sm text-muted">{t("addShow.venue")}</span>
+            <VenuePicker
+              value={venue}
+              onChange={setVenue}
+              venues={venues}
+              error={errors.location}
             />
-            {errors.tiers && <p className="mt-2 text-sm text-danger">{errors.tiers}</p>}
           </div>
-        )}
 
-        <div className="flex flex-col gap-1.5">
-          <span className="font-heading text-sm text-muted">{t("addShow.poster")}</span>
-          <button
-            type="button"
-            onClick={() => fileInputRef.current?.click()}
-            className="overflow-hidden rounded-2xl border border-dashed border-muted/30 text-center text-sm text-muted"
-          >
-            {posterPreview ? (
-              // eslint-disable-next-line @next/next/no-img-element -- local blob preview only
-              <img src={posterPreview} alt={t("addShow.posterAlt")} className="h-40 w-full object-cover" />
-            ) : (
-              <span className="block px-4 py-6">{t("addShow.tapPoster")}</span>
-            )}
-          </button>
-          <input
-            ref={fileInputRef}
-            type="file"
-            accept="image/*"
-            className="hidden"
-            onChange={handlePosterChange}
-          />
-        </div>
-
-        <div className="flex flex-col gap-2">
-          <span className="font-heading text-sm text-muted">{t("addShow.accentColor")}</span>
-          <div className="flex gap-3">
-            {ACCENT_SWATCHES.map((swatch) => (
-              <button
-                key={swatch.value}
-                type="button"
-                onClick={() => setAccentColor(swatch.value)}
-                aria-label={t(swatch.nameKey)}
-                className={`h-9 w-9 rounded-full ${
-                  accentColor === swatch.value ? "ring-2 ring-foreground ring-offset-2 ring-offset-background" : ""
-                }`}
-                style={{ backgroundColor: swatch.value }}
-              />
-            ))}
+          <div className="flex flex-col gap-2">
+            <span className="font-heading text-sm text-muted">{t("addShow.genres")}</span>
+            <GenrePicker genres={allGenres} selectedIds={genreIds} onChange={setGenreIds} />
           </div>
-        </div>
-
-        <div className="flex flex-col gap-2">
-          <span className="font-heading text-sm text-muted">{t("addShow.lineup")}</span>
-          <LineupEditor
-            entries={lineup}
-            onChange={setLineup}
-            artists={artists}
-            // A house show has no owner, so the admin can be tagged on it.
-            excludeProfileId={
-              houseShow && user.role === "admin" && ticketingMode === "internal"
-                ? undefined
-                : user.id
-            }
-          />
-          <p className="text-xs text-muted">{t("addShow.lineupHint")}</p>
-          {errors.lineup && <p className="text-sm text-danger">{errors.lineup}</p>}
-        </div>
-
-        <div className="flex flex-col gap-1.5">
-          <label htmlFor="description" className="font-heading text-sm text-muted">
-            {t("addShow.description")}
-          </label>
-          <textarea
-            id="description"
-            value={description}
-            onChange={(e) => setDescription(e.target.value)}
-            rows={4}
-            className={`w-full rounded-2xl border bg-surface px-4 py-3.5 text-foreground placeholder:text-muted/60 focus:outline-none focus:ring-2 focus:ring-primary ${
-              errors.description ? "border-danger" : "border-muted/20"
-            }`}
-          />
-          {errors.description && <p className="text-sm text-danger">{errors.description}</p>}
-        </div>
-
-        <div className="flex flex-col gap-2">
-          <span className="font-heading text-sm text-muted">{t("addShow.ticketing")}</span>
-          <div className="flex gap-2 rounded-full bg-surface p-1">
-            <button
-              type="button"
-              onClick={() => setTicketingMode("internal")}
-              className={`flex-1 rounded-full py-2 text-sm font-heading ${
-                ticketingMode === "internal" ? "bg-primary text-foreground" : "text-muted"
-              }`}
-            >
-              {t("addShow.sellThrough")}
-            </button>
-            <button
-              type="button"
-              onClick={() => setTicketingMode("external")}
-              className={`flex-1 rounded-full py-2 text-sm font-heading ${
-                ticketingMode === "external" ? "bg-primary text-foreground" : "text-muted"
-              }`}
-            >
-              {t("addShow.externalLink")}
-            </button>
-          </div>
-          {user.role === "admin" && ticketingMode === "internal" && (
-            <label className="flex items-start gap-3 rounded-2xl bg-surface p-4">
-              <input
-                type="checkbox"
-                checked={houseShow}
-                onChange={(e) => setHouseShow(e.target.checked)}
-                className="mt-1 h-4 w-4 accent-primary"
-              />
-              <span className="text-sm text-foreground">
-                {t("organiserForm.houseShow")}
-                <span className="mt-1 block text-xs text-muted">
-                  {t("organiserForm.houseShowHint")}
-                </span>
-              </span>
-            </label>
-          )}
-          {!payoutsReady && ticketingMode === "internal" && !houseShow && (
-            <p className="text-xs text-muted">{t("addShow.freeNote")}</p>
-          )}
-          {ticketingMode === "external" && (
+        </section>
+        <section id="when" className="scroll-mt-6 flex flex-col gap-5 lg:mt-6">
+          <SectionHeading title={t("addShow.secWhen")} hint={t("addShow.secWhenHint")} />
+          {/* Date + Time are short values — side by side at half width each so
+              they read as an app form, not full-width web fields. */}
+          <div className="grid grid-cols-2 gap-3">
+            <DateInput
+              label={t("addShow.date")}
+              value={date}
+              onChange={setDate}
+              error={errors.date}
+            />
             <Input
-              label={t("addShow.ticketingLink")}
-              placeholder={t("addShow.ticketingLinkPlaceholder")}
-              value={externalUrl}
-              onChange={(e) => setExternalUrl(e.target.value)}
-              error={errors.externalUrl}
+              label={t("addShow.time")}
+              type="time"
+              value={time}
+              onChange={(e) => setTime(e.target.value)}
+              error={errors.time}
             />
+          </div>
+          {/* Capacity first — the room total the ticket types allocate within. */}
+          <div className="flex flex-col gap-1.5">
+            <Input
+              label={t("addShow.capacity")}
+              type="number"
+              min={1}
+              value={capacity}
+              onChange={(e) => setCapacity(e.target.value)}
+              error={errors.capacity}
+            />
+            <p className="text-xs text-muted">{t("addShow.capacityHint")}</p>
+          </div>
+        </section>
+        <section id="tickets" className="scroll-mt-6 flex flex-col gap-5 lg:mt-6">
+          <SectionHeading title={t("addShow.secTickets")} hint={t("addShow.secTicketsHint")} />
+          <div className="flex flex-col gap-2">
+            <span className="font-heading text-sm text-muted">{t("addShow.ticketing")}</span>
+            <div className="flex gap-2 rounded-full bg-surface p-1">
+              <button
+                type="button"
+                onClick={() => setTicketingMode("internal")}
+                className={`flex-1 rounded-full py-2 text-sm font-heading ${
+                  ticketingMode === "internal" ? "bg-primary text-foreground" : "text-muted"
+                }`}
+              >
+                {t("addShow.sellThrough")}
+              </button>
+              <button
+                type="button"
+                onClick={() => setTicketingMode("external")}
+                className={`flex-1 rounded-full py-2 text-sm font-heading ${
+                  ticketingMode === "external" ? "bg-primary text-foreground" : "text-muted"
+                }`}
+              >
+                {t("addShow.externalLink")}
+              </button>
+            </div>
+            {user.role === "admin" && ticketingMode === "internal" && (
+              <label className="flex items-start gap-3 rounded-2xl bg-surface p-4">
+                <input
+                  type="checkbox"
+                  checked={houseShow}
+                  onChange={(e) => setHouseShow(e.target.checked)}
+                  className="mt-1 h-4 w-4 accent-primary"
+                />
+                <span className="text-sm text-foreground">
+                  {t("organiserForm.houseShow")}
+                  <span className="mt-1 block text-xs text-muted">
+                    {t("organiserForm.houseShowHint")}
+                  </span>
+                </span>
+              </label>
+            )}
+            {!payoutsReady && ticketingMode === "internal" && !houseShow && (
+              <p className="text-xs text-muted">{t("addShow.freeNote")}</p>
+            )}
+            {ticketingMode === "external" && (
+              <Input
+                label={t("addShow.ticketingLink")}
+                placeholder={t("addShow.ticketingLinkPlaceholder")}
+                value={externalUrl}
+                onChange={(e) => setExternalUrl(e.target.value)}
+                error={errors.externalUrl}
+              />
+            )}
+          </div>
+
+          {ticketingMode === "external" ? (
+            // Sold elsewhere: no ticket types, just the price shown on the card.
+            <Input
+              label={t("addShow.price")}
+              type="number"
+              min={0}
+              value={price}
+              onChange={(e) => setPrice(e.target.value)}
+              error={errors.price}
+            />
+          ) : (
+            // Pricing IS the ticket types (#151): at least one — a single-price
+            // show is one type. Each carries its price, availability and per-order
+            // cap; the cheapest sets the "from" price on cards.
+            <div className="rounded-2xl border border-muted/15 p-3">
+              {/* No "You keep" line on a house show: there is no commission. */}
+              <TierRowsEditor
+                rows={tierRows}
+                onChange={setTierRows}
+                showNet={!(houseShow && user.role === "admin")}
+              />
+              {errors.tiers && <p className="mt-2 text-sm text-danger">{errors.tiers}</p>}
+            </div>
           )}
-        </div>
+        </section>
+        <section id="look" className="scroll-mt-6 flex flex-col gap-5 lg:mt-6">
+          <SectionHeading title={t("addShow.secLook")} hint={t("addShow.secLookHint")} />
+          <div className="flex flex-col gap-1.5">
+            <span className="font-heading text-sm text-muted">{t("addShow.poster")}</span>
+            <button
+              type="button"
+              onClick={() => fileInputRef.current?.click()}
+              className="overflow-hidden rounded-2xl border border-dashed border-muted/30 text-center text-sm text-muted"
+            >
+              {posterPreview ? (
+                // eslint-disable-next-line @next/next/no-img-element -- local blob preview only
+                <img src={posterPreview} alt={t("addShow.posterAlt")} className="h-40 w-full object-cover" />
+              ) : (
+                <span className="block px-4 py-6">{t("addShow.tapPoster")}</span>
+              )}
+            </button>
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="image/*"
+              className="hidden"
+              onChange={handlePosterChange}
+            />
+          </div>
 
-        <PublishPicker
-          mode={publishMode}
-          onModeChange={setPublishMode}
-          date={publishDate}
-          time={publishTime}
-          onDateChange={setPublishDate}
-          onTimeChange={setPublishTime}
-          error={errors.publish}
-          inputClassName="w-full rounded-2xl border border-muted/20 bg-surface px-4 py-3.5 text-foreground focus:outline-none focus:ring-2 focus:ring-primary"
-          labels={{
-            heading: t("addShow.publish"),
-            now: t("addShow.publishNow"),
-            nowHint: t("addShow.publishNowHint"),
-            later: t("addShow.publishLater"),
-            laterHint: t("addShow.publishLaterHint"),
-            date: t("addShow.publishDate"),
-            time: t("addShow.publishTime"),
-          }}
-        />
+          <div className="flex flex-col gap-2">
+            <span className="font-heading text-sm text-muted">{t("addShow.accentColor")}</span>
+            <div className="flex gap-3">
+              {ACCENT_SWATCHES.map((swatch) => (
+                <button
+                  key={swatch.value}
+                  type="button"
+                  onClick={() => setAccentColor(swatch.value)}
+                  aria-label={t(swatch.nameKey)}
+                  className={`h-9 w-9 rounded-full ${
+                    accentColor === swatch.value ? "ring-2 ring-foreground ring-offset-2 ring-offset-background" : ""
+                  }`}
+                  style={{ backgroundColor: swatch.value }}
+                />
+              ))}
+            </div>
+          </div>
+        </section>
+        <section id="lineup" className="scroll-mt-6 flex flex-col gap-5 lg:mt-6">
+          <SectionHeading title={t("addShow.secLineup")} hint={t("addShow.secLineupHint")} />
+          <div className="flex flex-col gap-2">
+            <span className="font-heading text-sm text-muted">{t("addShow.lineup")}</span>
+            <LineupEditor
+              entries={lineup}
+              onChange={setLineup}
+              artists={artists}
+              // A house show has no owner, so the admin can be tagged on it.
+              excludeProfileId={
+                houseShow && user.role === "admin" && ticketingMode === "internal"
+                  ? undefined
+                  : user.id
+              }
+            />
+            <p className="text-xs text-muted">{t("addShow.lineupHint")}</p>
+            {errors.lineup && <p className="text-sm text-danger">{errors.lineup}</p>}
+          </div>
 
-        <Button type="submit" className="mt-2" disabled={submitting}>
-          {submitting ? t("addShow.submitting") : t("addShow.submit")}
-        </Button>
+          <div className="flex flex-col gap-1.5">
+            <label htmlFor="description" className="font-heading text-sm text-muted">
+              {t("addShow.description")}
+            </label>
+            <textarea
+              id="description"
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+              rows={4}
+              className={`w-full rounded-2xl border bg-surface px-4 py-3.5 text-foreground placeholder:text-muted/60 focus:outline-none focus:ring-2 focus:ring-primary ${
+                errors.description ? "border-danger" : "border-muted/20"
+              }`}
+            />
+            {errors.description && <p className="text-sm text-danger">{errors.description}</p>}
+          </div>
+        </section>
+        <section id="publish" className="scroll-mt-6 flex flex-col gap-5 lg:mt-6">
+          <SectionHeading title={t("addShow.secPublish")} hint={t("addShow.secPublishHint")} />
+          <PublishPicker
+            mode={publishMode}
+            onModeChange={setPublishMode}
+            date={publishDate}
+            time={publishTime}
+            onDateChange={setPublishDate}
+            onTimeChange={setPublishTime}
+            error={errors.publish}
+            inputClassName="w-full rounded-2xl border border-muted/20 bg-surface px-4 py-3.5 text-foreground focus:outline-none focus:ring-2 focus:ring-primary"
+            labels={{
+              heading: t("addShow.publish"),
+              now: t("addShow.publishNow"),
+              nowHint: t("addShow.publishNowHint"),
+              later: t("addShow.publishLater"),
+              laterHint: t("addShow.publishLaterHint"),
+              date: t("addShow.publishDate"),
+              time: t("addShow.publishTime"),
+            }}
+          />
+
+          <Button type="submit" className="mt-2" disabled={submitting}>
+            {submitting ? t("addShow.submitting") : t("addShow.submit")}
+          </Button>
+        </section>
       </form>
+      </div>
+      </div>
+    </div>
+  );
+}
+
+// A section's heading on the desktop editor: hidden on a phone, where the
+// form reads top to bottom as one column and the labels carry it.
+function SectionHeading({ title, hint }: { title: string; hint: string }) {
+  return (
+    <div className="hidden lg:block">
+      <h2 className="font-display text-xl text-foreground">{title}</h2>
+      <p className="mt-1 text-sm text-muted">{hint}</p>
     </div>
   );
 }

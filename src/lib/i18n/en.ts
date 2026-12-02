@@ -1020,6 +1020,20 @@ export const en = {
   },
 
   addShow: {
+    // The desktop editor's sections (#242 round 2): the stepper rail and the
+    // heading over each group. A phone never shows them.
+    secBasics: "Basics",
+    secBasicsHint: "The name, where it is and what it sounds like.",
+    secWhen: "When",
+    secWhenHint: "The date, doors and how many people fit.",
+    secTickets: "Tickets",
+    secTicketsHint: "How you sell them and what they cost.",
+    secLook: "Poster & look",
+    secLookHint: "What fans see on the card and the reel.",
+    secLineup: "Line-up & description",
+    secLineupHint: "Who's playing and what the night is.",
+    secPublish: "Publish",
+    secPublishHint: "Live now, or at a time you pick.",
     // Scheduled publishing (#204)
     publish: "When should it go live?",
     publishNow: "Now",

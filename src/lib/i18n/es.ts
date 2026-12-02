@@ -969,6 +969,18 @@ export const es: Messages = {
   },
 
   addShow: {
+    secBasics: "Lo básico",
+    secBasicsHint: "El nombre, dónde es y cómo suena.",
+    secWhen: "Cuándo",
+    secWhenHint: "La fecha, la apertura de puertas y el aforo.",
+    secTickets: "Entradas",
+    secTicketsHint: "Cómo las vendes y cuánto cuestan.",
+    secLook: "Cartel y estilo",
+    secLookHint: "Lo que ven los fans en la tarjeta y en el reel.",
+    secLineup: "Artistas y descripción",
+    secLineupHint: "Quién toca y qué es la noche.",
+    secPublish: "Publicar",
+    secPublishHint: "Ahora, o a la hora que elijas.",
     // Publicación programada (#204)
     publish: "¿Cuándo se publica?",
     publishNow: "Ahora",

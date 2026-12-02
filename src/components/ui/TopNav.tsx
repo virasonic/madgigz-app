@@ -121,11 +121,14 @@ export default function TopNav({
   ];
 
   // Staff and pro shortcuts, gated server-side regardless (requireAdmin /
-  // requirePro) - these are conveniences, not the control. English on purpose:
-  // the admin panel is English-only by design, and so is the pro panel's name.
-  if (role === "admin") primary.push({ href: "/admin", label: "Admin panel", icon: ShieldIcon });
-  if (role === "analyst") primary.push({ href: "/exports", label: "Exports", icon: ShieldIcon });
-  if (isPro) primary.push({ href: "/pro", label: "Pro panel", icon: ShieldIcon });
+  // requirePro) - these are conveniences, not the control. They sit on the
+  // right as shield icons rather than in the tab row, where two more words
+  // wrapped the bar at lg (#feedback). English on purpose: the admin panel is
+  // English-only by design, and so is the pro panel's name.
+  const staff: NavItem[] = [];
+  if (role === "admin") staff.push({ href: "/admin", label: "Admin panel", icon: ShieldIcon });
+  if (role === "analyst") staff.push({ href: "/exports", label: "Exports", icon: ShieldIcon });
+  if (isPro) staff.push({ href: "/pro", label: "Pro panel", icon: ShieldIcon });
 
   // Approved artists get the create-a-gig action as a pill - the same full gate
   // the feed "+" uses (artist-capable AND approved); the add-show page still
@@ -166,7 +169,7 @@ export default function TopNav({
                   title={item.label}
                   aria-label={item.label}
                   aria-current={active ? "page" : undefined}
-                  className={`flex items-center justify-center rounded-full font-heading text-sm transition-colors lg:px-3 lg:py-2 ${
+                  className={`flex items-center justify-center whitespace-nowrap rounded-full font-heading text-sm transition-colors lg:px-3 lg:py-2 ${
                     active ? "bg-surface text-primary" : "text-muted hover:bg-surface hover:text-foreground"
                   } h-10 w-10 lg:h-auto lg:w-auto`}
                 >
@@ -180,7 +183,7 @@ export default function TopNav({
                 href="/profile/add-show"
                 title={t("profile.addShow")}
                 aria-label={t("profile.addShow")}
-                className="ml-1 flex h-10 w-10 items-center justify-center rounded-full bg-primary text-foreground transition-colors hover:bg-primary-dark lg:h-auto lg:w-auto lg:gap-1.5 lg:px-3 lg:py-2 lg:font-heading lg:text-sm"
+                className="ml-1 flex h-10 w-10 items-center justify-center whitespace-nowrap rounded-full bg-primary text-foreground transition-colors hover:bg-primary-dark lg:h-auto lg:w-auto lg:gap-1.5 lg:px-3 lg:py-2 lg:font-heading lg:text-sm"
               >
                 {PlusIcon(false)}
                 <span className="hidden lg:inline">{t("profile.addShow")}</span>
@@ -200,7 +203,7 @@ export default function TopNav({
                   onChange={(e) => runSearch(e.target.value)}
                   placeholder={t("explore.searchPlaceholder")}
                   aria-label={t("explore.searchPlaceholder")}
-                  className="w-52 rounded-full border border-muted/20 bg-surface py-2 pl-9 pr-3 text-sm text-foreground placeholder:text-muted/60 focus:outline-none focus:ring-2 focus:ring-primary xl:w-64"
+                  className="w-44 rounded-full border border-muted/20 bg-surface py-2 pl-9 pr-3 text-sm text-foreground placeholder:text-muted/60 focus:outline-none focus:ring-2 focus:ring-primary xl:w-64"
                 />
               </div>
             </form>
@@ -218,6 +221,17 @@ export default function TopNav({
               </>
             ) : (
               <>
+                {staff.map((item) => (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    title={item.label}
+                    aria-label={item.label}
+                    className={iconButton(pathname.startsWith(item.href))}
+                  >
+                    {item.icon(pathname.startsWith(item.href))}
+                  </Link>
+                ))}
                 {/* "From MadGigz" announcements: an action, not a destination
                     (the href carries a query the pathname never has, so it is
                     never active). FeedClient reads ?panel= and drops the panel
