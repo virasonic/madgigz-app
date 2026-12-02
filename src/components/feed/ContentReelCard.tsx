@@ -214,8 +214,9 @@ export default function ContentReelCard({
 
       {/* z-10 keeps this rail above the caption block below - that block is
           full-width and comes later in the DOM, so without this it paints on
-          top and swallows every tap on Like/Share. */}
-      <div className="absolute bottom-24 right-4 z-10 flex flex-col items-center gap-6">
+          top and swallows every tap on Like/Share. From xl the feed renders
+          the same three controls beside the card instead (#242 phase E). */}
+      <div className="absolute bottom-24 right-4 z-10 flex flex-col items-center gap-6 xl:hidden">
         {/* Stays in the rail, unchanged - a reel is scrolled full-screen, so
             its controls belong on the edge rather than in a sheet. */}
         <LikeButton event={event} liked={liked} onToggle={onToggleLike} />

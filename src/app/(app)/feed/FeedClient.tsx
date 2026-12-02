@@ -5,6 +5,9 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import TicketModal from "@/components/feed/TicketModal";
 import EventRow from "@/components/feed/EventRow";
+import LikeButton from "@/components/feed/LikeButton";
+import ShareEventButton from "@/components/feed/ShareEventButton";
+import ReportButton from "@/components/feed/ReportButton";
 import ContentReelCard from "@/components/feed/ContentReelCard";
 import AnnouncementCard from "@/components/feed/AnnouncementCard";
 import FeedIntroCard from "@/components/feed/FeedIntroCard";
@@ -615,9 +618,14 @@ export default function FeedClient({
                   // the very next reel instead of coasting past several - Android
                   // Chrome otherwise honours snap-mandatory only loosely on a fast
                   // flick, where iOS Safari is naturally stickier.
-                  className="h-full w-full snap-start snap-always md:flex md:items-center md:justify-center"
+                  // From xl (#242 phase E) the snap item is a 1fr/auto/1fr grid:
+                  // the card stays centred and the like/share column sits in
+                  // the right-hand track, outside the video, TikTok-web style.
+                  // The card also grows to the pane height there instead of
+                  // the 26rem cap, with a little air top and bottom.
+                  className="h-full w-full snap-start snap-always md:flex md:items-center md:justify-center xl:grid xl:grid-cols-[1fr_auto_1fr]"
                 >
-                  <div className="h-full w-full overflow-hidden md:aspect-[9/16] md:h-[min(100%,calc(26rem*16/9))] md:w-auto md:rounded-2xl">
+                  <div className="h-full w-full overflow-hidden md:aspect-[9/16] md:h-[min(100%,calc(26rem*16/9))] md:w-auto md:rounded-2xl xl:col-start-2 xl:h-[calc(100%-2rem)]">
                   {entry.event ? (
                     <ContentReelCard
                       post={entry.post}
@@ -645,6 +653,17 @@ export default function FeedClient({
                     />
                   )}
                   </div>
+                  {entry.event && (
+                    <div className="hidden xl:col-start-3 xl:flex xl:flex-col xl:items-center xl:gap-6 xl:self-end xl:justify-self-start xl:pb-12 xl:pl-5">
+                      <LikeButton
+                        event={entry.event}
+                        liked={savedIds.includes(entry.event.id)}
+                        onToggle={() => handleToggleLike(entry.event!.id)}
+                      />
+                      <ShareEventButton event={entry.event} />
+                      <ReportButton contentPostId={entry.post.id} />
+                    </div>
+                  )}
                 </div>
               ))}
             </div>
@@ -653,11 +672,10 @@ export default function FeedClient({
                 right edge of the centred 26rem card; snaps one reel per click.
                 pointer-events-none on the column so its empty space never
                 blocks a tap or scroll on the card behind it. Trackpad scroll
-                is unaffected. */}
-            <div
-              className="pointer-events-none absolute left-1/2 top-1/2 z-10 hidden -translate-y-1/2 flex-col gap-3 md:flex"
-              style={{ marginLeft: "13.5rem" }}
-            >
+                is unaffected. From xl the card's width follows the pane height,
+                so the fixed offset no longer lands beside it: the arrows dock
+                to the pane's right edge instead, where TikTok keeps them. */}
+            <div className="pointer-events-none absolute left-1/2 top-1/2 z-10 ml-[13.5rem] hidden -translate-y-1/2 flex-col gap-3 md:flex xl:left-auto xl:right-6 xl:ml-0">
               <button
                 type="button"
                 onClick={() => scrollFeed(-1)}
@@ -698,6 +716,32 @@ export default function FeedClient({
           </div>
         )}
         </div>
+
+        {/* xl (#242 phase E): the This Week list rides alongside For You as a
+            right-hand rail, so the week's shows are a glance away while the
+            reel plays. It is the same groups the tab renders; the tab stays
+            for phones and narrower desktops. */}
+        {pane === "forYou" && (
+          <aside className="hidden w-80 shrink-0 flex-col border-l border-muted/15 xl:flex">
+            <h2 className="px-5 pb-3 pt-5 font-display text-xl text-foreground">{t("feed.thisWeek")}</h2>
+            <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-6">
+              {weeklyGroups.length === 0 ? (
+                <p className="text-sm text-muted">{t("feed.emptyThisWeek")}</p>
+              ) : (
+                weeklyGroups.map(([day, dayEvents]) => (
+                  <div key={day} className="mb-5">
+                    <h3 className="mb-2 font-heading text-xs uppercase tracking-wide text-muted">{day}</h3>
+                    <div className="flex flex-col gap-2">
+                      {dayEvents.map((event) => (
+                        <EventRow key={event.id} event={event} onOpen={() => ticketModal.open(event)} />
+                      ))}
+                    </div>
+                  </div>
+                ))
+              )}
+            </div>
+          </aside>
+        )}
       </div>
 
       {activeEvent && (

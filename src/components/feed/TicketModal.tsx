@@ -371,7 +371,7 @@ export default function TicketModal({
       onClick={onClose}
     >
       <div
-        className="max-h-[88vh] w-full max-w-md overflow-y-auto rounded-t-3xl bg-surface p-6 pb-10 md:h-full md:max-h-none md:max-w-lg md:rounded-none md:rounded-l-3xl md:pb-6"
+        className="max-h-[88vh] w-full max-w-md overflow-y-auto rounded-t-3xl bg-surface p-6 pb-10 md:h-full md:max-h-none md:max-w-lg md:rounded-none md:rounded-l-3xl md:pb-6 xl:max-w-[44vw] xl:px-8"
         style={sheetStyle}
         onClick={(e) => e.stopPropagation()}
       >
@@ -385,7 +385,10 @@ export default function TicketModal({
         >
           <div className="h-1 w-10 rounded-full bg-muted/30" />
         </div>
-        <div className="sticky top-0 z-10 -mx-6 -mt-6 mb-1 hidden items-center bg-surface px-6 pb-3 pt-5 md:flex">
+        {/* -top-6 matches the -mt-6: the bar's flow position is the panel's
+            top edge, inside the padding, and a sticky offset of 0 would pin it
+            24px lower than that - over the first line of whatever follows. */}
+        <div className="sticky -top-6 z-10 -mx-6 -mt-6 mb-1 hidden items-center bg-surface px-6 pb-3 pt-5 md:flex">
           <button
             type="button"
             onClick={onClose}
@@ -437,8 +440,11 @@ export default function TicketModal({
             </Button>
           </div>
         ) : (
-          <>
-            <div className="relative mb-4 aspect-[3/4] w-full overflow-hidden rounded-2xl bg-background">
+          // From xl (#242 phase E) the panel is wide enough for the poster
+          // and the facts side by side: poster left and sticky, everything
+          // else - title, tabs, tiers, buy - in the right column.
+          <div className="xl:grid xl:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] xl:gap-8">
+            <div className="relative mb-4 aspect-[3/4] w-full overflow-hidden rounded-2xl bg-background xl:sticky xl:top-12 xl:mb-0 xl:self-start">
               <Image
                 src={event.image}
                 alt={event.title}
@@ -447,6 +453,7 @@ export default function TicketModal({
                 className="object-contain"
               />
             </div>
+            <div className="min-w-0">
 
             {/* Like and share both live here rather than on the cards behind
                 it. This sheet is the one place every route into an event
@@ -923,7 +930,8 @@ export default function TicketModal({
                 </Button>
               </div>
             )}
-          </>
+            </div>
+          </div>
         )}
       </div>
     </div>
