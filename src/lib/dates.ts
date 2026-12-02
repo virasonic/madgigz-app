@@ -35,3 +35,45 @@ export function shortEventDate(isoDate: string, locale: Locale): string {
     timeZone: "UTC",
   });
 }
+
+function addDays(iso: string, days: number): string {
+  const d = new Date(`${iso}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + days);
+  return d.toISOString().slice(0, 10);
+}
+
+// The Friday-to-Sunday a "This weekend" chip means, as inclusive YYYY-MM-DD
+// bounds. Monday to Thursday it is the coming weekend; from Friday it is the
+// one already under way, starting today so a Saturday visitor still sees
+// tonight's shows rather than next week's.
+export function weekendRange(today: string): [string, string] {
+  const dow = new Date(`${today}T00:00:00Z`).getUTCDay(); // 0 Sun .. 6 Sat
+  if (dow === 0) return [today, today];
+  if (dow >= 5) return [today, addDays(today, 7 - dow)];
+  const friday = addDays(today, 5 - dow);
+  return [friday, addDays(friday, 2)];
+}
+
+// Shows bucketed by calendar day, in date order, keyed by the long day label
+// ("viernes 15 agosto") the This Week pane and Explore's list view both head
+// their groups with.
+export function groupEventsByDay<T extends { date: string }>(
+  items: T[],
+  dl: string
+): [string, T[]][] {
+  const groups = new Map<string, T[]>();
+  [...items]
+    .sort((a, b) => a.date.localeCompare(b.date))
+    .forEach((event) => {
+      const key = new Date(event.date).toLocaleDateString(dl, {
+        weekday: "long",
+        day: "numeric",
+        month: "long",
+        timeZone: "UTC",
+      });
+      const existing = groups.get(key) ?? [];
+      existing.push(event);
+      groups.set(key, existing);
+    });
+  return Array.from(groups.entries());
+}

@@ -135,7 +135,17 @@
       "eventsHeading": "Events",
       "noResults": "No events or artists found.",
       "noEvents": "No events found.",
-      "featuredBadge": "Featured"
+      "featuredBadge": "Featured",
+      "tonight": "Tonight",
+      "thisWeekend": "This weekend",
+      "pickDate": "Pick a date",
+      "clearDate": "Clear date",
+      "free": "Free",
+      "under10": "Under €10",
+      "resultOne": "1 show",
+      "resultMany": "{count} shows",
+      "viewGrid": "Grid view",
+      "viewList": "List view"
     },
     "savedPage": {
       "title": "Tickets",
@@ -1498,7 +1508,17 @@
       "eventsHeading": "Eventos",
       "noResults": "No se encontraron eventos ni artistas.",
       "noEvents": "No se encontraron eventos.",
-      "featuredBadge": "Destacado"
+      "featuredBadge": "Destacado",
+      "tonight": "Esta noche",
+      "thisWeekend": "Este finde",
+      "pickDate": "Elegir fecha",
+      "clearDate": "Quitar fecha",
+      "free": "Gratis",
+      "under10": "Menos de 10 €",
+      "resultOne": "1 concierto",
+      "resultMany": "{count} conciertos",
+      "viewGrid": "Vista en cuadrícula",
+      "viewList": "Vista en lista"
     },
     "savedPage": {
       "title": "Entradas",

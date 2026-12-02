@@ -1,10 +1,10 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import TicketModal from "@/components/feed/TicketModal";
+import EventRow from "@/components/feed/EventRow";
 import ContentReelCard from "@/components/feed/ContentReelCard";
 import AnnouncementCard from "@/components/feed/AnnouncementCard";
 import FeedIntroCard from "@/components/feed/FeedIntroCard";
@@ -21,7 +21,7 @@ import { useEventSheet } from "@/lib/useEventSheet";
 import { FEED_TO_TOP_EVENT } from "@/lib/ui-events";
 import { useT } from "@/lib/i18n/LocaleProvider";
 import { useDragToDismiss } from "@/components/ui/useDragToDismiss";
-import { dateLocale } from "@/lib/dates";
+import { dateLocale, groupEventsByDay } from "@/lib/dates";
 import CityBadge from "@/components/ui/CityBadge";
 
 type Pane = "forYou" | "thisWeek";
@@ -147,23 +147,6 @@ function buildForYouFeed(
   ];
 }
 
-function groupByDay(items: EventItem[], dateLocale: string) {
-  const groups = new Map<string, EventItem[]>();
-  [...items]
-    .sort((a, b) => a.date.localeCompare(b.date))
-    .forEach((event) => {
-      const key = new Date(event.date).toLocaleDateString(dateLocale, {
-        weekday: "long",
-        day: "numeric",
-        month: "long",
-        timeZone: "UTC",
-      });
-      const existing = groups.get(key) ?? [];
-      existing.push(event);
-      groups.set(key, existing);
-    });
-  return Array.from(groups.entries());
-}
 
 // Computed once at module load rather than during render, per React's purity rules.
 const NOW = Date.now();
@@ -444,14 +427,14 @@ export default function FeedClient({
     });
     return () => cancelAnimationFrame(raf);
   }, [seenLoaded, forYouFeed, pane]);
-  // groupByDay re-sorts by date, and Array.sort is stable, so pre-sorting
+  // groupEventsByDay re-sorts by date, and Array.sort is stable, so pre-sorting
   // followed-first keeps the days in order while lifting followed artists
   // within each one. This Week is a schedule; it can't stop being chronological.
   // The day headers ("viernes 15 agosto") follow the app's language.
   const dl = dateLocale(locale);
   const weeklyGroups = useMemo(
     () =>
-      groupByDay(
+      groupEventsByDay(
         [...withinNextWeek(initialEvents)].sort(
           (a, b) => Number(followed.has(b.id)) - Number(followed.has(a.id))
         ),
@@ -706,34 +689,7 @@ export default function FeedClient({
                   </h3>
                   <div className="flex flex-col gap-3">
                     {dayEvents.map((event) => (
-                      <button
-                        key={event.id}
-                        onClick={() => ticketModal.open(event)}
-                        className="flex items-center gap-3 rounded-2xl bg-surface p-3 text-left"
-                      >
-                        <div className="relative h-14 w-14 overflow-hidden rounded-xl">
-                          <Image
-                            src={event.image}
-                            alt={event.title}
-                            fill
-                            className="object-cover"
-                          />
-                        </div>
-                        <div className="min-w-0 flex-1">
-                          <p className="truncate font-heading text-sm text-foreground">
-                            {event.title}
-                          </p>
-                          <p className="truncate text-xs text-muted">
-                            {event.venue} · {event.time}
-                          </p>
-                        </div>
-                        {/* Category pill dropped: every event is live music, so
-                            the tag said nothing. Price is the useful right-hand
-                            signal. */}
-                        <div className="flex flex-col items-end gap-1">
-                          <span className="text-xs text-muted">€{event.price}</span>
-                        </div>
-                      </button>
+                      <EventRow key={event.id} event={event} onOpen={() => ticketModal.open(event)} />
                     ))}
                   </div>
                 </div>

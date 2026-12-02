@@ -198,6 +198,18 @@ export const en = {
     noEvents: "No events found.",
     // #217: the badge on an editorially pinned show.
     featuredBadge: "Featured",
+    // #242 phase D: date and price chips, the result count and the grid/list
+    // toggle. "Free" is also the price on a €0 card and row.
+    tonight: "Tonight",
+    thisWeekend: "This weekend",
+    pickDate: "Pick a date",
+    clearDate: "Clear date",
+    free: "Free",
+    under10: "Under €10",
+    resultOne: "1 show",
+    resultMany: "{count} shows",
+    viewGrid: "Grid view",
+    viewList: "List view",
   },
 
   savedPage: {

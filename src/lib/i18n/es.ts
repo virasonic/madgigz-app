@@ -172,6 +172,16 @@ export const es: Messages = {
     noResults: "No se encontraron eventos ni artistas.",
     noEvents: "No se encontraron eventos.",
     featuredBadge: "Destacado",
+    tonight: "Esta noche",
+    thisWeekend: "Este finde",
+    pickDate: "Elegir fecha",
+    clearDate: "Quitar fecha",
+    free: "Gratis",
+    under10: "Menos de 10 €",
+    resultOne: "1 concierto",
+    resultMany: "{count} conciertos",
+    viewGrid: "Vista en cuadrícula",
+    viewList: "Vista en lista",
   },
 
   savedPage: {

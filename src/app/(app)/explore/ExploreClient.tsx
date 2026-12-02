@@ -2,8 +2,9 @@
 
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import EventCard from "@/components/feed/EventCard";
+import EventRow from "@/components/feed/EventRow";
 import TicketModal from "@/components/feed/TicketModal";
 import Avatar from "@/components/ui/Avatar";
 import { useGuestGate } from "@/components/auth/GuestGate";
@@ -14,6 +15,7 @@ import { scoreEvent, type FanPreferences } from "@/lib/fan-preferences";
 import { useEventSheet } from "@/lib/useEventSheet";
 import { useT } from "@/lib/i18n/LocaleProvider";
 import CityBadge from "@/components/ui/CityBadge";
+import { dateLocale, groupEventsByDay, shortEventDate, todayInMadrid, weekendRange } from "@/lib/dates";
 
 interface ExploreClientProps {
   /** Null for a logged-out guest browsing Explore. */
@@ -40,7 +42,7 @@ export default function ExploreClient({
   followedEventIds,
   preferences,
 }: ExploreClientProps) {
-  const { t } = useT();
+  const { t, locale } = useT();
   const router = useRouter();
   const { promptSignup, sheet: guestSheet } = useGuestGate();
   const [savedIds, setSavedIds] = useState<string[]>(initialSavedIds);
@@ -62,6 +64,30 @@ export default function ExploreClient({
     setQuery(qParam);
   }
   const [activeGenre, setActiveGenre] = useState<string | null>(null);
+
+  // #242 phase D: date and price chips (RA leads with date; DICE with price),
+  // a result count, and a grid/list toggle. "Today" is Madrid's calendar day,
+  // read once per mount - it is only a filter bound, so a midnight rollover
+  // mid-session costs nothing worse than a stale "Tonight" until reload.
+  const [today] = useState(() => todayInMadrid());
+  const [datePreset, setDatePreset] = useState<"tonight" | "weekend" | null>(null);
+  const [pickedDate, setPickedDate] = useState<string | null>(null);
+  const [priceFilter, setPriceFilter] = useState<"free" | "under10" | null>(null);
+  const [view, setView] = useState<"grid" | "list">("grid");
+  const dateInputRef = useRef<HTMLInputElement>(null);
+
+  function openDatePicker() {
+    const el = dateInputRef.current;
+    if (!el) return;
+    // showPicker is the only way to pop the native calendar from a click on
+    // something other than the input's own icon; older browsers fall back to
+    // focusing the (invisible) input so the keyboard can still drive it.
+    try {
+      el.showPicker();
+    } catch {
+      el.focus();
+    }
+  }
 
   // Only genres actually on a live show - a filter chip that returns nothing is
   // worse than no chip.
@@ -88,6 +114,17 @@ export default function ExploreClient({
           .includes(trimmedQuery)
       );
     }
+    // A picked date wins over the presets; the chips clear each other.
+    if (pickedDate) {
+      list = list.filter((event) => event.date === pickedDate);
+    } else if (datePreset === "tonight") {
+      list = list.filter((event) => event.date === today);
+    } else if (datePreset === "weekend") {
+      const [from, to] = weekendRange(today);
+      list = list.filter((event) => event.date >= from && event.date <= to);
+    }
+    if (priceFilter === "free") list = list.filter((event) => event.price === 0);
+    else if (priceFilter === "under10") list = list.filter((event) => event.price < 10);
     // A featured show (#217) is pinned above everything, then artists you
     // follow float up, then shows matching your preferences (#170) within the
     // rest. Explore is discovery rather than a schedule, so unlike This Week it
@@ -119,7 +156,14 @@ export default function ExploreClient({
       });
       return scoreB - scoreA;
     });
-  }, [initialEvents, trimmedQuery, activeGenre, genresByEvent, genreIdsByEvent, followed, preferences]);
+  }, [initialEvents, trimmedQuery, activeGenre, genresByEvent, genreIdsByEvent, followed, preferences, pickedDate, datePreset, priceFilter, today]);
+
+  // List view groups by day like the feed's This Week pane - a list that broke
+  // date order for a preference score would read as random.
+  const listGroups = useMemo(
+    () => groupEventsByDay(filteredEvents, dateLocale(locale)),
+    [filteredEvents, locale]
+  );
 
   // Artists only appear once someone searches - listing every artist above the
   // grid by default would bury the shows Explore exists to surface.
@@ -160,7 +204,7 @@ export default function ExploreClient({
   }
 
   return (
-    <div className="md:mx-auto md:max-w-5xl">
+    <div className="md:mx-auto md:max-w-5xl 2xl:max-w-6xl">
       {/* #106: the title, search and genre chips are pinned so they stay
           reachable while the grid scrolls beneath. bg-background is opaque, so
           it covers the event cards passing under it; z-20 keeps it on top. */}
@@ -194,6 +238,74 @@ export default function ExploreClient({
             ))}
           </div>
         )}
+
+        <div className="-mx-4 mt-2 flex items-center gap-2 overflow-x-auto px-4 pb-1">
+          <FilterChip
+            active={!pickedDate && datePreset === "tonight"}
+            onClick={() => {
+              setPickedDate(null);
+              setDatePreset((d) => (d === "tonight" ? null : "tonight"));
+            }}
+          >
+            {t("explore.tonight")}
+          </FilterChip>
+          <FilterChip
+            active={!pickedDate && datePreset === "weekend"}
+            onClick={() => {
+              setPickedDate(null);
+              setDatePreset((d) => (d === "weekend" ? null : "weekend"));
+            }}
+          >
+            {t("explore.thisWeekend")}
+          </FilterChip>
+          {/* The calendar chip wraps an invisible native date input so the
+              platform's own picker does the work; the chip reads back the
+              picked day and grows an × to clear it. */}
+          <span className="relative shrink-0">
+            <FilterChip active={Boolean(pickedDate)} onClick={openDatePicker}>
+              <span className="flex items-center gap-1.5">
+                <CalendarIcon />
+                {pickedDate ? shortEventDate(pickedDate, locale) : t("explore.pickDate")}
+              </span>
+            </FilterChip>
+            <input
+              ref={dateInputRef}
+              type="date"
+              min={today}
+              value={pickedDate ?? ""}
+              onChange={(e) => {
+                setPickedDate(e.target.value || null);
+                setDatePreset(null);
+              }}
+              aria-label={t("explore.pickDate")}
+              tabIndex={-1}
+              className="pointer-events-none absolute inset-0 h-full w-full opacity-0"
+            />
+          </span>
+          {pickedDate && (
+            <button
+              type="button"
+              onClick={() => setPickedDate(null)}
+              aria-label={t("explore.clearDate")}
+              className="shrink-0 rounded-full bg-surface px-2 py-1.5 text-xs text-muted hover:text-foreground"
+            >
+              ×
+            </button>
+          )}
+          <span aria-hidden="true" className="mx-1 h-5 w-px shrink-0 bg-muted/20" />
+          <FilterChip
+            active={priceFilter === "free"}
+            onClick={() => setPriceFilter((p) => (p === "free" ? null : "free"))}
+          >
+            {t("explore.free")}
+          </FilterChip>
+          <FilterChip
+            active={priceFilter === "under10"}
+            onClick={() => setPriceFilter((p) => (p === "under10" ? null : "under10"))}
+          >
+            {t("explore.under10")}
+          </FilterChip>
+        </div>
       </div>
 
       <div className="px-4 pb-4">
@@ -261,15 +373,47 @@ export default function ExploreClient({
           {(filteredArtists.length > 0 || filteredPros.length > 0) && (
             <h2 className="mb-3 font-heading text-sm uppercase tracking-wide text-muted">{t("explore.eventsHeading")}</h2>
           )}
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-            {filteredEvents.map((event) => (
-              <EventCard
-                key={event.id}
-                event={event}
-                onOpen={() => ticketModal.open(event)}
-              />
-            ))}
+          <div className="mb-3 flex items-center justify-between gap-3">
+            <p className="text-xs text-muted">
+              {filteredEvents.length === 1
+                ? t("explore.resultOne")
+                : t("explore.resultMany", { count: filteredEvents.length })}
+            </p>
+            {/* Grid/list from md: the list is the feed's This Week rows, which
+                phones already have one tab away. */}
+            <div className="hidden items-center gap-1 md:flex">
+              <ViewToggle active={view === "grid"} label={t("explore.viewGrid")} onClick={() => setView("grid")}>
+                <GridIcon />
+              </ViewToggle>
+              <ViewToggle active={view === "list"} label={t("explore.viewList")} onClick={() => setView("list")}>
+                <ListIcon />
+              </ViewToggle>
+            </div>
           </div>
+          {view === "grid" ? (
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-5">
+              {filteredEvents.map((event) => (
+                <EventCard
+                  key={event.id}
+                  event={event}
+                  onOpen={() => ticketModal.open(event)}
+                />
+              ))}
+            </div>
+          ) : (
+            <div className="mx-auto max-w-2xl">
+              {listGroups.map(([day, dayEvents]) => (
+                <div key={day} className="mb-6">
+                  <h3 className="mb-3 font-heading text-sm uppercase tracking-wide text-muted">{day}</h3>
+                  <div className="flex flex-col gap-3">
+                    {dayEvents.map((event) => (
+                      <EventRow key={event.id} event={event} onOpen={() => ticketModal.open(event)} />
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
         </>
       )}
 
@@ -293,5 +437,83 @@ export default function ExploreClient({
 
       {guestSheet}
     </div>
+  );
+}
+
+function FilterChip({
+  active,
+  onClick,
+  children,
+}: {
+  active: boolean;
+  onClick: () => void;
+  children: React.ReactNode;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-pressed={active}
+      className={`shrink-0 rounded-full px-3.5 py-1.5 text-xs font-heading transition-colors ${
+        active ? "bg-primary text-foreground" : "bg-surface text-muted hover:text-foreground"
+      }`}
+    >
+      {children}
+    </button>
+  );
+}
+
+function ViewToggle({
+  active,
+  label,
+  onClick,
+  children,
+}: {
+  active: boolean;
+  label: string;
+  onClick: () => void;
+  children: React.ReactNode;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-pressed={active}
+      aria-label={label}
+      title={label}
+      className={`flex h-8 w-8 items-center justify-center rounded-lg transition-colors ${
+        active ? "bg-surface text-foreground" : "text-muted hover:text-foreground"
+      }`}
+    >
+      {children}
+    </button>
+  );
+}
+
+function CalendarIcon() {
+  return (
+    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <rect x="3" y="5" width="18" height="16" rx="3" stroke="currentColor" strokeWidth="2" />
+      <path d="M3 10h18M8 3v4M16 3v4" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+function GridIcon() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <rect x="3" y="3" width="8" height="8" rx="2" stroke="currentColor" strokeWidth="2" />
+      <rect x="13" y="3" width="8" height="8" rx="2" stroke="currentColor" strokeWidth="2" />
+      <rect x="3" y="13" width="8" height="8" rx="2" stroke="currentColor" strokeWidth="2" />
+      <rect x="13" y="13" width="8" height="8" rx="2" stroke="currentColor" strokeWidth="2" />
+    </svg>
+  );
+}
+
+function ListIcon() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+    </svg>
   );
 }

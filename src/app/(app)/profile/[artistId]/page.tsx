@@ -209,23 +209,51 @@ export default async function PublicArtistProfilePage({
     .filter((show) => show.date < today)
     .sort((a, b) => b.date.localeCompare(a.date));
 
+  // #242 phase D: from lg the header is the wide TikTok/DICE shape - a bigger
+  // avatar, the name with its buttons beside it, a stats row (followers,
+  // upcoming, past) and the bio alongside - over the tabs and a wider grid.
+  // Phones keep the compact header exactly as it was.
+  const stats: [number, string][] = [
+    [artist.followerCount, t("profile.followers")],
+    [upcomingShows.length, t("profile.upcomingShows")],
+    [pastShows.length, t("profile.pastShows")],
+  ];
+
   return (
-    <div className="p-4">
+    <div className="p-4 lg:mx-auto lg:max-w-5xl lg:px-8 lg:pt-8">
       <BackButton className="mb-4" />
 
       {/* Follow sits top-right, filling the space beside the name rather than
           on its own line under the bio (#feedback). */}
-      <div className="flex items-center gap-4">
-        <Avatar photoUrl={artist.artistPhotoUrl} name={artist.artistName} size={72} />
-        <div className="flex min-w-0 flex-1 flex-col items-start gap-1">
-          <h1 className="font-display max-w-full truncate text-2xl text-foreground">
+      <div className="flex items-center gap-4 lg:items-start lg:gap-8">
+        <div className="lg:hidden">
+          <Avatar photoUrl={artist.artistPhotoUrl} name={artist.artistName} size={72} />
+        </div>
+        <div className="hidden lg:block">
+          <Avatar photoUrl={artist.artistPhotoUrl} name={artist.artistName} size={144} />
+        </div>
+        <div className="flex min-w-0 flex-1 flex-col items-start gap-1 lg:gap-3">
+          <h1 className="font-display max-w-full truncate text-2xl text-foreground lg:text-4xl">
             {artist.artistName}
           </h1>
           <span className="rounded-full bg-surface px-2.5 py-0.5 text-xs font-heading uppercase tracking-wide text-muted">
             {roleLabel}
           </span>
+          <dl className="hidden gap-8 lg:flex">
+            {stats.map(([n, label]) => (
+              <div key={label}>
+                <dt className="font-display text-2xl text-foreground">{n}</dt>
+                <dd className="text-xs text-muted">{label}</dd>
+              </div>
+            ))}
+          </dl>
+          {artist.artistBio && (
+            <p className="hidden max-w-2xl text-sm leading-relaxed text-foreground/90 lg:block">
+              {artist.artistBio}
+            </p>
+          )}
         </div>
-        <div className="flex shrink-0 flex-col items-end gap-2">
+        <div className="flex shrink-0 flex-col items-end gap-2 lg:flex-row lg:items-center lg:self-start">
           <FollowButton
             artistId={artist.id}
             initialFollowing={followedIds.includes(artist.id)}
@@ -244,9 +272,10 @@ export default async function PublicArtistProfilePage({
       </div>
 
       {/* The intro reel now leads the Content tab (Vir, 27 Oct), so it no longer
-          sits beside the bio here - the bio runs full width. */}
+          sits beside the bio here - the bio runs full width. From lg it sits in
+          the header beside the avatar instead. */}
       {artist.artistBio && (
-        <p className="mt-4 text-sm leading-relaxed text-foreground/90">{artist.artistBio}</p>
+        <p className="mt-4 text-sm leading-relaxed text-foreground/90 lg:hidden">{artist.artistBio}</p>
       )}
 
       <SocialLinks source={artist} className="mt-4" />

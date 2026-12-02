@@ -67,7 +67,7 @@ export default function ArtistContentGrid({
 
   return (
     <>
-      <div className="mt-4 grid grid-cols-2 gap-3">
+      <div className="mt-4 grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-5">
         {displayPosts.map((post, index) => (
           <ContentTile key={post.id} post={post} onOpen={() => setOpenIndex(index)} />
         ))}

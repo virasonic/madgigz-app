@@ -60,7 +60,7 @@ export default function ArtistShowsGrid({
       {upcoming.length === 0 ? (
         <p className="text-sm text-muted">{t("profile.noUpcomingShows")}</p>
       ) : (
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4">
           {upcoming.map((show) => (
             <EventCard key={show.id} event={show} onOpen={() => ticketModal.open(show)} />
           ))}
@@ -75,7 +75,7 @@ export default function ArtistShowsGrid({
           <h2 className="mb-3 mt-8 font-heading text-sm uppercase tracking-wide text-muted">
             {t("profile.pastShows")}
           </h2>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4">
             {past.map((show) => (
               <EventCard key={show.id} event={show} onOpen={() => ticketModal.open(show)} />
             ))}
