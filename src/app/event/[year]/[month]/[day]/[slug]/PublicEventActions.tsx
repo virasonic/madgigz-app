@@ -33,6 +33,16 @@ export default function PublicEventActions({
   // than leaving the shared link.
   const buyModal = useUrlModal("buy");
   const modalOpen = buyModal.isOpen;
+  // From md (#242 round 2) the sheet's purchase column drops down in place
+  // under this price box instead of docking a panel over a page that already
+  // shows the poster and the facts. Decided at the click from the viewport
+  // and carried in the param (?buy=inline), so the server never has to guess;
+  // a deep-linked ?buy=1 still gets the sheet, which works everywhere.
+  const inlineOpen = buyModal.value === "inline";
+
+  function openBuy() {
+    buyModal.open(window.matchMedia("(min-width: 768px)").matches ? "inline" : "1");
+  }
   const [shareLabel, setShareLabel] = useState<string | null>(null);
   const [fallbackUrl, setFallbackUrl] = useState<string | null>(null);
   const [signInOpen, setSignInOpen] = useState(false);
@@ -115,11 +125,10 @@ export default function PublicEventActions({
       );
     }
 
-    return (
-      <Button onClick={() => buyModal.open("1")}>
-        {t("publicEvent.getTickets")}
-      </Button>
-    );
+    // The picker is open below: the button would only repeat its Pay button.
+    if (inlineOpen) return null;
+
+    return <Button onClick={openBuy}>{t("publicEvent.getTickets")}</Button>;
   }
 
   return (
@@ -127,7 +136,7 @@ export default function PublicEventActions({
       {/* Side by side from lg (#242): the two buttons share the width of the
           price box they sit in, instead of stacking two full-width pills. */}
       <div className="flex flex-col gap-3 lg:flex-row">
-        <div className="min-w-0 flex-1">{ticketButton()}</div>
+        {!inlineOpen && <div className="min-w-0 flex-1">{ticketButton()}</div>}
         <div className="min-w-0 flex-1">
           <Button variant="ghost" onClick={handleShare}>
             {shareLabel ?? t("publicEvent.share")}
@@ -163,13 +172,25 @@ export default function PublicEventActions({
         <SignInModal next={`${eventPath(event)}?buy=1`} onClose={() => setSignInOpen(false)} />
       )}
 
-      {modalOpen && (
-        <TicketModal
-          event={event}
-          isGuest={!signedIn}
-          onClose={buyModal.close}
-          onPurchased={() => router.refresh()}
-        />
+      {inlineOpen ? (
+        <div className="mt-2 border-t border-muted/15 pt-5">
+          <TicketModal
+            inline
+            event={event}
+            isGuest={!signedIn}
+            onClose={buyModal.close}
+            onPurchased={() => router.refresh()}
+          />
+        </div>
+      ) : (
+        modalOpen && (
+          <TicketModal
+            event={event}
+            isGuest={!signedIn}
+            onClose={buyModal.close}
+            onPurchased={() => router.refresh()}
+          />
+        )
       )}
     </div>
   );

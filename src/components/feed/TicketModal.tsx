@@ -58,6 +58,12 @@ interface TicketModalProps {
   // MadGigz-ticketed show needs an account - the buy button becomes a sign-in
   // link. Externally-ticketed shows are unaffected (they need no account).
   isGuest?: boolean;
+  // Inline (#242 round 2): just the purchase column - tiers, quantity, promo,
+  // pay - dropped into the page under its own price box, no backdrop, no
+  // poster, no tabs. The desktop event page uses it so Get tickets expands
+  // in place instead of opening a side panel over a page that already shows
+  // everything the panel's header would repeat.
+  inline?: boolean;
 }
 
 function formatDate(iso: string, dl: string) {
@@ -89,6 +95,14 @@ function BackIcon() {
   );
 }
 
+function CloseIcon() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+    </svg>
+  );
+}
+
 export default function TicketModal({
   event,
   initialTab = "tickets",
@@ -97,6 +111,7 @@ export default function TicketModal({
   liked = false,
   onToggleLike,
   isGuest = false,
+  inline = false,
 }: TicketModalProps) {
   const { t, locale } = useT();
   const dl = dateLocale(locale);
@@ -365,42 +380,7 @@ export default function TicketModal({
     if (externalUrl) void openExternal(externalUrl);
   }
 
-  return (
-    <div
-      className="fixed inset-0 z-30 flex items-end justify-center bg-black/60 md:items-stretch md:justify-end"
-      onClick={onClose}
-    >
-      <div
-        className="max-h-[88vh] w-full max-w-md overflow-y-auto rounded-t-3xl bg-surface p-6 pb-10 md:h-full md:max-h-none md:max-w-lg md:rounded-none md:rounded-l-3xl md:pb-6 xl:max-w-[44vw] xl:px-8"
-        style={sheetStyle}
-        onClick={(e) => e.stopPropagation()}
-      >
-        {/* Mobile: drag the handle down to dismiss (#130). Kept off the
-            scrollable body so it never fights the sheet's own overflow scroll.
-            Desktop (#211b): the sheet is a right-docked, full-height panel, so a
-            sticky back arrow replaces the handle. */}
-        <div
-          {...handleProps}
-          className="mx-auto -mt-3 mb-2 flex w-full justify-center pb-3 pt-3 md:hidden"
-        >
-          <div className="h-1 w-10 rounded-full bg-muted/30" />
-        </div>
-        {/* -top-6 matches the -mt-6: the bar's flow position is the panel's
-            top edge, inside the padding, and a sticky offset of 0 would pin it
-            24px lower than that - over the first line of whatever follows. */}
-        <div className="sticky -top-6 z-10 -mx-6 -mt-6 mb-1 hidden items-center bg-surface px-6 pb-3 pt-5 md:flex">
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label={t("common.back")}
-            className="-ml-1 flex items-center gap-1.5 rounded-full py-1 pl-1 pr-3 text-sm font-heading text-muted transition-colors hover:text-foreground"
-          >
-            <BackIcon />
-            {t("common.back")}
-          </button>
-        </div>
-
-        {purchased ? (
+  const purchasedView = (
           <div className="flex flex-col items-center gap-3 py-8 text-center">
             <div
               className="flex h-16 w-16 items-center justify-center rounded-full text-2xl"
@@ -439,6 +419,443 @@ export default function TicketModal({
               {t("common.done")}
             </Button>
           </div>
+  );
+
+  const tabContent =
+    tab === "tickets" && externalUrl ? (
+                  <div className="mt-6 flex flex-col gap-6">
+                    <div className="rounded-2xl border border-muted/20 bg-background p-4 text-sm text-muted">
+                      {t("ticket.externalNote", { host: externalHost })}
+                    </div>
+                    <Button onClick={handleBuyExternal}>
+                      {t("ticket.buyExternal", { host: externalHost })}
+                    </Button>
+                  </div>
+                ) : tab === "tickets" ? (
+                  <div className="mt-6 flex flex-col gap-6">
+                    {/* Price tiers (#151): pick one before choosing a quantity.
+                        Sold-out / past-cutoff tiers are shown but disabled. */}
+                    {tiered && (
+                      <div className="flex flex-col gap-2">
+                        <span className="font-heading text-sm text-muted">
+                          {t("ticket.chooseTier")}
+                        </span>
+                        {tiers.map((tr) => {
+                          // Unavailable if the type is exhausted/closed OR the shared
+                          // room is full (#151).
+                          const available = tierIsAvailable(tr) && !soldOut;
+                          const selected = tr.id === selectedTierId;
+                          const subline = !available
+                            ? soldOut || tr.sold >= tr.capacity
+                              ? t("ticket.tierSoldOut")
+                              : t("ticket.tierClosed")
+                            : tr.availableUntil
+                            ? t("ticket.tierUntil", {
+                                date: new Date(
+                                  tr.availableUntil
+                                ).toLocaleDateString(dl, {
+                                  day: "numeric",
+                                  month: "short",
+                                  timeZone: "UTC",
+                                }),
+                              })
+                            : null;
+                          return (
+                            <button
+                              key={tr.id}
+                              type="button"
+                              onClick={() => available && selectTier(tr.id)}
+                              disabled={!available}
+                              className={`flex items-center justify-between rounded-2xl border px-4 py-3 text-left transition-colors ${
+                                selected
+                                  ? "border-primary bg-primary/10"
+                                  : "border-muted/20 bg-background"
+                              } disabled:opacity-40`}
+                            >
+                              <span className="min-w-0">
+                                <span className="block font-heading text-sm text-foreground">
+                                  {tr.name}
+                                </span>
+                                {subline && (
+                                  <span className="block text-xs text-muted">
+                                    {subline}
+                                  </span>
+                                )}
+                              </span>
+                              <span className="shrink-0 font-display text-foreground">
+                                €{tr.price.toFixed(2)}
+                              </span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    )}
+
+                    <div className="flex items-center justify-between">
+                      <span className="font-heading text-sm text-muted">
+                        {t("ticket.quantity")}
+                      </span>
+                      <div className="flex items-center gap-4">
+                        <button
+                          onClick={() => {
+                            setQuantity((q) => Math.max(1, q - 1));
+                            setPromoLabel(null);
+                            setDiscountedTotal(null);
+                          }}
+                          disabled={buyBlocked}
+                          className="flex h-9 w-9 items-center justify-center rounded-full border border-muted/30 text-foreground disabled:opacity-30"
+                        >
+                          −
+                        </button>
+                        <span className="w-4 text-center font-display text-lg text-foreground">
+                          {buyBlocked ? 0 : quantity}
+                        </span>
+                        <button
+                          onClick={() => {
+                            setQuantity((q) => Math.min(maxQuantity, q + 1));
+                            setPromoLabel(null);
+                            setDiscountedTotal(null);
+                          }}
+                          disabled={buyBlocked}
+                          className="flex h-9 w-9 items-center justify-center rounded-full border border-muted/30 text-foreground disabled:opacity-30"
+                        >
+                          +
+                        </button>
+                      </div>
+                    </div>
+
+                    {showCapacityBar && (
+                      <div>
+                        <div className="h-1.5 w-full overflow-hidden rounded-full bg-muted/20">
+                          <div
+                            className="h-full rounded-full"
+                            style={{
+                              width: `${soldPercent}%`,
+                              backgroundColor: event.accentColor,
+                            }}
+                          />
+                        </div>
+                        {soldOut ? (
+                          <p className="mt-2 text-xs text-danger">
+                            {t("ticket.soldOutBar")}
+                          </p>
+                        ) : (
+                          almostGone && (
+                            <p className="mt-2 text-xs text-danger">
+                              {t("ticket.almostGone", { remaining })}
+                            </p>
+                          )
+                        )}
+                      </div>
+                    )}
+
+                    {!buyBlocked && !isGuest && (
+                      <div className="flex flex-col gap-1.5">
+                        <span className="font-heading text-sm text-muted">
+                          {t("ticket.promoCode")}
+                        </span>
+                        <div className="flex gap-2">
+                          <input
+                            value={promoCode}
+                            onChange={(e) => {
+                              setPromoCode(e.target.value);
+                              setPromoLabel(null);
+                              setDiscountedTotal(null);
+                            }}
+                            placeholder={t("ticket.promoPlaceholder")}
+                            className="min-w-0 flex-1 rounded-2xl border border-muted/20 bg-background px-4 py-3 text-foreground placeholder:text-muted/60 focus:outline-none focus:ring-2 focus:ring-primary"
+                          />
+                          <button
+                            type="button"
+                            onClick={handleApplyPromo}
+                            disabled={checkingPromo || !promoCode.trim()}
+                            className="shrink-0 rounded-2xl border border-muted/30 px-4 text-sm font-heading text-foreground disabled:opacity-40"
+                          >
+                            {checkingPromo ? "..." : t("ticket.apply")}
+                          </button>
+                        </div>
+                        {promoError && (
+                          <p className="text-sm text-danger">{promoError}</p>
+                        )}
+                        {promoLabel && (
+                          <p className="text-sm text-accent">{promoLabel}</p>
+                        )}
+                      </div>
+                    )}
+
+                    <div className="flex items-center justify-between border-t border-muted/15 pt-4">
+                      <span className="font-heading text-muted">
+                        {t("ticket.total")}
+                      </span>
+                      <span className="font-display text-xl text-foreground">
+                        €{total.toFixed(2)}
+                      </span>
+                    </div>
+                    {buyError && <p className="text-sm text-danger">{buyError}</p>}
+
+                    {/* Auto-detected from the Stripe key, so it shows for the
+                        test-mode soft launch and vanishes the moment live keys are
+                        set. Only for paid tickets - free ones never touch Stripe. */}
+                    {isTestMode && !buyBlocked && total > 0 && (
+                      <div className="rounded-2xl bg-accent-dark/20 px-4 py-3 text-xs leading-relaxed text-foreground">
+                        {t("ticket.testMode")}
+                      </div>
+                    )}
+
+                    {isGuest && !buyBlocked && event.guestCheckout && total > 0 ? (
+                      // Guest checkout (#234): the account is made for the email at
+                      // checkout and the ticket emailed, so there is somewhere to
+                      // issue it after all. A €0 total still needs an account (the
+                      // server refuses it too), hence the total > 0.
+                      <div className="flex flex-col gap-3 rounded-2xl bg-background p-4">
+                        <div>
+                          <p className="font-heading text-sm text-foreground">
+                            {t("ticket.guestTitle")}
+                          </p>
+                          <p className="mt-1 text-xs text-muted">
+                            {t("ticket.guestBody")}
+                          </p>
+                        </div>
+                        <Input
+                          label={t("ticket.guestEmail")}
+                          type="email"
+                          inputMode="email"
+                          autoComplete="email"
+                          autoCapitalize="none"
+                          value={guestEmail}
+                          onChange={(e) => setGuestEmail(e.target.value)}
+                          error={guestError}
+                        />
+                        <div className="flex items-start gap-3">
+                          <input
+                            id="guest-consent"
+                            type="checkbox"
+                            className="mt-0.5 h-4 w-4 shrink-0 accent-primary"
+                            checked={guestConsent}
+                            onChange={(e) => setGuestConsent(e.target.checked)}
+                          />
+                          <label
+                            htmlFor="guest-consent"
+                            className="text-xs text-muted"
+                          >
+                            <LegalNotice messageKey="ticket.guestConsent" />
+                          </label>
+                        </div>
+                        {TURNSTILE_SITE_KEY && (
+                          <Turnstile
+                            ref={turnstileRef}
+                            siteKey={TURNSTILE_SITE_KEY}
+                            onVerify={(token) => setTurnstileToken(token)}
+                            onExpire={() => setTurnstileToken(null)}
+                          />
+                        )}
+                        {guestHasAccount && (
+                          <p className="text-sm text-foreground">
+                            {t("ticket.guestHasAccount")}{" "}
+                            <Link
+                              href={`/signin?next=${encodeURIComponent(
+                                eventPath(event)
+                              )}`}
+                              className="text-accent underline underline-offset-2"
+                            >
+                              {t("ticket.guestSignIn")}
+                            </Link>
+                          </p>
+                        )}
+                        <Button onClick={handleGuestBuy} disabled={buying}>
+                          {buying ? t("ticket.buyStarting") : t("ticket.buyPay")}
+                        </Button>
+                        <p className="text-center text-xs text-muted">
+                          {t("ticket.guestOr")}{" "}
+                          <Link
+                            href={`/signin?next=${encodeURIComponent(
+                              eventPath(event)
+                            )}`}
+                            className="text-accent"
+                          >
+                            {t("ticket.guestSignIn")}
+                          </Link>
+                        </p>
+                      </div>
+                    ) : isGuest && !buyBlocked ? (
+                      // No account, nowhere to issue a ticket - send them to sign in
+                      // and back to this show's page (where they can complete it).
+                      <Link
+                        href={`/signin?next=${encodeURIComponent(
+                          eventPath(event)
+                        )}`}
+                        className="block"
+                      >
+                        <Button>{t("publicEvent.signInToBuy")}</Button>
+                      </Link>
+                    ) : (
+                      <Button onClick={handleBuy} disabled={buyBlocked || buying}>
+                        {buyBlocked
+                          ? t("ticket.buySoldOut")
+                          : buying
+                          ? t("ticket.buyStarting")
+                          : total === 0
+                          ? t("ticket.buyFree")
+                          : t("ticket.buyPay")}
+                      </Button>
+                    )}
+
+                    {/* Visible, not tapped-for: a fan deciding whether to buy needs
+                        this before they pay, not tucked behind an icon they'd have
+                        no reason to tap. */}
+                    {!buyBlocked && (
+                      <LegalNotice
+                        messageKey="ticket.finalSale"
+                        className="-mt-3 text-center text-[11px] text-muted"
+                      />
+                    )}
+                  </div>
+                ) : (
+                  <div className="mt-6 flex flex-col gap-5">
+                    {event.description && (
+                      <ClampText
+                        text={event.description}
+                        lines={4}
+                        className="text-sm text-foreground/90"
+                      />
+                    )}
+
+                    <div>
+                      <h3 className="font-heading text-sm text-muted">
+                        {t("ticket.lineup")}
+                      </h3>
+                      <ol className="mt-2 flex flex-col gap-1.5">
+                        {event.lineup.map((act, i) => {
+                          const profileId = lineupLinks[normName(act)];
+                          return (
+                            <li
+                              key={act}
+                              className="flex items-baseline gap-2 text-sm text-foreground"
+                            >
+                              <span className="text-muted">{i + 1}.</span>
+                              {profileId ? (
+                                <Link
+                                  href={`/profile/${profileId}`}
+                                  className={`text-accent hover:underline ${
+                                    i === 0 ? "font-heading" : ""
+                                  }`}
+                                >
+                                  {act}
+                                </Link>
+                              ) : (
+                                <span
+                                  className={i === 0 ? "font-heading" : undefined}
+                                >
+                                  {act}
+                                </span>
+                              )}
+                              {i === 0 && (
+                                <span className="text-xs uppercase text-muted">
+                                  {t("ticket.headliner")}
+                                </span>
+                              )}
+                            </li>
+                          );
+                        })}
+                      </ol>
+                    </div>
+
+                    {organiser && (
+                      <div>
+                        <h3 className="font-heading text-sm text-muted">
+                          {t("eventPage.presentedBy")}
+                        </h3>
+                        <Link
+                          href={`/profile/${organiser.id}`}
+                          className="mt-2 inline-block text-sm text-accent hover:underline"
+                        >
+                          {organiser.name}
+                        </Link>
+                      </div>
+                    )}
+
+                    <div className="grid grid-cols-2 gap-4 border-t border-muted/15 pt-4 text-sm">
+                      <div>
+                        <p className="text-muted">{t("ticket.venue")}</p>
+                        <p className="text-foreground">{event.venue}</p>
+                      </div>
+                      <div>
+                        <p className="text-muted">{t("ticket.doors")}</p>
+                        <p className="text-foreground">{event.doors}</p>
+                      </div>
+                      <div>
+                        <p className="text-muted">{t("ticket.age")}</p>
+                        <p className="text-foreground">{event.ageRestriction}</p>
+                      </div>
+                      {/* "Rating" was here, rendering event.rating as "0.0 / 5".
+                          Nothing in the app has ever written a rating - both places
+                          that create an event hard-code 0 - so every show was
+                          advertising itself as nought out of five to anyone who
+                          opened More Info. The column survives from the original
+                          prototype spec; it stays in the database untouched, but it
+                          has no business on screen until something can actually
+                          produce a number. */}
+                    </div>
+
+                    <Button onClick={() => setTab("tickets")}>
+                      {t("ticket.getTicketsTab")}
+                    </Button>
+                  </div>
+                );
+
+  if (inline) {
+    return (
+      <div className="relative">
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label={t("common.close")}
+          className="absolute right-0 top-0 flex h-8 w-8 items-center justify-center rounded-full text-muted transition-colors hover:bg-background hover:text-foreground"
+        >
+          <CloseIcon />
+        </button>
+        {purchased ? purchasedView : tabContent}
+      </div>
+    );
+  }
+
+  return (
+    <div
+      className="fixed inset-0 z-30 flex items-end justify-center bg-black/60 md:items-stretch md:justify-end"
+      onClick={onClose}
+    >
+      <div
+        className="max-h-[88vh] w-full max-w-md overflow-y-auto rounded-t-3xl bg-surface p-6 pb-10 md:h-full md:max-h-none md:max-w-lg md:rounded-none md:rounded-l-3xl md:pb-6 xl:max-w-[44vw] xl:px-8"
+        style={sheetStyle}
+        onClick={(e) => e.stopPropagation()}
+      >
+        {/* Mobile: drag the handle down to dismiss (#130). Kept off the
+            scrollable body so it never fights the sheet's own overflow scroll.
+            Desktop (#211b): the sheet is a right-docked, full-height panel, so a
+            sticky back arrow replaces the handle. */}
+        <div
+          {...handleProps}
+          className="mx-auto -mt-3 mb-2 flex w-full justify-center pb-3 pt-3 md:hidden"
+        >
+          <div className="h-1 w-10 rounded-full bg-muted/30" />
+        </div>
+        {/* -top-6 matches the -mt-6: the bar's flow position is the panel's
+            top edge, inside the padding, and a sticky offset of 0 would pin it
+            24px lower than that - over the first line of whatever follows. */}
+        <div className="sticky -top-6 z-10 -mx-6 -mt-6 mb-1 hidden items-center bg-surface px-6 pb-3 pt-5 md:flex">
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label={t("common.back")}
+            className="-ml-1 flex items-center gap-1.5 rounded-full py-1 pl-1 pr-3 text-sm font-heading text-muted transition-colors hover:text-foreground"
+          >
+            <BackIcon />
+            {t("common.back")}
+          </button>
+        </div>
+
+        {purchased ? (
+          purchasedView
         ) : (
           // From xl (#242 phase E) the panel is wide enough for the poster
           // and the facts side by side: poster left and sticky, everything
@@ -550,386 +967,7 @@ export default function TicketModal({
               </button>
             </div>
 
-            {tab === "tickets" && externalUrl ? (
-              <div className="mt-6 flex flex-col gap-6">
-                <div className="rounded-2xl border border-muted/20 bg-background p-4 text-sm text-muted">
-                  {t("ticket.externalNote", { host: externalHost })}
-                </div>
-                <Button onClick={handleBuyExternal}>
-                  {t("ticket.buyExternal", { host: externalHost })}
-                </Button>
-              </div>
-            ) : tab === "tickets" ? (
-              <div className="mt-6 flex flex-col gap-6">
-                {/* Price tiers (#151): pick one before choosing a quantity.
-                    Sold-out / past-cutoff tiers are shown but disabled. */}
-                {tiered && (
-                  <div className="flex flex-col gap-2">
-                    <span className="font-heading text-sm text-muted">
-                      {t("ticket.chooseTier")}
-                    </span>
-                    {tiers.map((tr) => {
-                      // Unavailable if the type is exhausted/closed OR the shared
-                      // room is full (#151).
-                      const available = tierIsAvailable(tr) && !soldOut;
-                      const selected = tr.id === selectedTierId;
-                      const subline = !available
-                        ? soldOut || tr.sold >= tr.capacity
-                          ? t("ticket.tierSoldOut")
-                          : t("ticket.tierClosed")
-                        : tr.availableUntil
-                        ? t("ticket.tierUntil", {
-                            date: new Date(
-                              tr.availableUntil
-                            ).toLocaleDateString(dl, {
-                              day: "numeric",
-                              month: "short",
-                              timeZone: "UTC",
-                            }),
-                          })
-                        : null;
-                      return (
-                        <button
-                          key={tr.id}
-                          type="button"
-                          onClick={() => available && selectTier(tr.id)}
-                          disabled={!available}
-                          className={`flex items-center justify-between rounded-2xl border px-4 py-3 text-left transition-colors ${
-                            selected
-                              ? "border-primary bg-primary/10"
-                              : "border-muted/20 bg-background"
-                          } disabled:opacity-40`}
-                        >
-                          <span className="min-w-0">
-                            <span className="block font-heading text-sm text-foreground">
-                              {tr.name}
-                            </span>
-                            {subline && (
-                              <span className="block text-xs text-muted">
-                                {subline}
-                              </span>
-                            )}
-                          </span>
-                          <span className="shrink-0 font-display text-foreground">
-                            €{tr.price.toFixed(2)}
-                          </span>
-                        </button>
-                      );
-                    })}
-                  </div>
-                )}
-
-                <div className="flex items-center justify-between">
-                  <span className="font-heading text-sm text-muted">
-                    {t("ticket.quantity")}
-                  </span>
-                  <div className="flex items-center gap-4">
-                    <button
-                      onClick={() => {
-                        setQuantity((q) => Math.max(1, q - 1));
-                        setPromoLabel(null);
-                        setDiscountedTotal(null);
-                      }}
-                      disabled={buyBlocked}
-                      className="flex h-9 w-9 items-center justify-center rounded-full border border-muted/30 text-foreground disabled:opacity-30"
-                    >
-                      −
-                    </button>
-                    <span className="w-4 text-center font-display text-lg text-foreground">
-                      {buyBlocked ? 0 : quantity}
-                    </span>
-                    <button
-                      onClick={() => {
-                        setQuantity((q) => Math.min(maxQuantity, q + 1));
-                        setPromoLabel(null);
-                        setDiscountedTotal(null);
-                      }}
-                      disabled={buyBlocked}
-                      className="flex h-9 w-9 items-center justify-center rounded-full border border-muted/30 text-foreground disabled:opacity-30"
-                    >
-                      +
-                    </button>
-                  </div>
-                </div>
-
-                {showCapacityBar && (
-                  <div>
-                    <div className="h-1.5 w-full overflow-hidden rounded-full bg-muted/20">
-                      <div
-                        className="h-full rounded-full"
-                        style={{
-                          width: `${soldPercent}%`,
-                          backgroundColor: event.accentColor,
-                        }}
-                      />
-                    </div>
-                    {soldOut ? (
-                      <p className="mt-2 text-xs text-danger">
-                        {t("ticket.soldOutBar")}
-                      </p>
-                    ) : (
-                      almostGone && (
-                        <p className="mt-2 text-xs text-danger">
-                          {t("ticket.almostGone", { remaining })}
-                        </p>
-                      )
-                    )}
-                  </div>
-                )}
-
-                {!buyBlocked && !isGuest && (
-                  <div className="flex flex-col gap-1.5">
-                    <span className="font-heading text-sm text-muted">
-                      {t("ticket.promoCode")}
-                    </span>
-                    <div className="flex gap-2">
-                      <input
-                        value={promoCode}
-                        onChange={(e) => {
-                          setPromoCode(e.target.value);
-                          setPromoLabel(null);
-                          setDiscountedTotal(null);
-                        }}
-                        placeholder={t("ticket.promoPlaceholder")}
-                        className="min-w-0 flex-1 rounded-2xl border border-muted/20 bg-background px-4 py-3 text-foreground placeholder:text-muted/60 focus:outline-none focus:ring-2 focus:ring-primary"
-                      />
-                      <button
-                        type="button"
-                        onClick={handleApplyPromo}
-                        disabled={checkingPromo || !promoCode.trim()}
-                        className="shrink-0 rounded-2xl border border-muted/30 px-4 text-sm font-heading text-foreground disabled:opacity-40"
-                      >
-                        {checkingPromo ? "..." : t("ticket.apply")}
-                      </button>
-                    </div>
-                    {promoError && (
-                      <p className="text-sm text-danger">{promoError}</p>
-                    )}
-                    {promoLabel && (
-                      <p className="text-sm text-accent">{promoLabel}</p>
-                    )}
-                  </div>
-                )}
-
-                <div className="flex items-center justify-between border-t border-muted/15 pt-4">
-                  <span className="font-heading text-muted">
-                    {t("ticket.total")}
-                  </span>
-                  <span className="font-display text-xl text-foreground">
-                    €{total.toFixed(2)}
-                  </span>
-                </div>
-                {buyError && <p className="text-sm text-danger">{buyError}</p>}
-
-                {/* Auto-detected from the Stripe key, so it shows for the
-                    test-mode soft launch and vanishes the moment live keys are
-                    set. Only for paid tickets - free ones never touch Stripe. */}
-                {isTestMode && !buyBlocked && total > 0 && (
-                  <div className="rounded-2xl bg-accent-dark/20 px-4 py-3 text-xs leading-relaxed text-foreground">
-                    {t("ticket.testMode")}
-                  </div>
-                )}
-
-                {isGuest && !buyBlocked && event.guestCheckout && total > 0 ? (
-                  // Guest checkout (#234): the account is made for the email at
-                  // checkout and the ticket emailed, so there is somewhere to
-                  // issue it after all. A €0 total still needs an account (the
-                  // server refuses it too), hence the total > 0.
-                  <div className="flex flex-col gap-3 rounded-2xl bg-background p-4">
-                    <div>
-                      <p className="font-heading text-sm text-foreground">
-                        {t("ticket.guestTitle")}
-                      </p>
-                      <p className="mt-1 text-xs text-muted">
-                        {t("ticket.guestBody")}
-                      </p>
-                    </div>
-                    <Input
-                      label={t("ticket.guestEmail")}
-                      type="email"
-                      inputMode="email"
-                      autoComplete="email"
-                      autoCapitalize="none"
-                      value={guestEmail}
-                      onChange={(e) => setGuestEmail(e.target.value)}
-                      error={guestError}
-                    />
-                    <div className="flex items-start gap-3">
-                      <input
-                        id="guest-consent"
-                        type="checkbox"
-                        className="mt-0.5 h-4 w-4 shrink-0 accent-primary"
-                        checked={guestConsent}
-                        onChange={(e) => setGuestConsent(e.target.checked)}
-                      />
-                      <label
-                        htmlFor="guest-consent"
-                        className="text-xs text-muted"
-                      >
-                        <LegalNotice messageKey="ticket.guestConsent" />
-                      </label>
-                    </div>
-                    {TURNSTILE_SITE_KEY && (
-                      <Turnstile
-                        ref={turnstileRef}
-                        siteKey={TURNSTILE_SITE_KEY}
-                        onVerify={(token) => setTurnstileToken(token)}
-                        onExpire={() => setTurnstileToken(null)}
-                      />
-                    )}
-                    {guestHasAccount && (
-                      <p className="text-sm text-foreground">
-                        {t("ticket.guestHasAccount")}{" "}
-                        <Link
-                          href={`/signin?next=${encodeURIComponent(
-                            eventPath(event)
-                          )}`}
-                          className="text-accent underline underline-offset-2"
-                        >
-                          {t("ticket.guestSignIn")}
-                        </Link>
-                      </p>
-                    )}
-                    <Button onClick={handleGuestBuy} disabled={buying}>
-                      {buying ? t("ticket.buyStarting") : t("ticket.buyPay")}
-                    </Button>
-                    <p className="text-center text-xs text-muted">
-                      {t("ticket.guestOr")}{" "}
-                      <Link
-                        href={`/signin?next=${encodeURIComponent(
-                          eventPath(event)
-                        )}`}
-                        className="text-accent"
-                      >
-                        {t("ticket.guestSignIn")}
-                      </Link>
-                    </p>
-                  </div>
-                ) : isGuest && !buyBlocked ? (
-                  // No account, nowhere to issue a ticket - send them to sign in
-                  // and back to this show's page (where they can complete it).
-                  <Link
-                    href={`/signin?next=${encodeURIComponent(
-                      eventPath(event)
-                    )}`}
-                    className="block"
-                  >
-                    <Button>{t("publicEvent.signInToBuy")}</Button>
-                  </Link>
-                ) : (
-                  <Button onClick={handleBuy} disabled={buyBlocked || buying}>
-                    {buyBlocked
-                      ? t("ticket.buySoldOut")
-                      : buying
-                      ? t("ticket.buyStarting")
-                      : total === 0
-                      ? t("ticket.buyFree")
-                      : t("ticket.buyPay")}
-                  </Button>
-                )}
-
-                {/* Visible, not tapped-for: a fan deciding whether to buy needs
-                    this before they pay, not tucked behind an icon they'd have
-                    no reason to tap. */}
-                {!buyBlocked && (
-                  <LegalNotice
-                    messageKey="ticket.finalSale"
-                    className="-mt-3 text-center text-[11px] text-muted"
-                  />
-                )}
-              </div>
-            ) : (
-              <div className="mt-6 flex flex-col gap-5">
-                {event.description && (
-                  <ClampText
-                    text={event.description}
-                    lines={4}
-                    className="text-sm text-foreground/90"
-                  />
-                )}
-
-                <div>
-                  <h3 className="font-heading text-sm text-muted">
-                    {t("ticket.lineup")}
-                  </h3>
-                  <ol className="mt-2 flex flex-col gap-1.5">
-                    {event.lineup.map((act, i) => {
-                      const profileId = lineupLinks[normName(act)];
-                      return (
-                        <li
-                          key={act}
-                          className="flex items-baseline gap-2 text-sm text-foreground"
-                        >
-                          <span className="text-muted">{i + 1}.</span>
-                          {profileId ? (
-                            <Link
-                              href={`/profile/${profileId}`}
-                              className={`text-accent hover:underline ${
-                                i === 0 ? "font-heading" : ""
-                              }`}
-                            >
-                              {act}
-                            </Link>
-                          ) : (
-                            <span
-                              className={i === 0 ? "font-heading" : undefined}
-                            >
-                              {act}
-                            </span>
-                          )}
-                          {i === 0 && (
-                            <span className="text-xs uppercase text-muted">
-                              {t("ticket.headliner")}
-                            </span>
-                          )}
-                        </li>
-                      );
-                    })}
-                  </ol>
-                </div>
-
-                {organiser && (
-                  <div>
-                    <h3 className="font-heading text-sm text-muted">
-                      {t("eventPage.presentedBy")}
-                    </h3>
-                    <Link
-                      href={`/profile/${organiser.id}`}
-                      className="mt-2 inline-block text-sm text-accent hover:underline"
-                    >
-                      {organiser.name}
-                    </Link>
-                  </div>
-                )}
-
-                <div className="grid grid-cols-2 gap-4 border-t border-muted/15 pt-4 text-sm">
-                  <div>
-                    <p className="text-muted">{t("ticket.venue")}</p>
-                    <p className="text-foreground">{event.venue}</p>
-                  </div>
-                  <div>
-                    <p className="text-muted">{t("ticket.doors")}</p>
-                    <p className="text-foreground">{event.doors}</p>
-                  </div>
-                  <div>
-                    <p className="text-muted">{t("ticket.age")}</p>
-                    <p className="text-foreground">{event.ageRestriction}</p>
-                  </div>
-                  {/* "Rating" was here, rendering event.rating as "0.0 / 5".
-                      Nothing in the app has ever written a rating - both places
-                      that create an event hard-code 0 - so every show was
-                      advertising itself as nought out of five to anyone who
-                      opened More Info. The column survives from the original
-                      prototype spec; it stays in the database untouched, but it
-                      has no business on screen until something can actually
-                      produce a number. */}
-                </div>
-
-                <Button onClick={() => setTab("tickets")}>
-                  {t("ticket.getTicketsTab")}
-                </Button>
-              </div>
-            )}
+            {tabContent}
             </div>
           </div>
         )}
