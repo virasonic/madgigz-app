@@ -66,7 +66,9 @@ export default function NotificationsClient({
   }
 
   return (
-    <div className="p-4">
+    // Capped like the empty state: a notification row across a monitor is a
+    // ribbon (#242 round 2).
+    <div className="p-4 md:mx-auto md:max-w-2xl">
       <div className="mb-6 flex items-center gap-3">
         <BackButton href="/profile" />
         <h1 className="font-display text-2xl text-foreground">{t("notifications.title")}</h1>
