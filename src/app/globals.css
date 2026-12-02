@@ -55,7 +55,11 @@ body {
    with the dark theme (#206). Scoped to fine pointers so touch devices are
    untouched, and the reel's .no-scrollbar still wins by specificity. */
 @media (pointer: fine) {
-  * {
+  /* :not(.no-scrollbar): this rule is unlayered, so it beat the layered
+     no-scrollbar utility however specific that was - and once scrollbar-width
+     is set, Chrome ignores the ::-webkit-scrollbar { display: none } the
+     utility relied on. The reel and the feed's week list grew a thin bar. */
+  *:not(.no-scrollbar) {
     scrollbar-width: thin; /* Firefox */
     scrollbar-color: var(--surface-raised) transparent;
   }
