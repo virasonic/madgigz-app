@@ -1483,6 +1483,18 @@ export const es: Messages = {
   // catálogo porque /pro sigue el idioma del organizador; /admin fija su
   // LocaleProvider en inglés, así que el mismo componente sale en inglés allí.
   organiserForm: {
+    secBasics: "Lo básico",
+    secBasicsHint: "El nombre, a nombre de quién va, dónde es y cómo suena.",
+    secWhen: "Cuándo",
+    secWhenHint: "La fecha, la apertura de puertas, el aforo y la edad mínima.",
+    secTickets: "Entradas",
+    secTicketsHint: "Quién las vende, cuánto cuestan y los tipos de entrada.",
+    secLineup: "Artistas y descripción",
+    secLineupHint: "Quién toca, a quién etiquetar y qué es la noche.",
+    secLook: "Cartel y estilo",
+    secLookHint: "Lo que ven los fans en la tarjeta y en el reel.",
+    secPublish: "Publicar",
+    secPublishHint: "Ahora, o a la hora que elijas.",
     guestCheckout: "Permitir compra sin cuenta",
     guestCheckoutHint:
       "Los fans pueden comprar solo con su correo, sin crear cuenta antes. Solo entradas de pago: la entrada se envía por correo con un enlace para crear la cuenta.",

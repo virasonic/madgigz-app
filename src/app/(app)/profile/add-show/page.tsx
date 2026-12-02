@@ -7,7 +7,7 @@ import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
 import DateInput from "@/components/ui/DateInput";
 import BackButton from "@/components/ui/BackButton";
-import FormSteps from "@/components/ui/FormSteps";
+import FormSteps, { FormSectionHeading } from "@/components/ui/FormSteps";
 import TierRowsEditor from "@/components/artist/TierRowsEditor";
 import {
   type TierRow,
@@ -470,7 +470,7 @@ export default function AddShowPage() {
 
       <form onSubmit={handleSubmit} className="flex flex-col gap-5">
         <section id="basics" className="scroll-mt-6 flex flex-col gap-5">
-          <SectionHeading title={t("addShow.secBasics")} hint={t("addShow.secBasicsHint")} />
+          <FormSectionHeading title={t("addShow.secBasics")} hint={t("addShow.secBasicsHint")} />
           <Input label={t("addShow.showName")} value={name} onChange={(e) => setName(e.target.value)} error={errors.name} />
           <div className="flex flex-col gap-1.5">
             <span className="font-heading text-sm text-muted">{t("addShow.venue")}</span>
@@ -488,7 +488,7 @@ export default function AddShowPage() {
           </div>
         </section>
         <section id="when" className="scroll-mt-6 flex flex-col gap-5 lg:mt-6">
-          <SectionHeading title={t("addShow.secWhen")} hint={t("addShow.secWhenHint")} />
+          <FormSectionHeading title={t("addShow.secWhen")} hint={t("addShow.secWhenHint")} />
           {/* Date + Time are short values — side by side at half width each so
               they read as an app form, not full-width web fields. */}
           <div className="grid grid-cols-2 gap-3">
@@ -520,7 +520,7 @@ export default function AddShowPage() {
           </div>
         </section>
         <section id="tickets" className="scroll-mt-6 flex flex-col gap-5 lg:mt-6">
-          <SectionHeading title={t("addShow.secTickets")} hint={t("addShow.secTicketsHint")} />
+          <FormSectionHeading title={t("addShow.secTickets")} hint={t("addShow.secTicketsHint")} />
           <div className="flex flex-col gap-2">
             <span className="font-heading text-sm text-muted">{t("addShow.ticketing")}</span>
             <div className="flex gap-2 rounded-full bg-surface p-1">
@@ -599,7 +599,7 @@ export default function AddShowPage() {
           )}
         </section>
         <section id="look" className="scroll-mt-6 flex flex-col gap-5 lg:mt-6">
-          <SectionHeading title={t("addShow.secLook")} hint={t("addShow.secLookHint")} />
+          <FormSectionHeading title={t("addShow.secLook")} hint={t("addShow.secLookHint")} />
           <div className="flex flex-col gap-1.5">
             <span className="font-heading text-sm text-muted">{t("addShow.poster")}</span>
             <button
@@ -642,7 +642,7 @@ export default function AddShowPage() {
           </div>
         </section>
         <section id="lineup" className="scroll-mt-6 flex flex-col gap-5 lg:mt-6">
-          <SectionHeading title={t("addShow.secLineup")} hint={t("addShow.secLineupHint")} />
+          <FormSectionHeading title={t("addShow.secLineup")} hint={t("addShow.secLineupHint")} />
           <div className="flex flex-col gap-2">
             <span className="font-heading text-sm text-muted">{t("addShow.lineup")}</span>
             <LineupEditor
@@ -677,7 +677,7 @@ export default function AddShowPage() {
           </div>
         </section>
         <section id="publish" className="scroll-mt-6 flex flex-col gap-5 lg:mt-6">
-          <SectionHeading title={t("addShow.secPublish")} hint={t("addShow.secPublishHint")} />
+          <FormSectionHeading title={t("addShow.secPublish")} hint={t("addShow.secPublishHint")} />
           <PublishPicker
             mode={publishMode}
             onModeChange={setPublishMode}
@@ -705,17 +705,6 @@ export default function AddShowPage() {
       </form>
       </div>
       </div>
-    </div>
-  );
-}
-
-// A section's heading on the desktop editor: hidden on a phone, where the
-// form reads top to bottom as one column and the labels carry it.
-function SectionHeading({ title, hint }: { title: string; hint: string }) {
-  return (
-    <div className="hidden lg:block">
-      <h2 className="font-display text-xl text-foreground">{title}</h2>
-      <p className="mt-1 text-sm text-muted">{hint}</p>
     </div>
   );
 }

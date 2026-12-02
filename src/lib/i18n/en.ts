@@ -1535,6 +1535,20 @@ export const en = {
   // /pro follows the organiser's language; /admin pins its LocaleProvider to
   // English, so the same component renders English there without a second copy.
   organiserForm: {
+    // The desktop editor's sections (#242 round 2): the stepper rail and the
+    // heading over each group. Hidden below lg.
+    secBasics: "Basics",
+    secBasicsHint: "The name, who it's billed as, where it is and what it sounds like.",
+    secWhen: "When",
+    secWhenHint: "The date, doors, capacity and age limit.",
+    secTickets: "Tickets",
+    secTicketsHint: "Who sells them, what they cost and the ticket types.",
+    secLineup: "Line-up & description",
+    secLineupHint: "Who's playing, who to tag and what the night is.",
+    secLook: "Poster & look",
+    secLookHint: "What fans see on the card and the reel.",
+    secPublish: "Publish",
+    secPublishHint: "Live now, or at a time you pick.",
     guestCheckout: "Allow guest checkout",
     guestCheckoutHint:
       "Fans can buy with just an email, no account first. Paid tickets only - the ticket is emailed with a link to create the account.",

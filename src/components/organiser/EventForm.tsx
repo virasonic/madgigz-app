@@ -7,6 +7,7 @@ import GenrePicker from "@/components/artist/GenrePicker";
 import LineupEditor, { LineupEntry } from "@/components/artist/LineupEditor";
 import ExtraTagPicker from "@/components/artist/ExtraTagPicker";
 import DateInput from "@/components/ui/DateInput";
+import FormSteps, { FormSectionHeading } from "@/components/ui/FormSteps";
 import PublishPicker, {
   type PublishMode,
 } from "@/components/organiser/PublishPicker";
@@ -386,386 +387,415 @@ export default function EventForm({
     });
   }
 
+  const steps = [
+    { id: "basics", label: t("organiserForm.secBasics") },
+    { id: "when", label: t("organiserForm.secWhen") },
+    { id: "tickets", label: t("organiserForm.secTickets") },
+    { id: "lineup", label: t("organiserForm.secLineup") },
+    { id: "look", label: t("organiserForm.secLook") },
+    { id: "publish", label: t("organiserForm.secPublish") },
+  ];
+
   return (
-    <form onSubmit={handleSubmit} className="flex flex-col gap-6">
-      {error && (
-        <p className="rounded-xl bg-primary/10 px-4 py-3 text-sm text-primary">
-          {error}
-        </p>
-      )}
+    // Phone and the narrow panels: one column, as before. From lg (#242
+    // round 2): the DICE editor shape - a numbered section rail that follows
+    // the scroll beside the form, which is split into headed sections.
+    <form onSubmit={handleSubmit} className="lg:grid lg:grid-cols-[12rem_minmax(0,1fr)] lg:gap-12">
+      <FormSteps steps={steps} />
+      <div className="flex min-w-0 flex-col gap-6">
+        {error && (
+          <p className="rounded-xl bg-primary/10 px-4 py-3 text-sm text-primary">
+            {error}
+          </p>
+        )}
 
-      {existing?.publishAt && (
-        <p className="rounded-xl bg-accent/10 px-4 py-3 text-sm text-foreground">
-          {t("organiserForm.scheduledNotice", {
-            when: formatPublishAt(existing.publishAt, dateLocale(locale)),
-          })}
-        </p>
-      )}
+        {existing?.publishAt && (
+          <p className="rounded-xl bg-accent/10 px-4 py-3 text-sm text-foreground">
+            {t("organiserForm.scheduledNotice", {
+              when: formatPublishAt(existing.publishAt, dateLocale(locale)),
+            })}
+          </p>
+        )}
 
-      <div className="grid gap-4 md:grid-cols-2">
-        <Field label={t("organiserForm.showTitle")}>
-          <input
-            className={inputClass}
-            value={title}
-            onChange={(e) => setTitle(e.target.value)}
-          />
-        </Field>
+        <section id="basics" className="scroll-mt-6 flex flex-col gap-6">
+          <FormSectionHeading title={t("organiserForm.secBasics")} hint={t("organiserForm.secBasicsHint")} />
+        <div className="grid gap-4 md:grid-cols-2">
+          <Field label={t("organiserForm.showTitle")}>
+            <input
+              className={inputClass}
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+            />
+          </Field>
+          <Field
+            label={t("organiserForm.billedAs")}
+            hint={t("organiserForm.billedAsHint")}
+          >
+            <input
+              className={inputClass}
+              value={artistName}
+              onChange={(e) => setArtistName(e.target.value)}
+            />
+          </Field>
+        </div>
+
         <Field
-          label={t("organiserForm.billedAs")}
-          hint={t("organiserForm.billedAsHint")}
+          label={t("organiserForm.venue")}
+          hint={lockedVenue ? t("organiserForm.lockedVenueHint") : undefined}
         >
-          <input
-            className={inputClass}
-            value={artistName}
-            onChange={(e) => setArtistName(e.target.value)}
+          {lockedVenue ? (
+            <p className={`${inputClass} text-muted`}>{lockedVenue.name}</p>
+          ) : (
+            <VenuePicker
+              value={venue}
+              onChange={setVenue}
+              venues={venues}
+              compact
+            />
+          )}
+        </Field>
+
+        <Field label={t("organiserForm.genres")}>
+          <GenrePicker
+            genres={genres}
+            selectedIds={genreIds}
+            onChange={setGenreIds}
           />
         </Field>
-      </div>
+        </section>
+        <section id="when" className="scroll-mt-6 flex flex-col gap-6 lg:mt-4">
+          <FormSectionHeading title={t("organiserForm.secWhen")} hint={t("organiserForm.secWhenHint")} />
+        <div className="grid gap-4 md:grid-cols-4">
+          <Field label={t("organiserForm.date")}>
+            <DateInput className={inputClass} value={date} onChange={setDate} />
+          </Field>
+          <Field label={t("organiserForm.time")}>
+            <input
+              type="time"
+              className={inputClass}
+              value={time}
+              onChange={(e) => setTime(e.target.value)}
+            />
+          </Field>
+          <Field
+            label={t("organiserForm.capacity")}
+            hint={
+              priceFromTypes
+                ? t("organiserForm.capacityWithTypesHint")
+                : undefined
+            }
+          >
+            <input
+              type="number"
+              onWheel={blurOnWheel}
+              min={1}
+              className={inputClass}
+              value={capacity}
+              onChange={(e) => setCapacity(e.target.value)}
+            />
+          </Field>
+          <Field label={t("organiserForm.age")}>
+            <select
+              className={inputClass}
+              value={ageRestriction}
+              onChange={(e) => setAgeRestriction(e.target.value)}
+            >
+              {AGE_OPTIONS.map((a) => (
+                <option key={a} value={a}>
+                  {a}
+                </option>
+              ))}
+            </select>
+          </Field>
+        </div>
+        </section>
+        <section id="tickets" className="scroll-mt-6 flex flex-col gap-6 lg:mt-4">
+          <FormSectionHeading title={t("organiserForm.secTickets")} hint={t("organiserForm.secTicketsHint")} />
+        <div className="rounded-2xl bg-background p-4">
+          <p className="font-heading text-xs uppercase tracking-wide text-muted">
+            {t("organiserForm.ticketing")}
+          </p>
 
-      <Field
-        label={t("organiserForm.venue")}
-        hint={lockedVenue ? t("organiserForm.lockedVenueHint") : undefined}
-      >
-        {lockedVenue ? (
-          <p className={`${inputClass} text-muted`}>{lockedVenue.name}</p>
-        ) : (
-          <VenuePicker
-            value={venue}
-            onChange={setVenue}
-            venues={venues}
+          {/* The two panels mean genuinely different things by "we sell it". An
+              admin creating a show here is MadGigz running its own night: the
+              money is ours and there is no commission, because we don't charge
+              ourselves. A promoter is a THIRD PARTY - the money is theirs, into
+              their own Stripe, and the commission very much applies. Telling a
+              promoter otherwise (which this form did) is not a wording slip; it
+              misstates who holds their takings. */}
+          <div className="mt-3 flex flex-col gap-2">
+            <label className="flex items-start gap-3 text-sm text-foreground">
+              <input
+                type="radio"
+                className="mt-1"
+                checked={ticketing === "external"}
+                onChange={() => setTicketing("external")}
+              />
+              <span>
+                {t("organiserForm.soldElsewhere")}
+                <span className="block text-xs text-muted">
+                  {t("organiserForm.soldElsewhereHint")}
+                </span>
+              </span>
+            </label>
+            <label className="flex items-start gap-3 text-sm text-foreground">
+              <input
+                type="radio"
+                className="mt-1"
+                checked={ticketing === "internal"}
+                onChange={() => setTicketing("internal")}
+              />
+              <span>
+                {t(
+                  organiserSells
+                    ? "organiserForm.sellThrough"
+                    : "organiserForm.houseShow"
+                )}
+                <span className="block text-xs text-muted">
+                  {organiserSells
+                    ? t("organiserForm.sellThroughHint", {
+                        pct: FEE_PERCENT,
+                        min: formatEuros(MIN_FEE_CENTS),
+                        vat: VAT_PERCENT,
+                      })
+                    : t("organiserForm.houseShowHint")}
+                </span>
+              </span>
+            </label>
+          </div>
+
+          {ticketing === "external" ? (
+            <div className="mt-4">
+              <Field label={t("organiserForm.ticketLink")}>
+                <input
+                  className={inputClass}
+                  placeholder="https://www.entradium.com/..."
+                  value={ticketingUrl}
+                  onChange={(e) => setTicketingUrl(e.target.value)}
+                />
+              </Field>
+            </div>
+          ) : mode === "admin" ? (
+            <label className="mt-4 flex items-start gap-3 text-sm text-foreground">
+              <input
+                type="checkbox"
+                className="mt-1 h-4 w-4 accent-primary"
+                checked={guestCheckout}
+                onChange={(e) => setGuestCheckout(e.target.checked)}
+              />
+              <span>
+                {t("organiserForm.guestCheckout")}
+                <span className="block text-xs text-muted">
+                  {t("organiserForm.guestCheckoutHint")}
+                </span>
+              </span>
+            </label>
+          ) : null}
+        </div>
+
+        <div className="grid gap-4 md:grid-cols-2">
+          <Field
+            label={t("organiserForm.price")}
+            hint={
+              priceFromTypes
+                ? t("organiserForm.priceFromTypesHint")
+                : ticketing === "external"
+                ? t("organiserForm.priceExternalHint")
+                : undefined
+            }
+          >
+            <input
+              type="number"
+              onWheel={blurOnWheel}
+              min={0}
+              step="0.01"
+              className={`${inputClass} ${priceFromTypes ? "opacity-60" : ""}`}
+              value={priceFromTypes ? String(cheapestTierPrice) : price}
+              onChange={(e) => setPrice(e.target.value)}
+              disabled={priceFromTypes}
+            />
+            {/* What you actually keep. The organiser absorbs the fee - the price
+                set here is exactly what the fan pays - so without this the number
+                typed above quietly isn't the number received. Omitted for an admin
+                house show, where there is no fee to show. */}
+            {breakdown && (
+              <span className="mt-1 block text-xs text-muted">
+                {t("organiserForm.breakdown", {
+                  fan: formatEuros(breakdown.fanPaysCents),
+                  fee: formatEuros(breakdown.feeCents),
+                })}{" "}
+                <span className="text-foreground">
+                  {t("organiserForm.youKeep", {
+                    net: formatEuros(breakdown.artistReceivesCents),
+                  })}
+                </span>
+              </span>
+            )}
+          </Field>
+          <Field label={t("organiserForm.maxPerOrder")}>
+            <input
+              type="number"
+              onWheel={blurOnWheel}
+              min={1}
+              className={inputClass}
+              value={maxPerOrder}
+              onChange={(e) => setMaxPerOrder(e.target.value)}
+            />
+          </Field>
+        </div>
+
+        {/* Create only, and only when MadGigz is selling: an external-link show
+            has no ticket types of ours to price. On an existing show the
+            standalone TierManager card takes over. */}
+        {!existing && ticketing === "internal" && (
+          <Field
+            label={t("organiserForm.ticketTypes")}
+            hint={t("organiserForm.ticketTypesHint")}
+          >
+            <TierRowsFields
+              rows={tierRows}
+              onChange={setTierRows}
+              showNet={organiserSells}
+            />
+          </Field>
+        )}
+        </section>
+        <section id="lineup" className="scroll-mt-6 flex flex-col gap-6 lg:mt-4">
+          <FormSectionHeading title={t("organiserForm.secLineup")} hint={t("organiserForm.secLineupHint")} />
+        <Field
+          label={t("organiserForm.lineup")}
+          hint={t("organiserForm.lineupHint")}
+        >
+          <LineupEditor
+            entries={entries}
+            onChange={setEntries}
+            artists={artists}
             compact
           />
-        )}
-      </Field>
+        </Field>
 
-      <div className="grid gap-4 md:grid-cols-4">
-        <Field label={t("organiserForm.date")}>
-          <DateInput className={inputClass} value={date} onChange={setDate} />
-        </Field>
-        <Field label={t("organiserForm.time")}>
-          <input
-            type="time"
-            className={inputClass}
-            value={time}
-            onChange={(e) => setTime(e.target.value)}
-          />
-        </Field>
         <Field
-          label={t("organiserForm.capacity")}
-          hint={
-            priceFromTypes
-              ? t("organiserForm.capacityWithTypesHint")
-              : undefined
-          }
+          label={t("organiserForm.extraTags")}
+          hint={t("organiserForm.extraTagsHint")}
         >
-          <input
-            type="number"
-            onWheel={blurOnWheel}
-            min={1}
-            className={inputClass}
-            value={capacity}
-            onChange={(e) => setCapacity(e.target.value)}
+          <ExtraTagPicker
+            artists={artists}
+            selectedIds={extraTaggedIds}
+            onChange={setExtraTaggedIds}
+            excludeIds={
+              new Set(
+                entries
+                  .map((en) => en.profileId)
+                  .filter((id): id is string => Boolean(id))
+              )
+            }
           />
         </Field>
-        <Field label={t("organiserForm.age")}>
-          <select
+
+        <Field label={t("organiserForm.description")}>
+          <textarea
+            rows={4}
             className={inputClass}
-            value={ageRestriction}
-            onChange={(e) => setAgeRestriction(e.target.value)}
+            value={description}
+            onChange={(e) => setDescription(e.target.value)}
+          />
+        </Field>
+        </section>
+        <section id="look" className="scroll-mt-6 flex flex-col gap-6 lg:mt-4">
+          <FormSectionHeading title={t("organiserForm.secLook")} hint={t("organiserForm.secLookHint")} />
+        <div className="grid gap-4 md:grid-cols-2">
+          <Field
+            label={t(
+              existing ? "organiserForm.replacePoster" : "organiserForm.poster"
+            )}
           >
-            {AGE_OPTIONS.map((a) => (
-              <option key={a} value={a}>
-                {a}
-              </option>
-            ))}
-          </select>
-        </Field>
-      </div>
-
-      <div className="rounded-2xl bg-background p-4">
-        <p className="font-heading text-xs uppercase tracking-wide text-muted">
-          {t("organiserForm.ticketing")}
-        </p>
-
-        {/* The two panels mean genuinely different things by "we sell it". An
-            admin creating a show here is MadGigz running its own night: the
-            money is ours and there is no commission, because we don't charge
-            ourselves. A promoter is a THIRD PARTY - the money is theirs, into
-            their own Stripe, and the commission very much applies. Telling a
-            promoter otherwise (which this form did) is not a wording slip; it
-            misstates who holds their takings. */}
-        <div className="mt-3 flex flex-col gap-2">
-          <label className="flex items-start gap-3 text-sm text-foreground">
             <input
-              type="radio"
-              className="mt-1"
-              checked={ticketing === "external"}
-              onChange={() => setTicketing("external")}
+              type="file"
+              accept="image/*"
+              className="text-sm text-muted"
+              onChange={(e) => handlePoster(e.target.files?.[0] ?? null)}
             />
-            <span>
-              {t("organiserForm.soldElsewhere")}
-              <span className="block text-xs text-muted">
-                {t("organiserForm.soldElsewhereHint")}
-              </span>
-            </span>
-          </label>
-          <label className="flex items-start gap-3 text-sm text-foreground">
-            <input
-              type="radio"
-              className="mt-1"
-              checked={ticketing === "internal"}
-              onChange={() => setTicketing("internal")}
-            />
-            <span>
-              {t(
-                organiserSells
-                  ? "organiserForm.sellThrough"
-                  : "organiserForm.houseShow"
-              )}
-              <span className="block text-xs text-muted">
-                {organiserSells
-                  ? t("organiserForm.sellThroughHint", {
-                      pct: FEE_PERCENT,
-                      min: formatEuros(MIN_FEE_CENTS),
-                      vat: VAT_PERCENT,
-                    })
-                  : t("organiserForm.houseShowHint")}
-              </span>
-            </span>
-          </label>
+          </Field>
+          <Field label={t("organiserForm.accentColour")}>
+            <div className="flex gap-3">
+              {ACCENT_SWATCHES.map((swatch) => (
+                <button
+                  key={swatch.value}
+                  type="button"
+                  aria-label={t(swatch.nameKey)}
+                  onClick={() => setAccentColor(swatch.value)}
+                  style={{ backgroundColor: swatch.value }}
+                  className={`h-9 w-9 rounded-full ${
+                    accentColor === swatch.value
+                      ? "ring-2 ring-foreground ring-offset-2 ring-offset-surface"
+                      : ""
+                  }`}
+                />
+              ))}
+            </div>
+          </Field>
         </div>
 
-        {ticketing === "external" ? (
-          <div className="mt-4">
-            <Field label={t("organiserForm.ticketLink")}>
-              <input
-                className={inputClass}
-                placeholder="https://www.entradium.com/..."
-                value={ticketingUrl}
-                onChange={(e) => setTicketingUrl(e.target.value)}
-              />
-            </Field>
-          </div>
-        ) : mode === "admin" ? (
-          <label className="mt-4 flex items-start gap-3 text-sm text-foreground">
-            <input
-              type="checkbox"
-              className="mt-1 h-4 w-4 accent-primary"
-              checked={guestCheckout}
-              onChange={(e) => setGuestCheckout(e.target.checked)}
+
+        {posterPreview && (
+          // A blob: URL for a file that hasn't been uploaded yet - next/image
+          // can't optimise something with no remote source.
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={posterPreview}
+            alt={t("organiserForm.posterPreview")}
+            className="max-h-64 w-fit rounded-xl"
+          />
+        )}
+        </section>
+        <section id="publish" className="scroll-mt-6 flex flex-col gap-6 lg:mt-4">
+          <FormSectionHeading title={t("organiserForm.secPublish")} hint={t("organiserForm.secPublishHint")} />
+        {schedulable && (
+          <div className="rounded-2xl bg-background p-4">
+            <PublishPicker
+              mode={publishMode}
+              onModeChange={setPublishMode}
+              date={publishDate}
+              time={publishTime}
+              onDateChange={setPublishDate}
+              onTimeChange={setPublishTime}
+              inputClassName={`${inputClass} bg-surface`}
+              labels={{
+                heading: t("organiserForm.publish"),
+                now: t("organiserForm.publishNow"),
+                nowHint: t("organiserForm.publishNowHint"),
+                later: t("organiserForm.publishLater"),
+                laterHint: t("organiserForm.publishLaterHint"),
+                date: t("organiserForm.publishDate"),
+                time: t("organiserForm.publishTime"),
+              }}
             />
-            <span>
-              {t("organiserForm.guestCheckout")}
-              <span className="block text-xs text-muted">
-                {t("organiserForm.guestCheckoutHint")}
-              </span>
-            </span>
-          </label>
-        ) : null}
-      </div>
-
-      <div className="grid gap-4 md:grid-cols-2">
-        <Field
-          label={t("organiserForm.price")}
-          hint={
-            priceFromTypes
-              ? t("organiserForm.priceFromTypesHint")
-              : ticketing === "external"
-              ? t("organiserForm.priceExternalHint")
-              : undefined
-          }
-        >
-          <input
-            type="number"
-            onWheel={blurOnWheel}
-            min={0}
-            step="0.01"
-            className={`${inputClass} ${priceFromTypes ? "opacity-60" : ""}`}
-            value={priceFromTypes ? String(cheapestTierPrice) : price}
-            onChange={(e) => setPrice(e.target.value)}
-            disabled={priceFromTypes}
-          />
-          {/* What you actually keep. The organiser absorbs the fee - the price
-              set here is exactly what the fan pays - so without this the number
-              typed above quietly isn't the number received. Omitted for an admin
-              house show, where there is no fee to show. */}
-          {breakdown && (
-            <span className="mt-1 block text-xs text-muted">
-              {t("organiserForm.breakdown", {
-                fan: formatEuros(breakdown.fanPaysCents),
-                fee: formatEuros(breakdown.feeCents),
-              })}{" "}
-              <span className="text-foreground">
-                {t("organiserForm.youKeep", {
-                  net: formatEuros(breakdown.artistReceivesCents),
-                })}
-              </span>
-            </span>
-          )}
-        </Field>
-        <Field label={t("organiserForm.maxPerOrder")}>
-          <input
-            type="number"
-            onWheel={blurOnWheel}
-            min={1}
-            className={inputClass}
-            value={maxPerOrder}
-            onChange={(e) => setMaxPerOrder(e.target.value)}
-          />
-        </Field>
-      </div>
-
-      {/* Create only, and only when MadGigz is selling: an external-link show
-          has no ticket types of ours to price. On an existing show the
-          standalone TierManager card takes over. */}
-      {!existing && ticketing === "internal" && (
-        <Field
-          label={t("organiserForm.ticketTypes")}
-          hint={t("organiserForm.ticketTypesHint")}
-        >
-          <TierRowsFields
-            rows={tierRows}
-            onChange={setTierRows}
-            showNet={organiserSells}
-          />
-        </Field>
-      )}
-
-      <Field label={t("organiserForm.genres")}>
-        <GenrePicker
-          genres={genres}
-          selectedIds={genreIds}
-          onChange={setGenreIds}
-        />
-      </Field>
-
-      <Field
-        label={t("organiserForm.lineup")}
-        hint={t("organiserForm.lineupHint")}
-      >
-        <LineupEditor
-          entries={entries}
-          onChange={setEntries}
-          artists={artists}
-          compact
-        />
-      </Field>
-
-      <Field
-        label={t("organiserForm.extraTags")}
-        hint={t("organiserForm.extraTagsHint")}
-      >
-        <ExtraTagPicker
-          artists={artists}
-          selectedIds={extraTaggedIds}
-          onChange={setExtraTaggedIds}
-          excludeIds={
-            new Set(
-              entries
-                .map((en) => en.profileId)
-                .filter((id): id is string => Boolean(id))
-            )
-          }
-        />
-      </Field>
-
-      <Field label={t("organiserForm.description")}>
-        <textarea
-          rows={4}
-          className={inputClass}
-          value={description}
-          onChange={(e) => setDescription(e.target.value)}
-        />
-      </Field>
-
-      {schedulable && (
-        <div className="rounded-2xl bg-background p-4">
-          <PublishPicker
-            mode={publishMode}
-            onModeChange={setPublishMode}
-            date={publishDate}
-            time={publishTime}
-            onDateChange={setPublishDate}
-            onTimeChange={setPublishTime}
-            inputClassName={`${inputClass} bg-surface`}
-            labels={{
-              heading: t("organiserForm.publish"),
-              now: t("organiserForm.publishNow"),
-              nowHint: t("organiserForm.publishNowHint"),
-              later: t("organiserForm.publishLater"),
-              laterHint: t("organiserForm.publishLaterHint"),
-              date: t("organiserForm.publishDate"),
-              time: t("organiserForm.publishTime"),
-            }}
-          />
-        </div>
-      )}
-
-      <div className="grid gap-4 md:grid-cols-2">
-        <Field
-          label={t(
-            existing ? "organiserForm.replacePoster" : "organiserForm.poster"
-          )}
-        >
-          <input
-            type="file"
-            accept="image/*"
-            className="text-sm text-muted"
-            onChange={(e) => handlePoster(e.target.files?.[0] ?? null)}
-          />
-        </Field>
-        <Field label={t("organiserForm.accentColour")}>
-          <div className="flex gap-3">
-            {ACCENT_SWATCHES.map((swatch) => (
-              <button
-                key={swatch.value}
-                type="button"
-                aria-label={t(swatch.nameKey)}
-                onClick={() => setAccentColor(swatch.value)}
-                style={{ backgroundColor: swatch.value }}
-                className={`h-9 w-9 rounded-full ${
-                  accentColor === swatch.value
-                    ? "ring-2 ring-foreground ring-offset-2 ring-offset-surface"
-                    : ""
-                }`}
-              />
-            ))}
           </div>
-        </Field>
-      </div>
+        )}
 
-      {posterPreview && (
-        // A blob: URL for a file that hasn't been uploaded yet - next/image
-        // can't optimise something with no remote source.
-        // eslint-disable-next-line @next/next/no-img-element
-        <img
-          src={posterPreview}
-          alt={t("organiserForm.posterPreview")}
-          className="max-h-64 w-fit rounded-xl"
-        />
-      )}
-
-      <div className="flex gap-3">
-        <button
-          type="submit"
-          disabled={isPending}
-          className="rounded-full bg-primary px-6 py-3 font-heading text-sm text-foreground disabled:opacity-50"
-        >
-          {isPending
-            ? t("common.saving")
-            : t(
-                existing
-                  ? "organiserForm.saveChanges"
-                  : "organiserForm.createShow"
-              )}
-        </button>
-        <button
-          type="button"
-          onClick={() => router.push("/admin/events")}
-          className="rounded-full bg-surface-raised px-6 py-3 font-heading text-sm text-muted"
-        >
-          Cancel
-        </button>
+        <div className="flex gap-3">
+          <button
+            type="submit"
+            disabled={isPending}
+            className="rounded-full bg-primary px-6 py-3 font-heading text-sm text-foreground disabled:opacity-50"
+          >
+            {isPending
+              ? t("common.saving")
+              : t(
+                  existing
+                    ? "organiserForm.saveChanges"
+                    : "organiserForm.createShow"
+                )}
+          </button>
+          <button
+            type="button"
+            onClick={() => router.push("/admin/events")}
+            className="rounded-full bg-surface-raised px-6 py-3 font-heading text-sm text-muted"
+          >
+            Cancel
+          </button>
+        </div>
+        </section>
       </div>
     </form>
   );

@@ -62,3 +62,14 @@ export default function FormSteps({ steps }: { steps: FormStep[] }) {
     </ol>
   );
 }
+
+// A section's heading on the desktop editor: hidden on a phone, where the
+// form reads top to bottom as one column and the field labels carry it.
+export function FormSectionHeading({ title, hint }: { title: string; hint: string }) {
+  return (
+    <div className="hidden lg:block">
+      <h2 className="font-display text-xl text-foreground">{title}</h2>
+      <p className="mt-1 text-sm text-muted">{hint}</p>
+    </div>
+  );
+}
