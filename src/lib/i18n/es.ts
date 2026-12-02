@@ -148,6 +148,7 @@ export const es: Messages = {
     announcementsSubtitle: "Consejos y novedades para moverte por la app.",
     closeAnnouncements: "Cerrar anuncios",
     postUpdate: "Publicar una novedad",
+    addContent: "Añadir contenido",
     unmute: "Activar sonido",
     mute: "Silenciar",
     artistContent: "Contenido de artista",

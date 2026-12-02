@@ -171,6 +171,8 @@ export const en = {
     announcementsSubtitle: "Tips and updates for getting around.",
     closeAnnouncements: "Close announcements",
     postUpdate: "Post an update",
+    // The floating compose pill on the desktop feed (#242 round 2).
+    addContent: "Add content",
     unmute: "Unmute",
     mute: "Mute",
     artistContent: "Artist Content",

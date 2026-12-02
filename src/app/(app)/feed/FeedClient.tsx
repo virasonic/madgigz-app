@@ -199,9 +199,9 @@ export default function FeedClient({
   useEffect(() => {
     const saved = loadFeedPane();
     if (!saved) return;
-    // Desktop has no This Week tab (#242 round 2): the bar's Tonight page and
-    // the xl rail cover it, so a pane saved on a phone must not land here.
-    if (saved === "thisWeek" && window.matchMedia("(min-width: 768px)").matches) return;
+    // From lg (#242 round 2) For You and This Week sit side by side, so a
+    // pane saved on a phone must not land a desktop on the list alone.
+    if (saved === "thisWeek" && window.matchMedia("(min-width: 1024px)").matches) return;
     /* eslint-disable-next-line react-hooks/set-state-in-effect -- see above */
     setPane(saved);
   }, []);
@@ -520,7 +520,7 @@ export default function FeedClient({
             type="button"
             onClick={() => setAddContentOpen(true)}
             aria-label={t("feed.postUpdate")}
-            className="absolute right-4 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-primary text-lg text-foreground"
+            className="absolute right-4 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-primary text-lg text-foreground lg:hidden"
           >
             +
           </button>
@@ -553,23 +553,18 @@ export default function FeedClient({
             ["thisWeek", t("feed.thisWeek")],
           ] as [Pane, string][]
         ).map(([value, label]) => (
-          // Phone: the two pills. Desktop (#242 round 2): This Week is gone -
-          // the bar's Tonight page and the xl rail are the same list - so For
-          // You stands alone and reads as the pane's title, not a toggle.
+          // The two tabs, up to md. From lg (#242 round 2) both panes are on
+          // screen at once, each under its own heading, so no toggle.
           <button
             key={value}
             onClick={() => {
               setPane(value);
               saveFeedPane(value);
             }}
-            className={`rounded-full px-5 py-2 text-sm font-heading transition-colors ${
+            className={`rounded-full px-5 py-2 text-sm font-heading transition-colors lg:hidden ${
               pane === value
                 ? "bg-primary text-foreground"
                 : "bg-surface text-muted hover:bg-surface-raised hover:text-foreground"
-            } ${
-              value === "thisWeek"
-                ? "md:hidden"
-                : "md:cursor-default md:bg-transparent md:px-0 md:font-display md:text-lg md:text-foreground"
             }`}
           >
             {label}
@@ -577,7 +572,10 @@ export default function FeedClient({
         ))}
       </div>
 
-      <div className="min-h-0 flex-1 md:flex md:flex-row">
+      {/* From lg (#242 round 2): For You and This Week side by side in the
+          middle of the screen - the reel column at a fixed width, the week's
+          list beside it - instead of a reel alone with the list at the edge. */}
+      <div className="min-h-0 flex-1 md:flex md:flex-row lg:justify-center lg:gap-8 lg:px-6">
         {/* Desktop: announcements drop down as a panel under the bar's
             megaphone, top right (#211c); the reel stays put. Hidden on
             mobile, where the bottom sheet below handles it instead. */}
@@ -587,7 +585,12 @@ export default function FeedClient({
             onClose={announcementsModal.close}
           />
         )}
-        <div className="relative h-full min-h-0 min-w-0 md:flex-1">
+        <div className="relative h-full min-h-0 min-w-0 md:flex-1 lg:flex lg:w-[32rem] lg:flex-none lg:flex-col">
+        {/* Centred, because the card beneath is centred in the column (its
+            width follows the pane height) and a heading hugging the column's
+            left edge sat a hand's width away from it. */}
+        <h2 className="hidden shrink-0 pb-3 text-center font-display text-xl text-foreground lg:block">{t("feed.forYou")}</h2>
+        <div className="relative h-full min-h-0 lg:h-auto lg:flex-1">
         {pane === "forYou" ? (
           forYouFeed.length === 0 ? (
             <p className="mt-6 px-4 text-center text-sm text-muted">{t("feed.emptyForYou")}</p>
@@ -686,7 +689,7 @@ export default function FeedClient({
                 is unaffected. From xl the card's width follows the pane height,
                 so the fixed offset no longer lands beside it: the arrows dock
                 to the pane's right edge instead, where TikTok keeps them. */}
-            <div className="pointer-events-none absolute left-1/2 top-1/2 z-10 ml-[13.5rem] hidden -translate-y-1/2 flex-col gap-3 md:flex xl:left-auto xl:right-6 xl:ml-0">
+            <div className="pointer-events-none absolute left-1/2 top-1/2 z-10 ml-[13.5rem] hidden -translate-y-1/2 flex-col gap-3 md:flex lg:left-auto lg:right-0 lg:ml-0">
               <button
                 type="button"
                 onClick={() => scrollFeed(-1)}
@@ -727,15 +730,14 @@ export default function FeedClient({
           </div>
         )}
         </div>
+        </div>
 
-        {/* xl (#242 phase E): the This Week list rides alongside For You as a
-            right-hand rail, so the week's shows are a glance away while the
-            reel plays. It is the same groups the tab renders; the tab stays
-            for phones and narrower desktops. */}
+        {/* lg (#242): the This Week list beside For You, under its own
+            heading - the same groups the tab renders for phones and md. */}
         {pane === "forYou" && (
-          <aside className="hidden w-80 shrink-0 flex-col border-l border-muted/15 xl:flex">
-            <h2 className="px-5 pb-3 pt-5 font-display text-xl text-foreground">{t("feed.thisWeek")}</h2>
-            <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-6">
+          <aside className="hidden w-80 shrink-0 flex-col lg:flex">
+            <h2 className="shrink-0 px-2 pb-3 font-display text-xl text-foreground">{t("feed.thisWeek")}</h2>
+            <div className="no-scrollbar min-h-0 flex-1 overflow-y-auto pb-6">
               {weeklyGroups.length === 0 ? (
                 <p className="text-sm text-muted">{t("feed.emptyThisWeek")}</p>
               ) : (
@@ -754,6 +756,20 @@ export default function FeedClient({
           </aside>
         )}
       </div>
+
+      {/* lg (#242 round 2): the organiser's compose action as a floating pill
+          at the bottom of the screen, labelled, instead of the small "+" in
+          the header row - the one thing an artist comes to the feed to do. */}
+      {user && canActAsOrganiser(user) && (
+        <button
+          type="button"
+          onClick={() => setAddContentOpen(true)}
+          className="fixed bottom-8 left-1/2 z-10 hidden -translate-x-1/2 items-center gap-2 rounded-full bg-primary px-7 py-4 font-display text-base text-foreground shadow-2xl shadow-black/50 transition-colors hover:bg-primary-dark lg:flex"
+        >
+          <span aria-hidden="true" className="text-xl leading-none">+</span>
+          {t("feed.addContent")}
+        </button>
+      )}
 
       {activeEvent && (
         <TicketModal
