@@ -46,7 +46,8 @@
       "tickets": "Tickets",
       "friends": "Friends",
       "recuerdos": "Memories",
-      "profile": "Profile"
+      "profile": "Profile",
+      "tonight": "Tonight"
     },
     "forArtists": {
       "metaTitle": "Sell Your Gig Tickets in Madrid | MadGigz",
@@ -145,7 +146,11 @@
       "resultOne": "1 show",
       "resultMany": "{count} shows",
       "viewGrid": "Grid view",
-      "viewList": "List view"
+      "viewList": "List view",
+      "calendarPrev": "Previous month",
+      "calendarNext": "Next month",
+      "calendarClear": "Clear",
+      "calendarToday": "Today"
     },
     "savedPage": {
       "title": "Tickets",
@@ -222,6 +227,7 @@
       "qrAlt": "Ticket QR code",
       "generating": "Generating code...",
       "showAtDoor": "Show this code at the door. If it can't be scanned, give the code above to staff.",
+      "qrOnPhone": "Your QR code is in the MadGigz app on your phone - that is what gets scanned at the door. Email yourself a copy below if you'd rather keep it in your inbox too.",
       "addToWallet": "Add to Wallet",
       "emailTicket": "Email me this ticket",
       "emailSending": "Sending…",
@@ -1419,7 +1425,8 @@
       "tickets": "Entradas",
       "friends": "Amigos",
       "recuerdos": "Recuerdos",
-      "profile": "Perfil"
+      "profile": "Perfil",
+      "tonight": "Esta noche"
     },
     "forArtists": {
       "metaTitle": "Vende las entradas de tu concierto | MadGigz",
@@ -1518,7 +1525,11 @@
       "resultOne": "1 concierto",
       "resultMany": "{count} conciertos",
       "viewGrid": "Vista en cuadrícula",
-      "viewList": "Vista en lista"
+      "viewList": "Vista en lista",
+      "calendarPrev": "Mes anterior",
+      "calendarNext": "Mes siguiente",
+      "calendarClear": "Borrar",
+      "calendarToday": "Hoy"
     },
     "savedPage": {
       "title": "Entradas",
@@ -1595,6 +1606,7 @@
       "qrAlt": "Código QR de la entrada",
       "generating": "Generando código...",
       "showAtDoor": "Muestra este código en la entrada. Si no se puede escanear, dale el código de arriba al personal.",
+      "qrOnPhone": "Tu código QR está en la app de MadGigz en tu móvil: es lo que se escanea en la puerta. Envíate una copia por correo aquí abajo si prefieres tenerla también en tu bandeja de entrada.",
       "addToWallet": "Añadir a Wallet",
       "emailTicket": "Enviarme la entrada por correo",
       "emailSending": "Enviando…",

@@ -196,18 +196,21 @@ export default function TicketQRModal({
   }, [barcodeValue, ticket.refunded]);
 
   return (
+    // A bottom sheet on a phone; from md a centred card (#242 round 2) that
+    // withholds the QR itself - the door scans a phone, and a code on a
+    // monitor only invites screenshots - and points at the app and the email.
     <div
-      className="fixed inset-0 z-30 flex items-end justify-center bg-black/60"
+      className="fixed inset-0 z-30 flex items-end justify-center bg-black/60 md:items-center md:p-4"
       onClick={onClose}
     >
       <div
-        className="max-h-[88dvh] w-full max-w-md overflow-y-auto rounded-t-3xl bg-surface p-6 pb-10"
+        className="max-h-[88dvh] w-full max-w-md overflow-y-auto rounded-t-3xl bg-surface p-6 pb-10 md:rounded-3xl md:pb-8"
         style={sheetStyle}
         onClick={(e) => e.stopPropagation()}
       >
         {/* Grab area is padded well beyond the visible pill so the handle is
             easy to catch; drag it down to dismiss (#130). */}
-        <div {...handleProps} className="mx-auto -mt-3 mb-2 flex w-full justify-center pb-3 pt-3">
+        <div {...handleProps} className="mx-auto -mt-3 mb-2 flex w-full justify-center pb-3 pt-3 md:hidden">
           <div className="h-1 w-10 rounded-full bg-muted/30" />
         </div>
 
@@ -249,7 +252,10 @@ export default function TicketQRModal({
           </div>
         ) : (
           <>
-            <div className="mx-auto mt-6 flex w-fit flex-col items-center gap-3 rounded-3xl bg-white p-5">
+            <div className="mx-auto mt-6 hidden rounded-2xl bg-background/60 px-5 py-4 text-center text-sm leading-relaxed text-muted md:block">
+              {t("ticket.qrOnPhone")}
+            </div>
+            <div className="mx-auto mt-6 flex w-fit flex-col items-center gap-3 rounded-3xl bg-white p-5 md:hidden">
               {qrSrc ? (
                 // eslint-disable-next-line @next/next/no-img-element -- generated data-url QR code
                 <img src={qrSrc} alt={t("ticket.qrAlt")} className="h-56 w-56" />
@@ -261,7 +267,7 @@ export default function TicketQRModal({
               <p className="font-mono text-xs tracking-wide text-black/60">{ticket.id}</p>
             </div>
 
-            <p className="mt-5 text-center text-xs text-muted">{t("ticket.showAtDoor")}</p>
+            <p className="mt-5 text-center text-xs text-muted md:hidden">{t("ticket.showAtDoor")}</p>
 
             {/* Opens the signed .pkpass in the system browser, which presents the
                 OS Add-to-Wallet sheet (Apple Wallet on iOS, Google Wallet on
@@ -273,7 +279,7 @@ export default function TicketQRModal({
                 type="button"
                 onClick={handleAddToWallet}
                 disabled={walletPending}
-                className="mx-auto mt-4 flex items-center justify-center gap-2 rounded-xl bg-black px-5 py-3 text-sm font-heading text-white disabled:opacity-60"
+                className="mx-auto mt-4 flex items-center justify-center gap-2 rounded-xl bg-black px-5 py-3 text-sm font-heading text-white disabled:opacity-60 md:hidden"
               >
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                   <path d="M17 1H7a3 3 0 0 0-3 3v16a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3V4a3 3 0 0 0-3-3ZM7 3h10a1 1 0 0 1 1 1v9H6V4a1 1 0 0 1 1-1Zm5 17a1.3 1.3 0 1 1 0-2.6 1.3 1.3 0 0 1 0 2.6Z" />

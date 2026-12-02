@@ -60,6 +60,9 @@ export const en = {
     friends: "Friends",
     recuerdos: "Memories",
     profile: "Profile",
+    // The top bar's tab for /conciertos-hoy - short, unlike the public
+    // shell's "Tonight in Madrid", because it sits in a row of one-word tabs.
+    tonight: "Tonight",
   },
 
   // Search-result copy for the three public pages that had none - "/", /explore
@@ -210,6 +213,12 @@ export const en = {
     resultMany: "{count} shows",
     viewGrid: "Grid view",
     viewList: "List view",
+    // The on-brand calendar that replaces the browser's own date picker from
+    // md (#242 round 2); phones keep the OS picker.
+    calendarPrev: "Previous month",
+    calendarNext: "Next month",
+    calendarClear: "Clear",
+    calendarToday: "Today",
   },
 
   savedPage: {
@@ -296,6 +305,9 @@ export const en = {
     qrAlt: "Ticket QR code",
     generating: "Generating code...",
     showAtDoor: "Show this code at the door. If it can't be scanned, give the code above to staff.",
+    // From md the QR itself is withheld (#242 round 2): what gets scanned at
+    // the door is the phone, and a code on a monitor only invites screenshots.
+    qrOnPhone: "Your QR code is in the MadGigz app on your phone - that is what gets scanned at the door. Email yourself a copy below if you'd rather keep it in your inbox too.",
     addToWallet: "Add to Wallet",
     emailTicket: "Email me this ticket",
     emailSending: "Sending…",

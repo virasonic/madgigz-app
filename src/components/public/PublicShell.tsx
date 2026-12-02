@@ -2,8 +2,11 @@ import Link from "next/link";
 import { Wordmark } from "@/components/ui/Wordmark";
 import BackButton from "@/components/ui/BackButton";
 import LanguageToggle from "@/components/ui/LanguageToggle";
+import TopNav from "@/components/ui/TopNav";
 import { getServerT } from "@/lib/i18n/server";
 import { legalUrl } from "@/lib/legal";
+import { createClient } from "@/lib/supabase/server";
+import { fetchShellUser } from "@/lib/shell-user";
 
 // The chrome around every page a logged-out stranger can land on from outside:
 // the public event page, the landing page, /conciertos-hoy and /for-artists
@@ -13,33 +16,31 @@ import { legalUrl } from "@/lib/legal";
 // traffic to. One top bar with the few public destinations, one footer with the
 // legal links and the app stores, and the page in between picks its own width.
 //
-// Phones keep the compact shape they had (wordmark, back chip, sign in); the
-// nav links, the language toggle and the wide layout only appear from md up.
-// The in-app (app) shell is untouched - a signed-in user who reaches one of
-// these pages sees "Open MadGigz" to get back into it.
+// Phones keep the compact shape they had (wordmark, back chip, sign in). From
+// md the header is TopNav - the very same bar the (app) shell draws - so a
+// signed-in person moving between Explore and a public event page, or a
+// stranger between Tonight and the feed, never changes chrome (#242 round 2).
+// The bar needs to know who is looking, so this fetches the session itself
+// (fetchShellUser) rather than taking a signedIn flag from the page.
 
 const APP_STORE_URL = "https://apps.apple.com/app/id6800783921";
 const PLAY_URL = "https://play.google.com/store/apps/details?id=es.aurasonic.madgigz";
 
 export default async function PublicShell({
   children,
-  signedIn,
   back = false,
 }: {
   children: React.ReactNode;
-  signedIn: boolean;
   /** Show the back chip before the wordmark (a signed-in fan arriving from a
    *  notification or a reel has history worth stepping back into). */
   back?: boolean;
 }) {
-  const { t, locale } = await getServerT();
+  const [{ t, locale }, shell] = await Promise.all([
+    getServerT(),
+    createClient().then(fetchShellUser),
+  ]);
+  const signedIn = shell.user !== null;
   const year = new Date().getFullYear();
-
-  const nav = [
-    { href: "/explore", label: t("publicShell.explore") },
-    { href: "/conciertos-hoy", label: t("publicShell.tonight") },
-    { href: "/for-artists", label: t("publicShell.forArtists") },
-  ];
 
   const legal = [
     { href: legalUrl(locale, "privacy"), label: t("legal.privacyPolicy") },
@@ -53,25 +54,16 @@ export default async function PublicShell({
       {/* pt-safe, not pt-safe-page: the bar sits under the notch on a phone and
           flush with the top of a browser window, instead of carrying a 2.5rem
           gap that only made sense when the page had no header of its own. */}
-      <header className="pt-safe sticky top-0 z-20 border-b border-muted/15 bg-background/90 backdrop-blur">
-        <div className="mx-auto flex h-16 w-full max-w-6xl items-center gap-3 px-5 lg:px-8">
+      {/* Phone header. pt-safe, not pt-safe-page: the bar sits under the notch
+          instead of carrying a 2.5rem gap that only made sense when the page
+          had no header of its own. */}
+      <header className="pt-safe sticky top-0 z-20 border-b border-muted/15 bg-background/90 backdrop-blur md:hidden">
+        <div className="flex h-16 w-full items-center gap-3 px-5">
           {back && <BackButton />}
           <Link href={signedIn ? "/feed" : "/"} aria-label={t("eventPage.homeAria")} className="shrink-0">
-            <Wordmark width={280} className="w-28 lg:w-32" />
+            <Wordmark width={280} className="w-28" />
           </Link>
-          <nav className="ml-4 hidden items-center gap-1 md:flex" aria-label={t("publicShell.discover")}>
-            {nav.map((item) => (
-              <Link
-                key={item.href}
-                href={item.href}
-                className="rounded-full px-3 py-2 font-heading text-sm text-muted transition-colors hover:bg-surface hover:text-foreground"
-              >
-                {item.label}
-              </Link>
-            ))}
-          </nav>
           <div className="ml-auto flex items-center gap-3">
-            <LanguageToggle className="hidden md:flex" />
             {signedIn ? (
               <Link
                 href="/feed"
@@ -80,16 +72,23 @@ export default async function PublicShell({
                 {t("publicShell.openApp")}
               </Link>
             ) : (
-              <Link
-                href="/signin"
-                className="font-heading text-sm text-accent md:rounded-full md:border md:border-muted/40 md:px-4 md:py-2 md:text-foreground md:transition-colors md:hover:border-foreground"
-              >
+              <Link href="/signin" className="font-heading text-sm text-accent">
                 {t("common.signIn")}
               </Link>
             )}
           </div>
         </div>
       </header>
+      {/* Desktop header: the app's own bar. */}
+      <TopNav
+        role={shell.profile?.role ?? "fan"}
+        artistStatus={shell.profile?.artist_status ?? null}
+        userId={shell.user?.id ?? ""}
+        unreadCount={shell.unreadCount}
+        isGuest={!signedIn}
+        isPro={Boolean(shell.proAccount?.active)}
+        back={back && signedIn}
+      />
 
       <main className="flex flex-1 flex-col">{children}</main>
 

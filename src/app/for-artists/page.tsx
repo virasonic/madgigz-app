@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import PublicShell from "@/components/public/PublicShell";
-import { createClient } from "@/lib/supabase/server";
 import { getServerT } from "@/lib/i18n/server";
 import { legalUrl } from "@/lib/legal";
 import { absoluteUrl } from "@/lib/site";
@@ -76,12 +75,11 @@ function Tick() {
 }
 
 export default async function ForArtistsPage() {
-  const supabase = await createClient();
-  const [{ t, locale }, { data: auth }] = await Promise.all([getServerT(), supabase.auth.getUser()]);
+  const { t, locale } = await getServerT();
   const signUp = "/signup?role=artist";
 
   return (
-    <PublicShell signedIn={Boolean(auth.user)}>
+    <PublicShell>
       <div className="mx-auto w-full max-w-2xl px-5 py-10 lg:max-w-6xl lg:px-8 lg:py-16">
         <div className="lg:grid lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:items-start lg:gap-16">
           <div>

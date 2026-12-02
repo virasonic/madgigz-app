@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useMemo, useRef, useState } from "react";
 import EventCard from "@/components/feed/EventCard";
 import EventRow from "@/components/feed/EventRow";
+import DatePicker from "@/components/ui/DatePicker";
 import TicketModal from "@/components/feed/TicketModal";
 import Avatar from "@/components/ui/Avatar";
 import { useGuestGate } from "@/components/auth/GuestGate";
@@ -75,8 +76,15 @@ export default function ExploreClient({
   const [priceFilter, setPriceFilter] = useState<"free" | "under10" | null>(null);
   const [view, setView] = useState<"grid" | "list">("grid");
   const dateInputRef = useRef<HTMLInputElement>(null);
+  // From md the chip opens our own calendar (DatePicker), anchored to the chip
+  // it was clicked from; below md the platform's picker is the right one.
+  const [calendarAnchor, setCalendarAnchor] = useState<DOMRect | null>(null);
 
-  function openDatePicker() {
+  function openDatePicker(e: React.MouseEvent<HTMLButtonElement>) {
+    if (window.matchMedia("(min-width: 768px)").matches) {
+      setCalendarAnchor(e.currentTarget.getBoundingClientRect());
+      return;
+    }
     const el = dateInputRef.current;
     if (!el) return;
     // showPicker is the only way to pop the native calendar from a click on
@@ -259,7 +267,8 @@ export default function ExploreClient({
             {t("explore.thisWeekend")}
           </FilterChip>
           {/* The calendar chip wraps an invisible native date input so the
-              platform's own picker does the work; the chip reads back the
+              platform's own picker does the work on a phone; from md the chip
+              opens DatePicker instead. Either way the chip reads back the
               picked day and grows an × to clear it. */}
           <span className="relative shrink-0">
             <FilterChip active={Boolean(pickedDate)} onClick={openDatePicker}>
@@ -307,6 +316,19 @@ export default function ExploreClient({
           </FilterChip>
         </div>
       </div>
+
+      {calendarAnchor && (
+        <DatePicker
+          value={pickedDate}
+          min={today}
+          anchor={calendarAnchor}
+          onChange={(date) => {
+            setPickedDate(date);
+            if (date) setDatePreset(null);
+          }}
+          onClose={() => setCalendarAnchor(null)}
+        />
+      )}
 
       <div className="px-4 pb-4">
       {filteredArtists.length > 0 && (
@@ -446,7 +468,7 @@ function FilterChip({
   children,
 }: {
   active: boolean;
-  onClick: () => void;
+  onClick: (e: React.MouseEvent<HTMLButtonElement>) => void;
   children: React.ReactNode;
 }) {
   return (

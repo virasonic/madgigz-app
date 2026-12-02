@@ -1,16 +1,15 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import BottomNav from "@/components/ui/BottomNav";
-import SideNav from "@/components/ui/SideNav";
+import TopNav from "@/components/ui/TopNav";
 import LandscapeGuard from "@/components/ui/LandscapeGuard";
 import ImpersonationBanner from "@/components/ImpersonationBanner";
 import { createClient } from "@/lib/supabase/server";
-import { fetchUnreadCount } from "@/lib/notifications";
 import LegalUpdateNotice from "@/components/legal/LegalUpdateNotice";
 import { CURRENT_LEGAL_UPDATE, shouldSeeLegalUpdate } from "@/lib/legal-updates";
 import IntroReelNudge from "@/components/artist/IntroReelNudge";
 import { fetchArtistIntro } from "@/lib/supabase/queries";
-import { fetchProAccount } from "@/lib/pro";
+import { fetchShellUser } from "@/lib/shell-user";
 import ActivityTouch from "@/components/analytics/ActivityTouch";
 
 export default async function AppLayout({
@@ -20,13 +19,16 @@ export default async function AppLayout({
   children: React.ReactNode;
   // The @modal parallel slot (#237): an intercepting route that claims
   // /event/... inside the shell so the ticket sheet can carry the show's own
-  // URL while the screen underneath stays mounted. Renders nothing itself.
+  // URL while the screen underneath stays mounted. On a phone it renders
+  // nothing (the screen's own sheet does the work); from md it renders the
+  // two-column event page over the content column (#242).
   modal: React.ReactNode;
 }) {
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  // The session, role, unread count and pro flag the top bar draws itself
+  // from - shared with PublicShell so the bar knows the same things about the
+  // same person on every page (src/lib/shell-user.ts).
+  const { user, profile, unreadCount, proAccount } = await fetchShellUser(supabase);
 
   // Guests are allowed in now: Feed and Explore render for a logged-out visitor
   // so they can scope the vibe before committing to an account, and any action
@@ -36,24 +38,6 @@ export default async function AppLayout({
   // opening them. So no blanket redirect here anymore, only the completion gate
   // below, which applies solely to a signed-in-but-unfinished account.
   const isGuest = !user;
-
-  // proAccount: one extra primary-key lookup for a signed-in user, so the rail
-  // can offer the pro panel (#88) the way it offers the admin one. Read with
-  // the caller's own client - addendum_051's policy lets a pro user see their
-  // own row and nobody else's - and it returns null (never throws) on a
-  // database where the addendum hasn't been run yet.
-  const [profile, unreadCount, proAccount] = user
-    ? await Promise.all([
-        supabase
-          .from("profiles")
-          .select("role, onboarding_complete, artist_status")
-          .eq("id", user.id)
-          .single()
-          .then((r) => r.data),
-        fetchUnreadCount(supabase, user.id),
-        fetchProAccount(supabase, user.id),
-      ])
-    : [null, 0, null];
 
   // Whether this person is in the announcement's audience is decided here, on
   // the server, where the role already is - the client only decides whether
@@ -96,15 +80,15 @@ export default async function AppLayout({
     // clears the notch permanently instead of sliding under it once scrolled.
     // Paired with pb-safe on BottomNav; both collapse to zero in a browser tab.
     // Mobile: a centred max-w-md phone column with the bottom nav (unchanged).
-    // Desktop (lg+): the width cap lifts and the shell becomes a row — a
-    // persistent SideNav beside a full-height content column (#105).
-    <div className="pt-safe mx-auto flex h-screen w-full max-w-md flex-col bg-background md:max-w-none md:flex-row">
+    // Desktop (md+): the width cap lifts and the top bar sits over a
+    // full-height content column (#242) - the same bar PublicShell draws.
+    <div className="pt-safe mx-auto flex h-screen w-full max-w-md flex-col bg-background md:max-w-none">
       <LandscapeGuard />
       {/* Signed-in only: a guest has no row to stamp (#228 activity). */}
       {user && <ActivityTouch userId={user.id} />}
       {showLegalUpdate && <LegalUpdateNotice />}
       {showIntroNudge && <IntroReelNudge legalNoticePending={showLegalUpdate} />}
-      <SideNav
+      <TopNav
         role={profile?.role ?? "fan"}
         artistStatus={profile?.artist_status ?? null}
         userId={user?.id ?? ""}
@@ -112,7 +96,9 @@ export default async function AppLayout({
         isGuest={isGuest}
         isPro={Boolean(proAccount?.active)}
       />
-      <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+      {/* relative: the @modal slot lays the desktop event page over exactly
+          this column, under the bar, while the screen beneath stays mounted. */}
+      <div className="relative flex min-h-0 min-w-0 flex-1 flex-col">
         {impersonating && <ImpersonationBanner username={impersonating} />}
         {/* no-scrollbar: hide the scroll indicator app-wide (the feed already
             hid its own). overflow-x-hidden + overscroll-x-none stop any sideways
@@ -126,8 +112,8 @@ export default async function AppLayout({
           unreadCount={unreadCount}
           isGuest={isGuest}
         />
+        {modal}
       </div>
-      {modal}
     </div>
   );
 }

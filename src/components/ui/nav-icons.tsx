@@ -1,4 +1,4 @@
-// Shared nav icons, used by both BottomNav (mobile) and SideNav (desktop) so the
+// Shared nav icons, used by both BottomNav (mobile) and TopNav (desktop) so the
 // two navigations can never drift apart. Each takes `active` and thickens its
 // stroke when selected, matching the original bottom-nav treatment.
 
@@ -185,6 +185,20 @@ export function BellIcon(active: boolean) {
         strokeLinejoin="round"
       />
       <path d="M10 20a2 2 0 0 0 4 0" stroke="currentColor" strokeWidth={active ? 2.4 : 1.8} strokeLinecap="round" />
+    </svg>
+  );
+}
+
+export function TonightIcon(active: boolean) {
+  return (
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+      <path
+        d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"
+        stroke="currentColor"
+        strokeWidth={active ? 2.4 : 1.8}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
     </svg>
   );
 }

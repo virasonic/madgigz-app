@@ -57,6 +57,7 @@ export const es: Messages = {
     friends: "Amigos",
     recuerdos: "Recuerdos",
     profile: "Perfil",
+    tonight: "Esta noche",
   },
 
   forArtists: {
@@ -182,6 +183,10 @@ export const es: Messages = {
     resultMany: "{count} conciertos",
     viewGrid: "Vista en cuadrícula",
     viewList: "Vista en lista",
+    calendarPrev: "Mes anterior",
+    calendarNext: "Mes siguiente",
+    calendarClear: "Borrar",
+    calendarToday: "Hoy",
   },
 
   savedPage: {
@@ -266,6 +271,8 @@ export const es: Messages = {
     generating: "Generando código...",
     showAtDoor:
       "Muestra este código en la entrada. Si no se puede escanear, dale el código de arriba al personal.",
+    qrOnPhone:
+      "Tu código QR está en la app de MadGigz en tu móvil: es lo que se escanea en la puerta. Envíate una copia por correo aquí abajo si prefieres tenerla también en tu bandeja de entrada.",
     addToWallet: "Añadir a Wallet",
     emailTicket: "Enviarme la entrada por correo",
     emailSending: "Enviando…",

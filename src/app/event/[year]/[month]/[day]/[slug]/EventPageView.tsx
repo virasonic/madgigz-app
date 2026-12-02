@@ -22,6 +22,7 @@ import FanPhotosSection from "@/components/fan-photos/FanPhotosSection";
 import { fetchFanPhotosForEvent } from "@/lib/fan-photos";
 import ClampText from "@/components/ui/ClampText";
 import PublicShell from "@/components/public/PublicShell";
+import BackButton from "@/components/ui/BackButton";
 import PublicEventTile from "@/components/public/PublicEventTile";
 import { getServerT } from "@/lib/i18n/server";
 import { dateLocale } from "@/lib/dates";
@@ -105,13 +106,20 @@ export async function eventMetadata(
  * is the DICE/RA shape, and the point of it is that someone arriving from a
  * search result on a laptop sees the price and the button without scrolling
  * past a 600px poster first.
+ *
+ * `inApp` is the (app) shell's intercepting route rendering this same page
+ * over Explore or the feed on a desktop (#242 round 2): no PublicShell (the
+ * app already drew the bar), a back chip in its place, and the "more gigs"
+ * tiles keep the ?layout=page marker so the next show opens the same way.
  */
 export async function EventPageView({
   event,
   supabase,
+  inApp = false,
 }: {
   event: EventItem;
   supabase: SupabaseClient;
+  inApp?: boolean;
 }) {
 
   const [genres, { data: auth }, tagged, upcoming] = await Promise.all([
@@ -188,18 +196,28 @@ export async function EventPageView({
 
   const sectionHeading = "mb-2 mt-8 font-heading text-sm uppercase tracking-wide text-muted";
 
-  return (
-    // Signed-in fans reach this from a notification, Explore or a reel, so they
-    // get the back chip (#feedback). A logged-out stranger arriving on a shared
-    // link has no in-app history - the wordmark home link is their affordance.
-    <PublicShell signedIn={signedIn} back={signedIn}>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(jsonLd) }} />
+  const body = (
+    <>
+      {!inApp && (
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(jsonLd) }} />
+      )}
+      {inApp && (
+        <div className="mx-auto flex w-full max-w-6xl items-center px-5 pt-5 lg:px-8">
+          <BackButton fallbackHref="/explore" />
+        </div>
+      )}
 
-      <div className="mx-auto w-full max-w-md px-5 pb-6 pt-4 lg:grid lg:max-w-6xl lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-12 lg:px-8 lg:pt-10">
+      <div
+        className={`mx-auto w-full max-w-md px-5 pb-6 pt-4 lg:grid lg:max-w-6xl lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-12 lg:px-8 ${
+          inApp ? "lg:pt-6" : "lg:pt-10"
+        }`}
+      >
         {/* The poster. Sticky from lg so it stays in view while the facts
             scroll beside it; self-start keeps the sticky box the poster's own
-            height rather than stretching it to the taller column. */}
-        <div className="lg:sticky lg:top-24 lg:self-start">
+            height rather than stretching it to the taller column. In the app
+            the scroll container starts right under the bar, so the offset is
+            the page's own top padding rather than the bar's height. */}
+        <div className={`lg:sticky lg:self-start ${inApp ? "lg:top-6" : "lg:top-24"}`}>
           <div className="relative aspect-[3/4] w-full overflow-hidden rounded-2xl bg-surface">
             <Image
               src={event.image}
@@ -338,11 +356,26 @@ export async function EventPageView({
           </div>
           <div className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
             {more.map((e) => (
-              <PublicEventTile key={e.id} event={e} locale={locale} freeLabel={t("today.free")} />
+              <PublicEventTile
+                key={e.id}
+                event={e}
+                locale={locale}
+                freeLabel={t("today.free")}
+                href={inApp ? `${eventPath(e)}?layout=page` : undefined}
+              />
             ))}
           </div>
         </section>
       )}
-    </PublicShell>
+    </>
+  );
+
+  if (inApp) return <div className="pb-12">{body}</div>;
+
+  return (
+    // Signed-in fans reach this from a notification, Explore or a reel, so they
+    // get the back chip (#feedback). A logged-out stranger arriving on a shared
+    // link has no in-app history - the wordmark home link is their affordance.
+    <PublicShell back={signedIn}>{body}</PublicShell>
   );
 }

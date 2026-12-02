@@ -112,7 +112,7 @@ export default async function LandingPage({ searchParams }: PageProps<"/">) {
   });
 
   return (
-    <PublicShell signedIn={false}>
+    <PublicShell>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(jsonLd) }} />
 
       <section className="mx-auto flex w-full max-w-md flex-col px-6 pt-4 lg:max-w-6xl lg:px-8 lg:pt-16">

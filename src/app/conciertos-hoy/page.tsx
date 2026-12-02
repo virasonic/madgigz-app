@@ -73,12 +73,11 @@ function dayLabel(isoDate: string, locale: Locale): string {
 
 export default async function TodayPage() {
   const supabase = await createClient();
-  const [{ t, locale }, events, { data: auth }] = await Promise.all([
+  const [{ t, locale }, events] = await Promise.all([
     getServerT(),
     // The same query Explore makes for a guest: active, upcoming, this city.
     // Cancelled shows are dropped here - a cancelled gig is not "what's on".
     fetchEvents(supabase, { activeOnly: true, city: CURRENT_CITY, upcomingOnly: true }),
-    supabase.auth.getUser(),
   ]);
 
   const today = todayInMadrid();
@@ -111,7 +110,7 @@ export default async function TodayPage() {
   };
 
   return (
-    <PublicShell signedIn={Boolean(auth.user)}>
+    <PublicShell>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(jsonLd) }} />
 
       <div className="mx-auto w-full max-w-md px-5 pb-6 pt-6 lg:grid lg:max-w-6xl lg:grid-cols-[minmax(0,7fr)_minmax(0,4fr)] lg:gap-16 lg:px-8 lg:pt-12">

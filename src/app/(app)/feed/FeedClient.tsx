@@ -499,8 +499,9 @@ export default function FeedClient({
         <CityBadge />
       </div>
       <div className="relative mx-auto flex w-full justify-center gap-2 px-4 pb-4 pt-2 md:max-w-[26rem]">
-        {/* Mobile only: desktop opens announcements from the SideNav rail and
-            shows them in a column beside the feed, not this header + sheet. */}
+        {/* Mobile only: desktop opens announcements from the top bar's
+            megaphone and drops them in a panel under it, not this header +
+            sheet. */}
         {announcements.length > 0 && (
           <button
             type="button"
@@ -567,9 +568,9 @@ export default function FeedClient({
       </div>
 
       <div className="min-h-0 flex-1 md:flex md:flex-row">
-        {/* Desktop: announcements drop down as a panel over the top-left of the
-            feed (#211c); the reel stays put. Hidden on mobile, where the bottom
-            sheet below handles it instead (right for a phone). */}
+        {/* Desktop: announcements drop down as a panel under the bar's
+            megaphone, top right (#211c); the reel stays put. Hidden on
+            mobile, where the bottom sheet below handles it instead. */}
         {announcementsOpen && (
           <DesktopAnnouncements
             announcements={announcements}
@@ -948,7 +949,7 @@ function DesktopAnnouncements({
       {/* Click-outside catcher. Transparent: the reel stays visible and the
           panel reads as a tray, not a modal. */}
       <div className="fixed inset-0 z-20 hidden md:block" onClick={onClose} aria-hidden="true" />
-      <aside className="absolute left-4 top-16 z-30 hidden max-h-[75vh] w-[22rem] flex-col rounded-2xl border border-muted/15 bg-surface shadow-2xl md:flex">
+      <aside className="absolute right-4 top-2 z-30 hidden max-h-[75vh] w-[22rem] flex-col rounded-2xl border border-muted/15 bg-surface shadow-2xl md:flex">
       <div className="flex items-start justify-between gap-3 px-5 pb-3 pt-4">
         <div className="min-w-0">
           <h2 className="font-display text-xl text-foreground">{t("feed.fromMadgigz")}</h2>

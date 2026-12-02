@@ -29,7 +29,16 @@ import { eventPath, parseEventPath, type EventLinkTarget } from "@/lib/event-url
  *
  * ?ticket=<uuid> on a list page (links copied before #237) still opens the
  * sheet, and closing it strips the param in place, as useUrlModal did.
+ *
+ * From md (#242 round 2) a tap opens the show as the full two-column event
+ * page instead of the sheet: the push carries ?layout=page, which the
+ * intercepting route reads to render EventPageView over the screen, and
+ * which tells this hook to keep the sheet closed. The page's back chip pops
+ * the entry, like the sheet's close. The decision is made at the click, from
+ * the viewport, so the server never has to guess the device.
  */
+const DESKTOP = "(min-width: 768px)";
+
 export function useEventSheet<T extends EventLinkTarget>(events: readonly T[]) {
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -37,6 +46,7 @@ export function useEventSheet<T extends EventLinkTarget>(events: readonly T[]) {
 
   const slug = slugFromPathname(pathname);
   const legacyId = searchParams.get("ticket");
+  const asPage = searchParams.get("layout") === "page";
 
   // The show just tapped, held until the navigation lands and the pathname
   // names it - so the sheet opens on the tap, not a network round trip later.
@@ -53,13 +63,21 @@ export function useEventSheet<T extends EventLinkTarget>(events: readonly T[]) {
 
   const active = useMemo<T | null>(() => {
     if (pendingId !== null) return events.find((e) => e.id === pendingId) ?? null;
+    // The desktop page is open over this screen: no sheet as well.
+    if (asPage) return null;
     if (slug !== null) return events.find((e) => e.slug === slug) ?? null;
     if (legacyId !== null) return events.find((e) => e.id === legacyId) ?? null;
     return null;
-  }, [events, pendingId, slug, legacyId]);
+  }, [events, pendingId, slug, legacyId, asPage]);
 
   const open = useCallback(
     (event: T) => {
+      if (window.matchMedia(DESKTOP).matches) {
+        // The page, not the sheet - and no pendingId, which would flash the
+        // sheet open for the round trip the page takes to arrive.
+        router.push(`${eventPath(event)}?layout=page`, { scroll: false });
+        return;
+      }
       setPendingId(event.id);
       // scroll: false - opening a sheet must not jump the feed (#102).
       router.push(eventPath(event), { scroll: false });

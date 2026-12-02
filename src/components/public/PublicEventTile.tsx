@@ -19,6 +19,7 @@ export default function PublicEventTile({
   locale,
   freeLabel,
   priority = false,
+  href,
 }: {
   event: EventItem;
   locale: Locale;
@@ -26,9 +27,13 @@ export default function PublicEventTile({
   freeLabel: string;
   /** Above the fold on the landing page: let next/image preload it. */
   priority?: boolean;
+  /** Where the tile goes, when not the show's plain path: inside the app the
+   *  event page passes the ?layout=page marker so the intercepting route
+   *  opens the next show as a page too (#242 round 2). */
+  href?: string;
 }) {
   return (
-    <Link href={eventPath(event)} className="group flex min-w-0 flex-col gap-2">
+    <Link href={href ?? eventPath(event)} className="group flex min-w-0 flex-col gap-2">
       <div className="relative aspect-[3/4] w-full overflow-hidden rounded-2xl bg-surface">
         {event.image ? (
           <Image
