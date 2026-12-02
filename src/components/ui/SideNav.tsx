@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { Wordmark } from "@/components/ui/Wordmark";
 import { usePathname, useRouter } from "next/navigation";
@@ -131,12 +132,17 @@ export default function SideNav({
 
   return (
     <>
-    <nav className="hidden lg:flex lg:w-60 lg:shrink-0 lg:flex-col lg:gap-1 lg:border-r lg:border-muted/15 lg:px-3 lg:py-5">
-      <Link href="/feed" className="mb-4 px-3" aria-label="MadGigz">
-        <Wordmark width={148} />
+    {/* From md (768px) the rail is icon-only, 4rem wide, so a half-screen
+        window or an 11" iPad gets the desktop shell instead of a phone column
+        floating in the dark (#154, #242 phase B). From lg it widens to the
+        labelled rail with the search box. */}
+    <nav className="hidden md:flex md:w-16 md:shrink-0 md:flex-col md:gap-1 md:border-r md:border-muted/15 md:px-2 md:py-5 lg:w-60 lg:px-3">
+      <Link href="/feed" className="mb-4 flex justify-center lg:block lg:px-3" aria-label="MadGigz">
+        <Image src="/icons/icon-192.png" alt="" width={36} height={36} className="h-9 w-9 rounded-xl lg:hidden" />
+        <Wordmark width={148} className="hidden lg:block" />
       </Link>
 
-      <form onSubmit={submitSearch} className="mb-3">
+      <form onSubmit={submitSearch} className="mb-3 hidden lg:block">
         <div className="relative">
           <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted">
             <SearchIcon />
@@ -155,17 +161,23 @@ export default function SideNav({
       {items.map((item) => {
         const active = pathname === item.href;
         const gated = isGuest && GUEST_GATED.has(item.href);
-        const className = `flex items-center gap-3 rounded-2xl px-3 py-2.5 text-sm font-heading transition-colors ${
+        const className = `flex items-center justify-center gap-3 rounded-2xl px-0 py-2.5 text-sm font-heading transition-colors lg:justify-start lg:px-3 ${
           active
             ? "bg-surface text-primary"
             : "text-muted hover:bg-surface/60 hover:text-foreground"
         }`;
         const inner = (
           <>
-            {item.icon(active)}
-            <span>{item.label}</span>
+            <span className="relative">
+              {item.icon(active)}
+              {/* Icon-only rail: the unread count collapses to a dot. */}
+              {item.badge ? (
+                <span aria-hidden="true" className="absolute -right-1 -top-1 h-2 w-2 rounded-full bg-primary lg:hidden" />
+              ) : null}
+            </span>
+            <span className="hidden lg:inline">{item.label}</span>
             {item.badge ? (
-              <span className="ml-auto rounded-full bg-primary px-2 py-0.5 text-xs text-foreground">
+              <span className="ml-auto hidden rounded-full bg-primary px-2 py-0.5 text-xs text-foreground lg:inline">
                 {item.badge}
               </span>
             ) : null}
@@ -179,11 +191,13 @@ export default function SideNav({
             type="button"
             onClick={() => setSignInNext(item.href)}
             className={`${className} w-full text-left`}
+            title={item.label}
+            aria-label={item.label}
           >
             {inner}
           </button>
         ) : (
-          <Link key={item.href} href={item.href} className={className}>
+          <Link key={item.href} href={item.href} className={className} title={item.label} aria-label={item.label}>
             {inner}
           </Link>
         );

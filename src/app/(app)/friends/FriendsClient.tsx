@@ -105,7 +105,7 @@ export default function FriendsClient({
   );
 
   return (
-    <div className="p-4 lg:mx-auto lg:max-w-2xl">
+    <div className="p-4 md:mx-auto md:max-w-2xl">
       <div className="mb-5 flex items-center justify-between">
         <h1 className="font-display text-2xl text-foreground">{t("friends.title")}</h1>
         {findLink}

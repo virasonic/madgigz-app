@@ -107,15 +107,15 @@ export default function IntroReelModal({ onClose, onSaved }: IntroReelModalProps
 
   return (
     <div
-      className="fixed inset-0 z-30 flex items-end justify-center bg-black/60 lg:items-center lg:p-6"
+      className="fixed inset-0 z-30 flex items-end justify-center bg-black/60 md:items-center md:p-6"
       onClick={onClose}
     >
       <div
-        className="max-h-[88vh] w-full max-w-md overflow-y-auto rounded-t-3xl bg-surface p-6 pb-10 lg:rounded-3xl lg:pb-6 lg:shadow-2xl"
+        className="max-h-[88vh] w-full max-w-md overflow-y-auto rounded-t-3xl bg-surface p-6 pb-10 md:rounded-3xl md:pb-6 md:shadow-2xl"
         style={sheetStyle}
         onClick={(e) => e.stopPropagation()}
       >
-        <div {...handleProps} className="mx-auto -mt-3 mb-2 flex w-full justify-center pb-3 pt-3 lg:hidden">
+        <div {...handleProps} className="mx-auto -mt-3 mb-2 flex w-full justify-center pb-3 pt-3 md:hidden">
           <div className="h-1 w-10 rounded-full bg-muted/30" />
         </div>
         <div className="flex items-start justify-between gap-3">
@@ -127,7 +127,7 @@ export default function IntroReelModal({ onClose, onSaved }: IntroReelModalProps
             type="button"
             onClick={onClose}
             aria-label={t("common.close")}
-            className="-mr-1 -mt-1 hidden h-8 w-8 shrink-0 items-center justify-center rounded-full bg-background text-muted transition-colors hover:bg-primary hover:text-foreground lg:flex"
+            className="-mr-1 -mt-1 hidden h-8 w-8 shrink-0 items-center justify-center rounded-full bg-background text-muted transition-colors hover:bg-primary hover:text-foreground md:flex"
           >
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
               <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />

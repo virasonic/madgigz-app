@@ -367,11 +367,11 @@ export default function TicketModal({
 
   return (
     <div
-      className="fixed inset-0 z-30 flex items-end justify-center bg-black/60 lg:items-stretch lg:justify-end"
+      className="fixed inset-0 z-30 flex items-end justify-center bg-black/60 md:items-stretch md:justify-end"
       onClick={onClose}
     >
       <div
-        className="max-h-[88vh] w-full max-w-md overflow-y-auto rounded-t-3xl bg-surface p-6 pb-10 lg:h-full lg:max-h-none lg:max-w-lg lg:rounded-none lg:rounded-l-3xl lg:pb-6"
+        className="max-h-[88vh] w-full max-w-md overflow-y-auto rounded-t-3xl bg-surface p-6 pb-10 md:h-full md:max-h-none md:max-w-lg md:rounded-none md:rounded-l-3xl md:pb-6"
         style={sheetStyle}
         onClick={(e) => e.stopPropagation()}
       >
@@ -381,11 +381,11 @@ export default function TicketModal({
             sticky back arrow replaces the handle. */}
         <div
           {...handleProps}
-          className="mx-auto -mt-3 mb-2 flex w-full justify-center pb-3 pt-3 lg:hidden"
+          className="mx-auto -mt-3 mb-2 flex w-full justify-center pb-3 pt-3 md:hidden"
         >
           <div className="h-1 w-10 rounded-full bg-muted/30" />
         </div>
-        <div className="sticky top-0 z-10 -mx-6 -mt-6 mb-1 hidden items-center bg-surface px-6 pb-3 pt-5 lg:flex">
+        <div className="sticky top-0 z-10 -mx-6 -mt-6 mb-1 hidden items-center bg-surface px-6 pb-3 pt-5 md:flex">
           <button
             type="button"
             onClick={onClose}

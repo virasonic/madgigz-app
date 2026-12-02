@@ -108,7 +108,7 @@ export default function FindFriendsClient({
   }
 
   return (
-    <div className="p-4 lg:mx-auto lg:max-w-2xl">
+    <div className="p-4 md:mx-auto md:max-w-2xl">
       <div className="mb-5 flex items-center gap-3">
         <BackButton href="/friends" />
         <h1 className="font-display text-2xl text-foreground">{t("friends.find")}</h1>

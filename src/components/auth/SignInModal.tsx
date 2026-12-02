@@ -9,7 +9,7 @@ import { useT } from "@/lib/i18n/LocaleProvider";
 // being thrown to the full /signin screen - sign in or back out (✕ / backdrop /
 // Esc) and you're where you were. `next` is the tab they tried to reach, so a
 // successful sign-in lands them there. Desktop-only: it's rendered from SideNav,
-// which is itself hidden below lg, and the overlay carries `hidden lg:flex` too.
+// which is itself hidden below lg, and the overlay carries `hidden md:flex` too.
 export default function SignInModal({
   next,
   onClose,
@@ -29,7 +29,7 @@ export default function SignInModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 p-4 lg:flex"
+      className="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 p-4 md:flex"
       onClick={onClose}
       role="dialog"
       aria-modal="true"

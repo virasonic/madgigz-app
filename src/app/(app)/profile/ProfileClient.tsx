@@ -471,7 +471,7 @@ export default function ProfileClient({
   }
 
   return (
-    <div className="p-4 lg:mx-auto lg:max-w-2xl">
+    <div className="p-4 md:mx-auto md:max-w-2xl">
       <Suspense>
         <RestoredNotice />
       </Suspense>

@@ -101,7 +101,7 @@ export default function FanProfileView({
   };
 
   return (
-    <div className="p-4 lg:mx-auto lg:max-w-2xl">
+    <div className="p-4 md:mx-auto md:max-w-2xl">
       <BackButton className="mb-4" fallbackHref="/friends" />
 
       <div className="flex flex-col items-center gap-3 text-center">

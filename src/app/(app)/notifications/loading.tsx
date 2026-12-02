@@ -6,7 +6,7 @@
 // hooks) so it can be the boundary fallback — a skeleton needs no copy.
 export default function NotificationsLoading() {
   return (
-    <div className="p-4 lg:mx-auto lg:max-w-2xl" aria-hidden="true">
+    <div className="p-4 md:mx-auto md:max-w-2xl" aria-hidden="true">
       <div className="mb-6 flex items-center gap-3">
         <div className="h-9 w-9 shrink-0 rounded-full bg-surface" />
         <div className="h-7 w-40 rounded-lg bg-surface" />

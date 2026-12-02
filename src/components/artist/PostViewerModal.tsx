@@ -25,22 +25,22 @@ export default function PostViewerModal({
 
   return (
     <div
-      className="fixed inset-0 z-40 flex items-end justify-center bg-black/70 lg:items-center lg:p-6"
+      className="fixed inset-0 z-40 flex items-end justify-center bg-black/70 md:items-center md:p-6"
       onClick={onClose}
     >
       <div
-        className="max-h-[92vh] w-full max-w-md overflow-y-auto rounded-t-3xl bg-surface p-4 pb-8 lg:rounded-3xl lg:pb-4 lg:shadow-2xl"
+        className="max-h-[92vh] w-full max-w-md overflow-y-auto rounded-t-3xl bg-surface p-4 pb-8 md:rounded-3xl md:pb-4 md:shadow-2xl"
         style={sheetStyle}
         onClick={(e) => e.stopPropagation()}
       >
         <div
           {...handleProps}
-          className="mx-auto -mt-1 mb-2 flex w-full justify-center pb-2 pt-2 lg:hidden"
+          className="mx-auto -mt-1 mb-2 flex w-full justify-center pb-2 pt-2 md:hidden"
         >
           <div className="h-1 w-10 rounded-full bg-muted/30" />
         </div>
 
-        <div className="flex justify-end lg:mb-1">
+        <div className="flex justify-end md:mb-1">
           <button
             type="button"
             onClick={onClose}

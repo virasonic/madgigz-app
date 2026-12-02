@@ -160,7 +160,7 @@ export default function ExploreClient({
   }
 
   return (
-    <div className="lg:mx-auto lg:max-w-5xl">
+    <div className="md:mx-auto md:max-w-5xl">
       {/* #106: the title, search and genre chips are pinned so they stay
           reachable while the grid scrolls beneath. bg-background is opaque, so
           it covers the event cards passing under it; z-20 keeps it on top. */}

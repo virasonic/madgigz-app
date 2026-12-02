@@ -207,9 +207,9 @@ function ArtistContentViewer({
           return (
             <div
               key={post.id}
-              className="h-full w-full snap-start snap-always lg:flex lg:items-center lg:justify-center"
+              className="h-full w-full snap-start snap-always md:flex md:items-center md:justify-center"
             >
-              <div className="h-full w-full overflow-hidden lg:aspect-[9/16] lg:h-[min(100%,calc(26rem*16/9))] lg:w-auto lg:rounded-2xl">
+              <div className="h-full w-full overflow-hidden md:aspect-[9/16] md:h-[min(100%,calc(26rem*16/9))] md:w-auto md:rounded-2xl">
                 {event ? (
                   <ContentReelCard
                     post={post}

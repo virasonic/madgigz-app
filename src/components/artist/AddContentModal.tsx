@@ -137,17 +137,17 @@ export default function AddContentModal({
         type="button"
         aria-label={t("common.close")}
         onClick={onClose}
-        className="fixed inset-0 z-30 cursor-default bg-black/60 lg:bg-transparent"
+        className="fixed inset-0 z-30 cursor-default bg-black/60 md:bg-transparent"
       />
       {/* Mobile: a bottom sheet with a drag handle (phone-native). Desktop
           (#121): a compact popover dropping from the "+", anchored in the feed
           header's relative container (right-4 / top-full), mirroring the
           announcements dropdown on the left. */}
       <div
-        className="fixed inset-x-0 bottom-0 z-40 mx-auto max-h-[88vh] w-full max-w-md overflow-y-auto rounded-t-3xl bg-surface p-6 pb-10 lg:absolute lg:inset-x-auto lg:bottom-auto lg:right-4 lg:top-full lg:mt-2 lg:max-h-[70vh] lg:w-80 lg:rounded-3xl lg:pb-6 lg:shadow-xl lg:shadow-black/40"
+        className="fixed inset-x-0 bottom-0 z-40 mx-auto max-h-[88vh] w-full max-w-md overflow-y-auto rounded-t-3xl bg-surface p-6 pb-10 md:absolute md:inset-x-auto md:bottom-auto md:right-4 md:top-full md:mt-2 md:max-h-[70vh] md:w-80 md:rounded-3xl md:pb-6 md:shadow-xl md:shadow-black/40"
         style={sheetStyle}
       >
-        <div {...handleProps} className="mx-auto -mt-3 mb-2 flex w-full justify-center pb-3 pt-3 lg:hidden">
+        <div {...handleProps} className="mx-auto -mt-3 mb-2 flex w-full justify-center pb-3 pt-3 md:hidden">
           <div className="h-1 w-10 rounded-full bg-muted/30" />
         </div>
         <div className="flex items-start justify-between gap-3">
@@ -156,7 +156,7 @@ export default function AddContentModal({
             type="button"
             onClick={onClose}
             aria-label={t("common.close")}
-            className="-mr-1 -mt-1 hidden h-8 w-8 shrink-0 items-center justify-center rounded-full bg-background text-muted transition-colors hover:bg-primary hover:text-foreground lg:flex"
+            className="-mr-1 -mt-1 hidden h-8 w-8 shrink-0 items-center justify-center rounded-full bg-background text-muted transition-colors hover:bg-primary hover:text-foreground md:flex"
           >
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
               <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />

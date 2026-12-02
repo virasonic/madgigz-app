@@ -70,7 +70,7 @@ export default function BottomNav({
     // the home screen, where there's no browser chrome to sit behind. Hidden on
     // desktop (lg+), where SideNav takes over (#105).
     <nav
-      className={`pb-safe sticky bottom-0 z-20 flex border-t border-muted/15 bg-background/95 backdrop-blur lg:hidden ${
+      className={`pb-safe sticky bottom-0 z-20 flex border-t border-muted/15 bg-background/95 backdrop-blur md:hidden ${
         keyboardOpen ? "hidden" : ""
       }`}
     >

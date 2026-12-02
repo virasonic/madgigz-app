@@ -98,7 +98,7 @@ export default async function AppLayout({
     // Mobile: a centred max-w-md phone column with the bottom nav (unchanged).
     // Desktop (lg+): the width cap lifts and the shell becomes a row — a
     // persistent SideNav beside a full-height content column (#105).
-    <div className="pt-safe mx-auto flex h-screen w-full max-w-md flex-col bg-background lg:max-w-none lg:flex-row">
+    <div className="pt-safe mx-auto flex h-screen w-full max-w-md flex-col bg-background md:max-w-none md:flex-row">
       <LandscapeGuard />
       {/* Signed-in only: a guest has no row to stamp (#228 activity). */}
       {user && <ActivityTouch userId={user.id} />}

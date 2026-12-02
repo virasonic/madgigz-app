@@ -512,7 +512,7 @@ export default function FeedClient({
       <div className="flex justify-center pt-3">
         <CityBadge />
       </div>
-      <div className="relative mx-auto flex w-full justify-center gap-2 px-4 pb-4 pt-2 lg:max-w-[26rem]">
+      <div className="relative mx-auto flex w-full justify-center gap-2 px-4 pb-4 pt-2 md:max-w-[26rem]">
         {/* Mobile only: desktop opens announcements from the SideNav rail and
             shows them in a column beside the feed, not this header + sheet. */}
         {announcements.length > 0 && (
@@ -520,7 +520,7 @@ export default function FeedClient({
             type="button"
             onClick={() => announcementsModal.open("announcements")}
             aria-label={t("feed.fromMadgigz")}
-            className="absolute left-4 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-surface text-muted lg:hidden"
+            className="absolute left-4 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-surface text-muted md:hidden"
           >
             <MegaphoneIcon />
           </button>
@@ -580,7 +580,7 @@ export default function FeedClient({
         ))}
       </div>
 
-      <div className="min-h-0 flex-1 lg:flex lg:flex-row">
+      <div className="min-h-0 flex-1 md:flex md:flex-row">
         {/* Desktop: announcements open in-flow as a column to the left of the
             feed, which re-centres the reel in the remaining width — side by
             side, no overlay. Hidden on mobile, where the bottom sheet below
@@ -591,7 +591,7 @@ export default function FeedClient({
             onClose={announcementsModal.close}
           />
         )}
-        <div className="relative h-full min-h-0 min-w-0 lg:flex-1">
+        <div className="relative h-full min-h-0 min-w-0 md:flex-1">
         {pane === "forYou" ? (
           forYouFeed.length === 0 ? (
             <p className="mt-6 px-4 text-center text-sm text-muted">{t("feed.emptyForYou")}</p>
@@ -633,9 +633,9 @@ export default function FeedClient({
                   // the very next reel instead of coasting past several - Android
                   // Chrome otherwise honours snap-mandatory only loosely on a fast
                   // flick, where iOS Safari is naturally stickier.
-                  className="h-full w-full snap-start snap-always lg:flex lg:items-center lg:justify-center"
+                  className="h-full w-full snap-start snap-always md:flex md:items-center md:justify-center"
                 >
-                  <div className="h-full w-full overflow-hidden lg:aspect-[9/16] lg:h-[min(100%,calc(26rem*16/9))] lg:w-auto lg:rounded-2xl">
+                  <div className="h-full w-full overflow-hidden md:aspect-[9/16] md:h-[min(100%,calc(26rem*16/9))] md:w-auto md:rounded-2xl">
                   {entry.event ? (
                     <ContentReelCard
                       post={entry.post}
@@ -677,7 +677,7 @@ export default function FeedClient({
                 is unaffected either way. */}
             <div
               className={`pointer-events-none absolute left-1/2 top-1/2 z-10 hidden -translate-y-1/2 flex-col gap-3 ${
-                announcementsOpen ? "xl:flex" : "lg:flex"
+                announcementsOpen ? "xl:flex" : "md:flex"
               }`}
               style={{ marginLeft: "13.5rem" }}
             >
@@ -701,7 +701,7 @@ export default function FeedClient({
             </div>
           )
         ) : (
-          <div ref={thisWeekScrollRef} className="mx-auto h-full w-full overflow-y-auto px-4 pb-6 lg:max-w-xl">
+          <div ref={thisWeekScrollRef} className="mx-auto h-full w-full overflow-y-auto px-4 pb-6 md:max-w-xl">
             {weeklyGroups.length === 0 ? (
               <p className="mt-6 text-center text-sm text-muted">{t("feed.emptyThisWeek")}</p>
             ) : (

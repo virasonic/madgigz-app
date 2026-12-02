@@ -79,7 +79,7 @@ export default function FanPhotoReviewClient({
   });
 
   return (
-    <div className="p-4 lg:mx-auto lg:max-w-2xl">
+    <div className="p-4 md:mx-auto md:max-w-2xl">
       <div className="mb-5 flex items-center gap-3">
         <BackButton fallbackHref="/profile" />
         <div className="min-w-0">
