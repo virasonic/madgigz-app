@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import Button from "@/components/ui/Button";
 import TicketModal from "@/components/feed/TicketModal";
+import SignInModal from "@/components/auth/SignInModal";
 import { shareEvent } from "@/lib/share";
 import { absoluteUrl } from "@/lib/site";
 import { eventPath } from "@/lib/event-url";
@@ -34,6 +35,7 @@ export default function PublicEventActions({
   const modalOpen = buyModal.isOpen;
   const [shareLabel, setShareLabel] = useState<string | null>(null);
   const [fallbackUrl, setFallbackUrl] = useState<string | null>(null);
+  const [signInOpen, setSignInOpen] = useState(false);
 
   async function handleShare() {
     const outcome = await shareEvent(event);
@@ -91,12 +93,22 @@ export default function PublicEventActions({
     // Guest checkout (#234): the sheet itself offers the email-only route on a
     // show an admin opened to it, and falls back to sign-in on a €0 total.
     if (!signedIn && !event.guestCheckout) {
-      // ?next brings them back here after signing in, so the link they were
-      // sent is still the thing they end up looking at.
+      // ?next brings them back here after signing in - with ?buy=1, so the
+      // ticket sheet opens on return and the link they were sent is still the
+      // thing they end up looking at. From md the sign-in is a modal over this
+      // page (#211a, #242 phase C) rather than a trip to /signin; the modal
+      // only renders from md, so phones keep the page.
+      const next = `${eventPath(event)}?buy=1`;
       return (
         <Link
-          href={`/signin?next=${encodeURIComponent(eventPath(event))}`}
+          href={`/signin?next=${encodeURIComponent(next)}`}
           className="block"
+          onClick={(e) => {
+            if (window.matchMedia("(min-width: 768px)").matches) {
+              e.preventDefault();
+              setSignInOpen(true);
+            }
+          }}
         >
           <Button>{t("publicEvent.signInToBuy")}</Button>
         </Link>
@@ -145,6 +157,10 @@ export default function PublicEventActions({
             {t("publicEvent.createAccount")}
           </Link>
         </p>
+      )}
+
+      {signInOpen && (
+        <SignInModal next={`${eventPath(event)}?buy=1`} onClose={() => setSignInOpen(false)} />
       )}
 
       {modalOpen && (

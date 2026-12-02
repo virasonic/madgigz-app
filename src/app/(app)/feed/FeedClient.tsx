@@ -581,10 +581,9 @@ export default function FeedClient({
       </div>
 
       <div className="min-h-0 flex-1 md:flex md:flex-row">
-        {/* Desktop: announcements open in-flow as a column to the left of the
-            feed, which re-centres the reel in the remaining width — side by
-            side, no overlay. Hidden on mobile, where the bottom sheet below
-            handles it instead (right for a phone). */}
+        {/* Desktop: announcements drop down as a panel over the top-left of the
+            feed (#211c); the reel stays put. Hidden on mobile, where the bottom
+            sheet below handles it instead (right for a phone). */}
         {announcementsOpen && (
           <DesktopAnnouncements
             announcements={announcements}
@@ -670,15 +669,10 @@ export default function FeedClient({
             {/* Desktop-only prev/next, TikTok-web style. Anchored just past the
                 right edge of the centred 26rem card; snaps one reel per click.
                 pointer-events-none on the column so its empty space never
-                blocks a tap or scroll on the card behind it. When the
-                announcements column is open it steals 20rem, so the reel track
-                narrows and the arrows would clip the viewport edge at lg — hold
-                them back to xl there, where there's room again. Trackpad scroll
-                is unaffected either way. */}
+                blocks a tap or scroll on the card behind it. Trackpad scroll
+                is unaffected. */}
             <div
-              className={`pointer-events-none absolute left-1/2 top-1/2 z-10 hidden -translate-y-1/2 flex-col gap-3 ${
-                announcementsOpen ? "xl:flex" : "md:flex"
-              }`}
+              className="pointer-events-none absolute left-1/2 top-1/2 z-10 hidden -translate-y-1/2 flex-col gap-3 md:flex"
               style={{ marginLeft: "13.5rem" }}
             >
               <button
@@ -908,7 +902,7 @@ function AnnouncementsSheet({
   const { handleProps, sheetStyle } = useDragToDismiss(onClose);
   return (
     <div
-      className="fixed inset-0 z-40 flex items-end justify-center bg-black/60 lg:hidden"
+      className="fixed inset-0 z-40 flex items-end justify-center bg-black/60 md:hidden"
       onClick={onClose}
     >
       <div
@@ -929,10 +923,11 @@ function AnnouncementsSheet({
   );
 }
 
-// Desktop (#120): announcements as an in-flow column beside the feed, not an
-// overlay - it sits in the empty canvas the centred reel leaves and pushes the
-// reel to re-centre in the rest. Its own scroll, and a close button since there
-// is no backdrop to tap.
+// Desktop (#211c): announcements as a dropdown panel floated over the top-left
+// of the feed, anchored under the header strip. It used to be an in-flow
+// column (#120) that pushed the reel sideways and read as a third pane; a
+// popover leaves the reel where it is and closes on a click outside or Esc,
+// like a notifications tray. Its own scroll, capped at most of the viewport.
 function DesktopAnnouncements({
   announcements,
   onClose,
@@ -941,8 +936,19 @@ function DesktopAnnouncements({
   onClose: () => void;
 }) {
   const { t } = useT();
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [onClose]);
   return (
-    <aside className="hidden lg:flex lg:w-80 lg:shrink-0 lg:flex-col lg:border-r lg:border-muted/15">
+    <>
+      {/* Click-outside catcher. Transparent: the reel stays visible and the
+          panel reads as a tray, not a modal. */}
+      <div className="fixed inset-0 z-20 hidden md:block" onClick={onClose} aria-hidden="true" />
+      <aside className="absolute left-4 top-16 z-30 hidden max-h-[75vh] w-[22rem] flex-col rounded-2xl border border-muted/15 bg-surface shadow-2xl md:flex">
       <div className="flex items-start justify-between gap-3 px-5 pb-3 pt-4">
         <div className="min-w-0">
           <h2 className="font-display text-xl text-foreground">{t("feed.fromMadgigz")}</h2>
@@ -960,7 +966,8 @@ function DesktopAnnouncements({
       <div className="min-h-0 flex-1 overflow-y-auto px-5 pb-6">
         <AnnouncementsList announcements={announcements} />
       </div>
-    </aside>
+      </aside>
+    </>
   );
 }
 
