@@ -132,8 +132,15 @@ export default function TopNav({
 
   // Approved artists get the create-a-gig action as a pill - the same full gate
   // the feed "+" uses (artist-capable AND approved); the add-show page still
-  // guards the payout requirement (#85) on top.
-  const canAddShow = canActAsArtist({ role, artistStatus });
+  // guards the payout requirement (#85) on top. A promoter or venue gets the
+  // same pill into their own panel's form (the profile screen already sends
+  // them there). The profile's own Add Show / Scan buttons hide from md, so
+  // this pill is the one way in on a desktop.
+  const addShowHref = canActAsArtist({ role, artistStatus })
+    ? "/profile/add-show"
+    : isPro
+      ? "/pro/events/new"
+      : null;
 
   function gatedClick(href: string) {
     return (e: React.MouseEvent) => {
@@ -178,9 +185,9 @@ export default function TopNav({
                 </Link>
               );
             })}
-            {canAddShow && (
+            {addShowHref && (
               <Link
-                href="/profile/add-show"
+                href={addShowHref}
                 title={t("profile.addShow")}
                 aria-label={t("profile.addShow")}
                 className="ml-1 flex h-10 w-10 items-center justify-center whitespace-nowrap rounded-full bg-primary text-foreground transition-colors hover:bg-primary-dark lg:h-auto lg:w-auto lg:gap-1.5 lg:px-3 lg:py-2 lg:font-heading lg:text-sm"

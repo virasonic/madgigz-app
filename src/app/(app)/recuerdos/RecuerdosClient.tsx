@@ -52,7 +52,7 @@ export default function RecuerdosClient({
   }
 
   return (
-    <div className="p-4">
+    <div className="p-4 md:mx-auto md:max-w-3xl">
       <h1 className="mb-6 font-display text-2xl text-foreground">{t("nav.recuerdos")}</h1>
 
       {attendedEvents.length > 0 ? (

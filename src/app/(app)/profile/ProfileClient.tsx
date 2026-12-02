@@ -614,7 +614,9 @@ export default function ProfileClient({
             <PayoutReturnDetector onReturn={() => settingsModal.open("1")} />
           </Suspense>
 
-          <div className="mb-6 flex gap-3">
+          {/* Phone only (#242 round 2): on a desktop the bar carries Add Show,
+              and scanning tickets is a thing you do with a phone at a door. */}
+          <div className="mb-6 flex gap-3 md:hidden">
             <Link href={isPro ? "/pro/events/new" : "/profile/add-show"} className="flex-1">
               <Button>{t("profile.addShow")}</Button>
             </Link>

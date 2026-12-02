@@ -199,6 +199,9 @@ export default function FeedClient({
   useEffect(() => {
     const saved = loadFeedPane();
     if (!saved) return;
+    // Desktop has no This Week tab (#242 round 2): the bar's Tonight page and
+    // the xl rail cover it, so a pane saved on a phone must not land here.
+    if (saved === "thisWeek" && window.matchMedia("(min-width: 768px)").matches) return;
     /* eslint-disable-next-line react-hooks/set-state-in-effect -- see above */
     setPane(saved);
   }, []);
@@ -550,6 +553,9 @@ export default function FeedClient({
             ["thisWeek", t("feed.thisWeek")],
           ] as [Pane, string][]
         ).map(([value, label]) => (
+          // Phone: the two pills. Desktop (#242 round 2): This Week is gone -
+          // the bar's Tonight page and the xl rail are the same list - so For
+          // You stands alone and reads as the pane's title, not a toggle.
           <button
             key={value}
             onClick={() => {
@@ -560,6 +566,10 @@ export default function FeedClient({
               pane === value
                 ? "bg-primary text-foreground"
                 : "bg-surface text-muted hover:bg-surface-raised hover:text-foreground"
+            } ${
+              value === "thisWeek"
+                ? "md:hidden"
+                : "md:cursor-default md:bg-transparent md:px-0 md:font-display md:text-lg md:text-foreground"
             }`}
           >
             {label}

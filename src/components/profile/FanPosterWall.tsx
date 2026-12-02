@@ -15,11 +15,13 @@ const COLLAGE_GAP = 4; // px, matches the grid's gap-1
 const COLLAGE_ROW = 8; // px, the grid-auto-rows unit a tile's height rounds to
 const COLLAGE_TILTS = ["-rotate-1", "rotate-1", "rotate-0", "rotate-[0.5deg]", "-rotate-[0.5deg]"];
 
-function collageColumns(n: number): number {
-  if (n <= 1) return 1;
-  if (n <= 3) return 2;
-  if (n <= 8) return 3;
-  return 4;
+function collageColumns(n: number, width: number): number {
+  const byCount = n <= 1 ? 1 : n <= 3 ? 2 : n <= 8 ? 3 : 4;
+  // On a wide screen (#242 round 2) the count alone made three posters a
+  // metre tall: add columns until a single-width tile is about 180px, never
+  // more than there are posters to fill them.
+  const byWidth = Math.floor(width / 180);
+  return Math.max(byCount, Math.min(n, byWidth, 6));
 }
 // Newest is a big (2-col) feature; then a sparse rhythm of big tiles among the
 // small (1-col) ones. Capped at the column count so it can't overflow the grid.
@@ -87,7 +89,7 @@ function PosterCollage({ events }: { events: EventItem[] }) {
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
-  const cols = collageColumns(events.length);
+  const cols = collageColumns(events.length, width);
   const colWidth = (width - (cols - 1) * COLLAGE_GAP) / cols;
   return (
     <div
