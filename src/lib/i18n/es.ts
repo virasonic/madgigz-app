@@ -384,7 +384,6 @@ export const es: Messages = {
     haveAccount: "¿Ya tienes cuenta?",
     browse: "¿Solo mirando? Explora los bolos",
     today: "Conciertos hoy en Madrid",
-    tonightHeading: "Esta noche en Madrid",
     upcomingHeading: "Próximamente en Madrid",
     seeAll: "Ver todos los bolos",
   },

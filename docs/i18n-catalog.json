@@ -325,7 +325,6 @@
       "haveAccount": "Already have an account?",
       "browse": "Just looking? Browse shows",
       "today": "Live music in Madrid today",
-      "tonightHeading": "Tonight in Madrid",
       "upcomingHeading": "Coming up in Madrid",
       "seeAll": "See all gigs"
     },
@@ -1729,7 +1728,6 @@
       "haveAccount": "¿Ya tienes cuenta?",
       "browse": "¿Solo mirando? Explora los bolos",
       "today": "Conciertos hoy en Madrid",
-      "tonightHeading": "Esta noche en Madrid",
       "upcomingHeading": "Próximamente en Madrid",
       "seeAll": "Ver todos los bolos"
     },

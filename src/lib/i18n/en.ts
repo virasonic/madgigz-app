@@ -422,7 +422,6 @@ export const en = {
     browse: "Just looking? Browse shows",
     today: "Live music in Madrid today",
     // The row of real shows under the role picker (#242).
-    tonightHeading: "Tonight in Madrid",
     upcomingHeading: "Coming up in Madrid",
     seeAll: "See all gigs",
   },

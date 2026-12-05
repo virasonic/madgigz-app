@@ -11,7 +11,6 @@ import { getServerT } from "@/lib/i18n/server";
 import { createClient } from "@/lib/supabase/server";
 import { fetchEvents } from "@/lib/supabase/queries";
 import { CURRENT_CITY } from "@/lib/city";
-import { todayInMadrid } from "@/lib/dates";
 import { jsonLdScript } from "@/lib/event-jsonld";
 import { siteJsonLd } from "@/lib/site-jsonld";
 
@@ -93,13 +92,11 @@ export default async function LandingPage({ searchParams }: PageProps<"/">) {
     fetchEvents(supabase, { activeOnly: true, city: CURRENT_CITY, upcomingOnly: true }),
   ]);
 
-  // Tonight's shows when there are enough of them to make a row, else the
-  // next few upcoming - the heading says which.
-  const today = todayInMadrid();
-  const live = events.filter((e) => !e.cancelled);
-  const tonight = live.filter((e) => e.date === today);
-  const row = (tonight.length >= 3 ? tonight : live).slice(0, 6);
-  const rowHeading = tonight.length >= 3 ? t("landing.tonightHeading") : t("landing.upcomingHeading");
+  // The next six upcoming shows, whatever the day: one full row at lg. It
+  // used to switch to "Tonight" when three or more fell on the day, which left
+  // three tiles and three holes in a six-wide grid (Vir, 5 Dec 2026). The
+  // tonight-only list is one click away in the bar.
+  const row = events.filter((e) => !e.cancelled).slice(0, 6);
 
   // Who we are, for Google (#239): one Organization with the logo and the
   // Instagram account as sameAs, plus the WebSite. The event pages carry their
@@ -111,11 +108,15 @@ export default async function LandingPage({ searchParams }: PageProps<"/">) {
     language: locale,
   });
 
+  // Below md this is the app's first screen, not a web page: no bar, no shows
+  // row, no footer, and nothing to scroll - the picker fills the viewport the
+  // way it did before #242, which is what the native shell shows a logged-out
+  // person (Vir, 5 Dec 2026). The public chrome and the row start at md.
   return (
-    <PublicShell>
+    <PublicShell phoneChrome={false}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(jsonLd) }} />
 
-      <section className="mx-auto flex w-full max-w-md flex-col px-6 pt-4 lg:max-w-6xl lg:px-8 lg:pt-16">
+      <section className="pt-safe-page mx-auto flex w-full max-w-md flex-1 flex-col px-6 md:flex-none md:pt-4 lg:max-w-6xl lg:px-8 lg:pt-16">
         {/* First-screen language switch (#176): a user who opened the app in the
             wrong language can fix it before signing up. Writes the same locale
             cookie the in-app Settings toggle uses, so the choice sticks. From
@@ -124,10 +125,9 @@ export default async function LandingPage({ searchParams }: PageProps<"/">) {
           <LanguageToggle />
         </div>
 
-        {/* On a phone the picker still fills the first screen, as it always
-            has - min-h keeps it centred with the shows row waiting below the
-            fold. From lg it is a hero of its own height. */}
-        <div className="flex min-h-[70svh] flex-col justify-center lg:min-h-0">
+        {/* On a phone the picker takes the whole screen and centres in it.
+            From md it is a hero of its own height with the row below. */}
+        <div className="flex flex-1 flex-col justify-center pb-10 md:flex-none md:pb-0">
           <div className="flex flex-col items-center text-center">
             <Wordmark width={280} className="w-56 lg:w-72" />
             <p className="mt-3 font-heading text-sm uppercase tracking-[0.2em] text-muted">
@@ -168,8 +168,9 @@ export default async function LandingPage({ searchParams }: PageProps<"/">) {
               scroll the feed and the shows, and get prompted to sign up the moment
               they try to save, follow or buy (useGuestGate). Lowers the "instant
               login wall" that puts fans off. Not carried through `next`: this is the
-              "look around" path, not a return-to-a-specific-link one. */}
-          <p className="mt-6 text-center text-sm">
+              "look around" path, not a return-to-a-specific-link one. Phones only:
+              from md the bar has Feed and Explore and the row has See all. */}
+          <p className="mt-6 text-center text-sm md:hidden">
             <Link href="/feed" className="font-heading text-accent">
               {t("landing.browse")}
             </Link>
@@ -177,8 +178,10 @@ export default async function LandingPage({ searchParams }: PageProps<"/">) {
           {/* The plain-text "what's on tonight" page (#239). Linked from here so a
               crawler finds it from the one URL it always has, and so a person who
               landed on the sign-in screen from a "conciertos Madrid hoy" search
-              gets the answer without an account. */}
-          <p className="mt-3 text-center text-sm">
+              gets the answer without an account. Phones only, too: the bar's
+              Tonight item is in the DOM at every width, so the crawler still has
+              the link. */}
+          <p className="mt-3 text-center text-sm md:hidden">
             <Link href="/conciertos-hoy" className="text-muted underline underline-offset-2">
               {t("landing.today")}
             </Link>
@@ -187,9 +190,9 @@ export default async function LandingPage({ searchParams }: PageProps<"/">) {
       </section>
 
       {row.length > 0 && (
-        <section className="mx-auto w-full max-w-md px-6 pt-12 lg:max-w-6xl lg:px-8 lg:pt-20">
+        <section className="mx-auto hidden w-full max-w-md px-6 pt-12 md:block lg:max-w-6xl lg:px-8 lg:pt-20">
           <div className="flex items-baseline justify-between">
-            <h2 className="font-display text-xl text-foreground lg:text-2xl">{rowHeading}</h2>
+            <h2 className="font-display text-xl text-foreground lg:text-2xl">{t("landing.upcomingHeading")}</h2>
             <Link href="/explore" className="font-heading text-sm text-accent hover:underline">
               {t("landing.seeAll")}
             </Link>
