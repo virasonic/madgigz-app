@@ -6,8 +6,10 @@
 	<string>$(CAPACITOR_DEBUG)</string>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>en</string>
+	<!-- A build setting so the Staging build can call itself something else;
+	     "MadGigz" in Debug/Release (MGZ_DISPLAY_NAME in the Xcode project). -->
 	<key>CFBundleDisplayName</key>
-        <string>MadGigz</string>
+	<string>$(MGZ_DISPLAY_NAME)</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -32,15 +34,18 @@
 	     opens Google/Apple in the system browser with redirectTo
 	     madgigz://auth-callback; iOS routes that back here, NativeBridge catches it
 	     and hands the code to /auth/callback. Must also be allow-listed in Supabase
-	     -> Auth -> URL Configuration -> Redirect URLs. -->
+	     -> Auth -> URL Configuration -> Redirect URLs.
+	     The scheme is a build setting (MGZ_URL_SCHEME): "madgigz" for the real
+	     app, "madgigz-staging" for the Staging build - with both installed, two
+	     apps claiming one scheme would leave iOS to pick which gets the sign-in. -->
 	<key>CFBundleURLTypes</key>
 	<array>
 		<dict>
 			<key>CFBundleURLName</key>
-			<string>es.aurasonic.madgigz</string>
+			<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
 			<key>CFBundleURLSchemes</key>
 			<array>
-				<string>madgigz</string>
+				<string>$(MGZ_URL_SCHEME)</string>
 			</array>
 		</dict>
 	</array>
@@ -61,6 +66,11 @@
 	     from inside the app; without this string iOS kills the app instead. -->
 	<key>NSPhotoLibraryAddUsageDescription</key>
 	<string>MadGigz saves your poster wall image to your Photos when you ask it to.</string>
+	<!-- Staging build only (see ios/staging.xcconfig): the Vercel protection-bypass
+	     secret. The setting is undefined in Debug/Release, so in the App Store app
+	     this is an empty string - and nothing there reads it. -->
+	<key>MGZStagingBypassSecret</key>
+	<string>$(MGZ_STAGING_BYPASS_SECRET)</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>UIApplicationSceneManifest</key>

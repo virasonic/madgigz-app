@@ -1,0 +1,15 @@
+// The "MGZ Staging" build of the iOS app (scheme "MadGigz Staging", build
+// configuration "Staging"). Same code as the App Store app, but its own bundle
+// id (es.aurasonic.madgigz.staging) so it installs NEXT TO the real one, and it
+// loads the staging web app instead of madgigz.app. See docs/staging.md.
+//
+// Staging sits behind Vercel Authentication, which a webview can't sign in to.
+// The secret that lets this build through (Vercel -> Settings -> Deployment
+// Protection -> "Protection Bypass for Automation") lives in an untracked file
+// so it never reaches git:
+//
+//     ios/staging.secrets.xcconfig   (copy staging.secrets.xcconfig.example)
+//
+// The "?" makes the include optional: without the file the app still builds, it
+// just lands on Vercel's login wall instead of staging.
+#include? "staging.secrets.xcconfig"

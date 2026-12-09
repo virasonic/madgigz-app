@@ -14,10 +14,40 @@ export function currentPlatform(): AppPlatform {
   return p === "ios" || p === "android" ? p : "web";
 }
 
-// The custom URL scheme the iOS app registers (Info.plist CFBundleURLTypes). The
-// exact string must ALSO be allow-listed in Supabase -> Auth -> URL Configuration
-// -> Redirect URLs, or the round trip lands nowhere.
-export const NATIVE_AUTH_REDIRECT = "madgigz://auth-callback";
+// The custom URL scheme the native app registers (Info.plist CFBundleURLTypes,
+// MGZ_URL_SCHEME in the Xcode project). The exact `<scheme>://auth-callback`
+// string must ALSO be allow-listed in Supabase -> Auth -> URL Configuration ->
+// Redirect URLs, or the round trip lands nowhere.
+//
+// Two schemes because there are two apps: the real one, and the "MGZ Staging"
+// build (bundle id ending `.staging`, docs/staging.md) that installs next to it.
+// If both claimed `madgigz://`, iOS would pick which one a finished sign-in
+// opens - so the staging build has its own, and each asks to come back to itself.
+const NATIVE_SCHEME = "madgigz";
+const NATIVE_STAGING_SCHEME = "madgigz-staging";
+const AUTH_CALLBACK = "auth-callback";
+
+/** The OAuth return address for THIS install: the staging build's or the real app's. */
+async function nativeAuthRedirect(): Promise<string> {
+  let scheme = NATIVE_SCHEME;
+  try {
+    const { App } = await import("@capacitor/app");
+    const { id } = await App.getInfo();
+    if (id.endsWith(".staging")) scheme = NATIVE_STAGING_SCHEME;
+  } catch {
+    // Can't ask the shell who it is: assume the real app, which is what every
+    // install was before the staging build existed.
+  }
+  return `${scheme}://${AUTH_CALLBACK}`;
+}
+
+/** True when `url` is the OAuth return deep link, for either build's scheme. */
+export function isNativeAuthCallback(url: string): boolean {
+  return (
+    url.startsWith(`${NATIVE_SCHEME}://${AUTH_CALLBACK}`) ||
+    url.startsWith(`${NATIVE_STAGING_SCHEME}://${AUTH_CALLBACK}`)
+  );
+}
 
 type OAuthProvider = "google" | "apple";
 
@@ -54,7 +84,8 @@ export async function startOAuth(
     return error ? error.message : null;
   }
 
-  const redirectTo = query ? `${NATIVE_AUTH_REDIRECT}?${query}` : NATIVE_AUTH_REDIRECT;
+  const base = await nativeAuthRedirect();
+  const redirectTo = query ? `${base}?${query}` : base;
   const { data, error } = await supabase.auth.signInWithOAuth({
     provider,
     options: { skipBrowserRedirect: true, redirectTo },

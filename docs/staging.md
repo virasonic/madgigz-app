@@ -173,6 +173,51 @@ onboarding:
   it instead, add the staging domain in Cloudflare → **Turnstile → the widget →
   Hostname Management**.
 
+## The staging app on your phone — "MGZ Staging" (#244)
+
+The App Store app always loads the live site, so it can't show you a change that
+is still on `staging`. Anything that depends on the phone itself — the camera,
+permission prompts, deep links, the status bar — therefore used to get its first
+real test on prod. **MGZ Staging** is the same app built to load *this* staging
+site instead. It has its own bundle id (`es.aurasonic.madgigz.staging`), name and
+orange-banded icon, so it sits next to the real MadGigz on your phone.
+
+### One-time setup — **(you)**
+
+1. **Create the bypass secret.** Vercel → the project → **Settings → Deployment
+   Protection → Protection Bypass for Automation** → create a secret. Staging
+   stays locked to everyone else; this lets the app (and only something holding
+   the secret) through.
+2. **Give it to the build.** Copy `ios/staging.secrets.xcconfig.example` to
+   `ios/staging.secrets.xcconfig` and paste the secret after the `=`. That file is
+   gitignored — it must never be committed.
+3. **Let sign-in come back to this app.** Staging Supabase → **Auth → URL
+   Configuration → Redirect URLs** → add `madgigz-staging://auth-callback` and
+   `madgigz-staging://auth-callback**`. (Only Google/Apple sign-in needs it; email
+   and password works without.)
+
+### Install it
+
+Open `ios/App/App.xcodeproj` in Xcode, pick the **MadGigz Staging** scheme (top
+bar, next to the device), choose your iPhone, press Run. The first time, Xcode
+registers the new bundle id with Apple on its own.
+
+To check a `staging` change later you usually **don't rebuild**: the app loads
+the staging site, so a pushed web change is there the next time you open it.
+Rebuild only when something under `ios/` changed.
+
+### What to know
+
+- **If it shows "Staging secret missing"**, step 2 hasn't been done (or the file
+  still holds the example text). Without that alert it would just sit on the
+  logo, because the page behind it is Vercel's login.
+- **It cannot be shipped by accident.** The staging address is compiled in only
+  for the `Staging` configuration (`#if STAGING` in `SceneDelegate.swift`); the
+  normal `App` scheme produces a build with no staging address in it at all.
+- **Debugging on the phone:** Safari on the Mac → Develop → your iPhone → the
+  page. The console and network tab work in this build.
+- **Not there yet:** an Android version, and TestFlight for other testers.
+
 ## Promoting a change to production
 When a change tested on `staging` is good: merge `staging` → `main` (or
 cherry-pick the commits), push `main`, and the normal prod deploy carries it

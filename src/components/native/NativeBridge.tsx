@@ -2,8 +2,8 @@
 
 import { useEffect } from "react";
 import {
-  NATIVE_AUTH_REDIRECT,
   isNativeApp,
+  isNativeAuthCallback,
   restoreStatusBarOverlay,
 } from "@/lib/native";
 
@@ -48,8 +48,9 @@ export default function NativeBridge() {
       SplashScreen.hide().catch(() => {});
 
       const sub = await App.addListener("appUrlOpen", ({ url }) => {
-        // 1. OAuth return trip (the madgigz:// custom scheme).
-        if (url.startsWith(NATIVE_AUTH_REDIRECT)) {
+        // 1. OAuth return trip (the madgigz:// custom scheme, or the staging
+        //    build's madgigz-staging://).
+        if (isNativeAuthCallback(url)) {
           Browser.close().catch(() => {});
           const query = url.split("?")[1] ?? "";
           // A full document navigation is intentional: /auth/callback is a server
