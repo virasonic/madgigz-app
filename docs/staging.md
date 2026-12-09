@@ -4,13 +4,15 @@ _A second, **locked** copy of the app that runs the real stack — its own
 Supabase database, Stripe **test** mode, its own keys — so a big change can be
 exercised end-to-end **before** it touches the live site. Decided 11 Aug 2026:
 same Vercel project, a long-lived `staging` git branch that deploys as a locked
-Preview, viewable only by your Vercel login._
+Preview. The lock is an access code the site itself asks for (see below) — it
+was Vercel's own login until Nov 2026._
 
 ## This project's staging (resolved 11 Aug 2026)
 - **Staging app (bookmark this):** https://madgigz-app-git-staging-aura-sonic.vercel.app
 - **Staging Supabase host:** `tbbhuzgqsbdbskugkngf.supabase.co` (prod is
   `rxtiagsypwvuyyihbhal.supabase.co` — they must differ, see `/api/health`).
-- **Branch:** `staging` · **Stripe:** test · **Lock:** Vercel Authentication.
+- **Branch:** `staging` · **Stripe:** test · **Lock:** an access code, typed into
+  the site's own `/staging-access` screen (step 5).
 - The per-deployment URL (random letters, e.g. `madgigz-knf1mrjux-…`) changes
   every build — ignore it; always use the `git-staging` address above.
 
@@ -113,13 +115,33 @@ add the value with the **Preview** checkbox ticked (and Production/Development
 The `.env.staging.example` file on disk is the same list for local script runs
 (the probes and the `simulate-users` skill read `.env.staging`).
 
-### 5. Confirm the Preview lock is on — **(you)**
-Vercel → **Settings → Deployment Protection**. Ensure **Vercel Authentication**
-(a.k.a. Standard Protection) is **on for Preview** deployments — it usually is by
-default. That's the "locked browser": only someone logged into your Vercel
-account can open the staging URL. No password to manage. (To let a non-Vercel
-tester in later, you'd invite them to the Vercel team or move to Pro's password
-protection — see the backlog note.)
+### 5. Set the access code — **(you)**
+Staging is locked by the app itself, not by Vercel: anyone opening a Preview
+deployment is sent to `/staging-access` and has to type one shared code. Set it
+in Vercel → **Settings → Environment Variables**:
+
+- **`STAGING_ACCESS_CODE`** = the code (eight digits is what we use), scoped to
+  **Preview only**. Then redeploy `staging` — a changed variable only takes
+  effect on a new build.
+
+Things worth knowing:
+- **Vercel Authentication is OFF** for Preview (Settings → Deployment
+  Protection), and has to stay off: the phone app and outside testers can't sign
+  in to Vercel. The access code is what stands in for it, so **never delete the
+  variable without putting Vercel Authentication back on** — with neither, every
+  Preview deployment is open to anyone with the link.
+- The older `STAGING_SHARED_PASSWORD` (the browser-popup password from #227) is
+  still accepted as the code while `STAGING_ACCESS_CODE` is unset, so there was
+  never a moment with no lock. Once the new one works, delete the old one.
+- It can't lock the live site: the check only runs on Preview deployments, even
+  if the variable is scoped to every environment by mistake.
+- A phone or browser that has entered the code stays in for 90 days. Changing the
+  code asks everyone again.
+- It's a door, not a vault: an eight-digit code can be guessed by a script that
+  tries long enough. What actually protects staging's data is the same RLS as
+  prod, and nothing in staging is real.
+- To try the gate on your own machine: the `madgigz-staging-gate` launch config
+  runs the app as if it were a Preview deployment, code `24681357`.
 
 ### 6. Push the `staging` branch — **(me)**
 Once your Preview env vars are set, tell me and I'll `git push` the `staging`
@@ -182,19 +204,15 @@ real test on prod. **MGZ Staging** is the same app built to load *this* staging
 site instead. It has its own bundle id (`es.aurasonic.madgigz.staging`), name and
 orange-banded icon, so it sits next to the real MadGigz on your phone.
 
+The app holds no secret and needs none: staging's lock is a page, and the app
+shows that page like any other.
+
 ### One-time setup — **(you)**
 
-1. **Create the bypass secret.** Vercel → the project → **Settings → Deployment
-   Protection → Protection Bypass for Automation** → create a secret. Staging
-   stays locked to everyone else; this lets the app (and only something holding
-   the secret) through.
-2. **Give it to the build.** Copy `ios/staging.secrets.xcconfig.example` to
-   `ios/staging.secrets.xcconfig` and paste the secret after the `=`. That file is
-   gitignored — it must never be committed.
-3. **Let sign-in come back to this app.** Staging Supabase → **Auth → URL
-   Configuration → Redirect URLs** → add `madgigz-staging://auth-callback` and
-   `madgigz-staging://auth-callback**`. (Only Google/Apple sign-in needs it; email
-   and password works without.)
+Only needed for **Google/Apple sign-in** inside the test app (email and password
+works without it): staging Supabase → **Auth → URL Configuration → Redirect
+URLs** → add `madgigz-staging://auth-callback` and
+`madgigz-staging://auth-callback**`.
 
 ### Install it
 
@@ -208,9 +226,8 @@ Rebuild only when something under `ios/` changed.
 
 ### What to know
 
-- **If it shows "Staging secret missing"**, step 2 hasn't been done (or the file
-  still holds the example text). Without that alert it would just sit on the
-  logo, because the page behind it is Vercel's login.
+- **The first time you open it, it asks for the staging access code** (step 5
+  above) — the same screen a browser gets. It remembers for 90 days.
 - **It cannot be shipped by accident.** The staging address is compiled in only
   for the `Staging` configuration (`#if STAGING` in `SceneDelegate.swift`); the
   normal `App` scheme produces a build with no staging address in it at all.

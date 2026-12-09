@@ -18,6 +18,15 @@
         "set -a; . ./.env.staging; set +a; npm run dev -- -p 3001"
       ],
       "port": 3001
+    },
+    {
+      "name": "madgigz-staging-gate",
+      "runtimeExecutable": "bash",
+      "runtimeArgs": [
+        "-c",
+        "set -a; . ./.env.staging; set +a; VERCEL_ENV=preview STAGING_ACCESS_CODE=24681357 npm run dev -- -p 3002"
+      ],
+      "port": 3002
     }
   ]
 }

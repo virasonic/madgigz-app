@@ -1,46 +1,54 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import {
+  STAGING_ACCESS_COOKIE,
+  STAGING_ACCESS_PATH,
+  stagingAccessCode,
+  stagingAccessToken,
+  tokensEqual,
+} from "@/lib/staging-access";
 
-// Shared-password gate for Preview deployments only (#227). This replaces
-// Vercel's own "Vercel Authentication" wall - which forces every visitor onto
-// the Vercel team - with a single shared password, so coworkers can open the
-// staging URL without a Vercel account.
+// Access-code gate for Preview deployments only (#244; it replaces #227's HTTP
+// Basic prompt, which the native webview could not answer - see
+// src/lib/staging-access.ts for the why and the rules about when it's on).
 //
-// It runs ONLY when VERCEL_ENV === "preview": production (VERCEL_ENV ===
-// "production") and local dev (undefined) are never gated, so prod is wholly
-// untouched. It fails OPEN when no password is configured, so turning the
-// feature on is safe in any order - the code can ship before STAGING_SHARED_
-// PASSWORD exists, and nobody is locked out in between. This is a convenience
-// gate over test data, not a security boundary; the real protection on the
-// staging DB is RLS, exactly as on prod.
-function stagingPasswordGate(request: NextRequest): NextResponse | null {
-  if (process.env.VERCEL_ENV !== "preview") return null;
-  const password = process.env.STAGING_SHARED_PASSWORD;
-  if (!password) return null;
+// Someone without the cookie is sent to /staging-access to type the code, and
+// brought back to the page they asked for. It fails OPEN when no code is
+// configured, and never runs outside VERCEL_ENV === "preview", so prod is wholly
+// untouched.
+async function stagingAccessGate(request: NextRequest): Promise<NextResponse | null> {
+  const code = stagingAccessCode();
+  if (!code) return null;
 
-  const header = request.headers.get("authorization");
-  if (header?.startsWith("Basic ")) {
-    try {
-      // "Basic base64(user:pass)" - the username is ignored, any value works,
-      // so coworkers only have to remember the one password.
-      const decoded = atob(header.slice(6));
-      const supplied = decoded.slice(decoded.indexOf(":") + 1);
-      if (supplied === password) return null;
-    } catch {
-      // Malformed header - fall through and re-prompt.
-    }
+  const { pathname, search } = request.nextUrl;
+  // The page that collects the code - and the form post back to it - must be
+  // reachable without it.
+  if (pathname === STAGING_ACCESS_PATH) return null;
+
+  const cookie = request.cookies.get(STAGING_ACCESS_COOKIE)?.value;
+  if (cookie && tokensEqual(cookie, await stagingAccessToken(code))) return null;
+
+  // Only a page navigation can usefully be redirected to a form. A fetch, a
+  // server action or a prefetch gets a plain 401 instead of an HTML page it
+  // would try to parse.
+  const isPageNavigation =
+    request.method === "GET" && (request.headers.get("accept") ?? "").includes("text/html");
+  if (!isPageNavigation) {
+    return new NextResponse("Staging access code required.", { status: 401 });
   }
 
-  return new NextResponse("Authentication required.", {
-    status: 401,
-    headers: { "WWW-Authenticate": 'Basic realm="MadGigz staging", charset="UTF-8"' },
-  });
+  const url = request.nextUrl.clone();
+  url.pathname = STAGING_ACCESS_PATH;
+  url.search = "";
+  const next = `${pathname}${search}`;
+  if (next !== "/") url.searchParams.set("next", next);
+  return NextResponse.redirect(url);
 }
 
 export async function middleware(request: NextRequest) {
   // Gate first: an unauthenticated browser short-circuits below before any
-  // Supabase work, so the password check has to come ahead of that.
-  const gate = stagingPasswordGate(request);
+  // Supabase work, so the access-code check has to come ahead of that.
+  const gate = await stagingAccessGate(request);
   if (gate) return gate;
 
   // This middleware exists to refresh auth tokens, and that's a network call

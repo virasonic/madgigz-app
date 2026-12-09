@@ -11,6 +11,3 @@ capacitor-cordova-ios-plugins
 # Generated Config files
 App/App/capacitor.config.json
 App/App/config.xml
-
-# The Vercel protection-bypass secret for the Staging build (see staging.xcconfig)
-staging.secrets.xcconfig
