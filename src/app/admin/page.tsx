@@ -39,8 +39,43 @@ function StatCard({ label, value, href }: { label: string; value: string; href?:
   );
 }
 
-export default async function AdminDashboardPage() {
+const DAY_MS = 86_400_000;
+
+// The last `n` calendar days ending today, newest first, as YYYY-MM-DD strings.
+// Enumerated from noon UTC so a DST change never skips or repeats a day.
+function recentDays(todayStr: string, n: number): string[] {
+  const base = new Date(`${todayStr}T12:00:00Z`);
+  return Array.from({ length: n }, (_, i) => new Date(base.getTime() - i * DAY_MS).toISOString().slice(0, 10));
+}
+
+// Date-range pills shared by the two by-day panels. Plain links on ?range, so the
+// whole thing stays a server component - no client JS for a four-way toggle.
+function RangeTabs({ current }: { current: number | "all" }) {
+  const options: (number | "all")[] = [7, 30, 90, "all"];
+  return (
+    <div className="flex gap-1">
+      {options.map((o) => (
+        <Link
+          key={String(o)}
+          href={`/admin?range=${o}`}
+          className={`rounded-full px-2.5 py-1 text-xs transition-colors ${
+            o === current ? "bg-primary text-foreground" : "bg-background text-muted hover:text-foreground"
+          }`}
+        >
+          {o === "all" ? "All" : `${o}d`}
+        </Link>
+      ))}
+    </div>
+  );
+}
+
+export default async function AdminDashboardPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ range?: string }>;
+}) {
   await requireAdmin();
+  const { range: rangeParam } = await searchParams;
   const admin = adminClient();
   const [stats, openFeedback, openReports, storage, artists, fans] = await Promise.all([
     fetchDashboardStats(admin),
@@ -56,6 +91,46 @@ export default async function AdminDashboardPage() {
   ]);
 
   const storagePercent = (storage.totalBytes / STORAGE_QUOTA_BYTES) * 100;
+
+  // The by-day panels share one range (default last 7 days). "all" spans from the
+  // first day with data to today, capped so a long-lived account can't render a
+  // thousand rows.
+  const ALL_CAP_DAYS = 365;
+  const range: number | "all" =
+    rangeParam === "all" ? "all" : [7, 30, 90].includes(Number(rangeParam)) ? Number(rangeParam) : 7;
+
+  const salesMap = new Map(stats.salesByDay);
+  const signupMap = new Map(stats.signupsByDay);
+  const todayMadrid = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Europe/Madrid",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(new Date());
+
+  let windowSize: number;
+  if (range === "all") {
+    const earliest = [...salesMap.keys(), ...signupMap.keys()].sort()[0] ?? todayMadrid;
+    const span =
+      Math.floor((Date.parse(`${todayMadrid}T00:00:00Z`) - Date.parse(`${earliest}T00:00:00Z`)) / DAY_MS) + 1;
+    windowSize = Math.min(ALL_CAP_DAYS, Math.max(1, span));
+  } else {
+    windowSize = range;
+  }
+
+  // Every day in the window, zeros included, so a quiet day reads as a gap rather
+  // than vanishing and making the trend look denser than it is.
+  const rows = recentDays(todayMadrid, windowSize).map((day) => ({
+    day,
+    gross: salesMap.get(day)?.grossEuros ?? 0,
+    tickets: salesMap.get(day)?.tickets ?? 0,
+    signups: signupMap.get(day) ?? 0,
+  }));
+  const maxGross = Math.max(1, ...rows.map((r) => r.gross));
+  const maxSignups = Math.max(1, ...rows.map((r) => r.signups));
+  const totalGross = rows.reduce((s, r) => s + r.gross, 0);
+  const totalTickets = rows.reduce((s, r) => s + r.tickets, 0);
+  const totalSignups = rows.reduce((s, r) => s + r.signups, 0);
 
   return (
     <div className="flex flex-col gap-8">
@@ -147,21 +222,59 @@ export default async function AdminDashboardPage() {
       </div>
 
       <div className="rounded-2xl bg-surface p-5">
-        <h2 className="mb-4 font-heading text-lg text-foreground">Signups by day</h2>
-        {stats.signupsByDay.length === 0 ? (
-          <p className="text-sm text-muted">No signups yet.</p>
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+          <h2 className="font-heading text-lg text-foreground">
+            Sales by day{" "}
+            <span className="ml-1 text-sm font-normal text-muted tabular-nums">
+              €{totalGross.toFixed(2)} · {totalTickets} {totalTickets === 1 ? "ticket" : "tickets"}
+            </span>
+          </h2>
+          <RangeTabs current={range} />
+        </div>
+        {totalTickets === 0 ? (
+          <p className="text-sm text-muted">No sales in this range.</p>
         ) : (
           <div className="flex flex-col gap-2">
-            {stats.signupsByDay.map(([day, count]) => (
-              <div key={day} className="flex items-center gap-3 text-sm">
-                <span className="w-28 shrink-0 text-muted">{day}</span>
+            {rows.map((r) => (
+              <div key={r.day} className="flex items-center gap-3 text-sm">
+                <span className="w-28 shrink-0 text-muted tabular-nums">{r.day}</span>
                 <div className="h-2 flex-1 rounded-full bg-background">
                   <div
                     className="h-2 rounded-full bg-primary"
-                    style={{ width: `${Math.min(100, count * 20)}%` }}
+                    style={{ width: `${(r.gross / maxGross) * 100}%` }}
                   />
                 </div>
-                <span className="w-6 shrink-0 text-right text-foreground">{count}</span>
+                <span className="w-36 shrink-0 text-right text-foreground tabular-nums">
+                  €{r.gross.toFixed(2)} <span className="text-muted">· {r.tickets}</span>
+                </span>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+
+      <div className="rounded-2xl bg-surface p-5">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+          <h2 className="font-heading text-lg text-foreground">
+            Signups by day{" "}
+            <span className="ml-1 text-sm font-normal text-muted tabular-nums">{totalSignups} total</span>
+          </h2>
+          <RangeTabs current={range} />
+        </div>
+        {totalSignups === 0 ? (
+          <p className="text-sm text-muted">No signups in this range.</p>
+        ) : (
+          <div className="flex flex-col gap-2">
+            {rows.map((r) => (
+              <div key={r.day} className="flex items-center gap-3 text-sm">
+                <span className="w-28 shrink-0 text-muted tabular-nums">{r.day}</span>
+                <div className="h-2 flex-1 rounded-full bg-background">
+                  <div
+                    className="h-2 rounded-full bg-primary"
+                    style={{ width: `${(r.signups / maxSignups) * 100}%` }}
+                  />
+                </div>
+                <span className="w-10 shrink-0 text-right text-foreground tabular-nums">{r.signups}</span>
               </div>
             ))}
           </div>

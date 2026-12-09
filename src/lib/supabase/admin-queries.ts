@@ -153,11 +153,35 @@ export async function fetchDashboardStats(admin: SupabaseClient) {
     .filter((t) => !t.refunded)
     .reduce((sum, t) => sum + Number(t.price_paid), 0);
 
+  // Bucket the day-series by the Madrid calendar day, not UTC: a sale or signup
+  // at 00:30 Madrid belongs to "today", but UTC would file it under yesterday
+  // and smear the daily trend across the wrong days. en-CA formats as YYYY-MM-DD.
+  const madridDay = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Europe/Madrid",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  });
+  const dayOf = (iso: string) => madridDay.format(new Date(iso));
+
+  // Sales per day: gross ticket volume (what fans paid) and the ticket count,
+  // bucketed by purchase day. Refunds are excluded, matching the Revenue figure -
+  // that money went back. Reuses the tickets already fetched above, no new query.
+  const salesByDay = new Map<string, { grossEuros: number; tickets: number }>();
+  (tickets ?? [])
+    .filter((t) => !t.refunded && t.purchased_at)
+    .forEach((t) => {
+      const day = dayOf(t.purchased_at as string);
+      const row = salesByDay.get(day) ?? { grossEuros: 0, tickets: 0 };
+      row.grossEuros += Number(t.price_paid);
+      row.tickets += t.quantity;
+      salesByDay.set(day, row);
+    });
+
   const { data: profileDates } = await admin.from("profiles").select("created_at");
   const signupsByDay = new Map<string, number>();
   (profileDates ?? []).forEach((p) => {
-    const day = new Date(p.created_at).toISOString().slice(0, 10);
-    signupsByDay.set(day, (signupsByDay.get(day) ?? 0) + 1);
+    signupsByDay.set(dayOf(p.created_at), (signupsByDay.get(dayOf(p.created_at)) ?? 0) + 1);
   });
 
   return {
@@ -167,8 +191,9 @@ export async function fetchDashboardStats(admin: SupabaseClient) {
     ticketsSold,
     ticketsSoldTotal,
     revenue,
-    // Most recent day first, so the newest signups sit at the top of the list.
+    // Most recent day first, so the newest sit at the top of each panel.
     signupsByDay: Array.from(signupsByDay.entries()).sort(([a], [b]) => b.localeCompare(a)),
+    salesByDay: Array.from(salesByDay.entries()).sort(([a], [b]) => b.localeCompare(a)),
   };
 }
 
