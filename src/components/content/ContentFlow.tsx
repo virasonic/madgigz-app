@@ -5,8 +5,11 @@ import { createClient } from "@/lib/supabase/client";
 import { uploadContentMedia, type ContentUpload } from "@/lib/content-upload";
 import { setStreamThumbnail } from "@/app/(app)/feed/stream-actions";
 import { maxBytesForMediaType, mediaTypeForFile } from "@/lib/media";
+import { canRecordInApp, usableDuration } from "@/lib/recorder";
+import { shortEventDate, todayInMadrid } from "@/lib/dates";
 import { EventItem } from "@/lib/types";
 import { useT } from "@/lib/i18n/LocaleProvider";
+import InAppCamera from "./InAppCamera";
 
 interface ContentFlowProps {
   shows: EventItem[];
@@ -31,12 +34,29 @@ type UploadState = "idle" | "uploading" | "done" | "error";
  *    being set, NOT on the upload finishing. It's kicked off on that commit — not
  *    on capture — so an abandoned clip never burns a daily Stream upload slot.
  *
+ * The Create step films in the app (InAppCamera) wherever the browser can; where
+ * it can't - or the camera is refused - it falls back to the phone's own camera
+ * through a capture input, which is how the flow first shipped.
+ *
+ * Only shows that haven't happened yet can be tagged: For You drops a reel once
+ * its gig is past, so tagging an old show posted into a void (Vir, 9 Dec 2026).
+ *
  * Built decoupled from its entry point: today the feed "+", later reusable for
- * fans (upload-only) and an in-app recorder for artists.
+ * fans (upload-only).
  */
 export default function ContentFlow({ shows, artistName, onClose, onPosted }: ContentFlowProps) {
-  const { t } = useT();
+  const { t, locale } = useT();
   const [step, setStep] = useState<1 | 2 | 3>(1);
+
+  // Madrid's "today", not UTC's: it is never earlier than the date the feed
+  // compares against, so anything offered here is something the feed will show.
+  const [today] = useState(() => todayInMadrid());
+  const postable = shows.filter((show) => show.date >= today);
+
+  const [inAppCapable] = useState(() => canRecordInApp());
+  const [cameraFailed, setCameraFailed] = useState(false);
+  // How long an in-app take ran; the recorded file may not carry a duration.
+  const [clipSeconds, setClipSeconds] = useState(0);
 
   const [file, setFile] = useState<File | null>(null);
   const [mediaType, setMediaType] = useState<MediaType | null>(null);
@@ -66,26 +86,18 @@ export default function ContentFlow({ shows, artistName, onClose, onPosted }: Co
     };
   }, [previewUrl]);
 
-  const tagged = shows.find((s) => s.id === taggedId) ?? null;
-
-  function formatDate(iso: string): string {
-    try {
-      return new Date(iso).toLocaleDateString("en-GB", {
-        weekday: "short",
-        day: "numeric",
-        month: "short",
-      });
-    } catch {
-      return "";
-    }
-  }
+  const tagged = postable.find((s) => s.id === taggedId) ?? null;
 
   // ---- step 1: capture ----
   function handleFileChange(event: ChangeEvent<HTMLInputElement>) {
     const selected = event.target.files?.[0];
     event.target.value = ""; // allow re-picking the same file after a retake
-    if (!selected) return;
+    if (selected) acceptFile(selected, 0);
+  }
 
+  // One way in for every source - the in-app camera, the phone's camera and the
+  // library - so the checks and the hand-off to Preview can't drift apart.
+  function acceptFile(selected: File, recordedSeconds: number) {
     const mt = mediaTypeForFile(selected);
     if (!mt) {
       setError(t("addContent.errorChooseMedia"));
@@ -105,6 +117,7 @@ export default function ContentFlow({ shows, artistName, onClose, onPosted }: Co
     setPreviewUrl(url);
     setCoverUrl(mt === "image" ? url : null);
     setCoverPct(0);
+    setClipSeconds(recordedSeconds);
     setPlaying(false);
     setStep(2);
   }
@@ -135,10 +148,11 @@ export default function ContentFlow({ shows, artistName, onClose, onPosted }: Co
     const pct = Number(event.target.value);
     setCoverPct(pct);
     const v = videoRef.current;
-    if (v && v.duration) {
+    const duration = v ? usableDuration(v.duration, clipSeconds) : 0;
+    if (v && duration) {
       v.pause();
       setPlaying(false);
-      v.currentTime = (pct / 100) * v.duration;
+      v.currentTime = (pct / 100) * duration;
     }
   }
 
@@ -147,14 +161,19 @@ export default function ContentFlow({ shows, artistName, onClose, onPosted }: Co
   function captureCoverStill(): Promise<string | null> {
     return new Promise((resolve) => {
       const v = videoRef.current;
-      if (!v || !v.duration) {
+      const duration = v ? usableDuration(v.duration, clipSeconds) : 0;
+      if (!v || !duration) {
         resolve(null);
         return;
       }
       const canvas = document.createElement("canvas");
       canvas.width = v.videoWidth || 720;
       canvas.height = v.videoHeight || 1280;
+      let settled = false;
       const onSeeked = () => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(giveUp);
         v.removeEventListener("seeked", onSeeked);
         const ctx = canvas.getContext("2d");
         if (!ctx) {
@@ -169,7 +188,10 @@ export default function ContentFlow({ shows, artistName, onClose, onPosted }: Co
         }
       };
       v.addEventListener("seeked", onSeeked);
-      v.currentTime = (coverPct / 100) * v.duration;
+      // A clip that won't seek (some freshly-recorded files) must not strand the
+      // person on Preview: take whatever frame is showing and move on.
+      const giveUp = setTimeout(onSeeked, 1500);
+      v.currentTime = (coverPct / 100) * duration;
     });
   }
 
@@ -310,13 +332,25 @@ export default function ContentFlow({ shows, artistName, onClose, onPosted }: Co
         aria-hidden="true"
         onChange={handleFileChange}
       />
-      {shows.length === 0 ? (
-        <EmptyNoShows message={t("addContent.noShows")} close={t("common.close")} onClose={onClose} />
+      {postable.length === 0 ? (
+        <EmptyNoShows
+          message={t(shows.length === 0 ? "addContent.noShows" : "addContent.noUpcomingShows")}
+          close={t("common.close")}
+          onClose={onClose}
+        />
       ) : (
         <div className="relative flex-1 overflow-hidden">
           {/* ============ STEP 1 — CREATE ============ */}
           {step === 1 && (
             <section className="absolute inset-0 flex flex-col">
+              {inAppCapable && !cameraFailed ? (
+                <InAppCamera
+                  onClip={acceptFile}
+                  onUnavailable={() => setCameraFailed(true)}
+                  onUpload={() => uploadInputRef.current?.click()}
+                  onClose={onClose}
+                />
+              ) : (
               <div className="relative flex-1 overflow-hidden bg-gradient-to-b from-[#1b0f0b] via-[#120b14] to-black">
                 <Spotlights />
                 <TopBar title={t("addContent.newPost")} onLeft={onClose} leftLabel={t("common.close")} leftIcon="x" />
@@ -352,6 +386,7 @@ export default function ContentFlow({ shows, artistName, onClose, onPosted }: Co
                   <span className="w-16" />
                 </div>
               </div>
+              )}
 
               {error && <ErrorToast message={error} />}
             </section>
@@ -454,7 +489,7 @@ export default function ContentFlow({ shows, artistName, onClose, onPosted }: Co
                   <span className="flex-1">
                     <span className="block text-sm font-semibold">{tagged ? tagged.title : t("addContent.tagGig")}</span>
                     <span className="mt-0.5 block text-xs text-muted">
-                      {tagged ? `${tagged.venue} · ${formatDate(tagged.date)}` : t("addContent.tagGigSub")}
+                      {tagged ? `${tagged.venue} · ${shortEventDate(tagged.date, locale)}` : t("addContent.tagGigSub")}
                     </span>
                   </span>
                   <span className="text-xs font-semibold text-primary">{tagged ? "✓" : t("addContent.required")}</span>
@@ -503,7 +538,7 @@ export default function ContentFlow({ shows, artistName, onClose, onPosted }: Co
                     <div className="mx-auto mt-2.5 h-1 w-10 rounded-full bg-muted/30" />
                     <h3 className="px-5 py-3 text-base font-semibold">{t("addContent.tagSheetTitle")}</h3>
                     <div className="max-h-[60vh] overflow-y-auto px-3 pb-6">
-                      {shows.map((show) => (
+                      {postable.map((show) => (
                         <button
                           key={show.id}
                           type="button"
@@ -518,7 +553,7 @@ export default function ContentFlow({ shows, artistName, onClose, onPosted }: Co
                             <span className="block text-sm font-semibold">{show.title}</span>
                             <span className="mt-0.5 block text-xs text-muted">{show.venue}</span>
                           </span>
-                          <span className="whitespace-nowrap text-xs font-semibold text-primary">{formatDate(show.date)}</span>
+                          <span className="whitespace-nowrap text-xs font-semibold text-primary">{shortEventDate(show.date, locale)}</span>
                         </button>
                       ))}
                     </div>
