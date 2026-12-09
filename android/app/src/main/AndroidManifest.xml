@@ -78,7 +78,12 @@
     <uses-permission android:name="android.permission.INTERNET" />
 
     <!-- QR ticket scanning at the door (profile/scan) uses the WebView camera via
-         getUserMedia. Mirrors NSCameraUsageDescription in the iOS Info.plist. -->
+         getUserMedia; the content post flow (#243) also records clips via an
+         <input capture>. Mirrors NSCameraUsageDescription in the iOS Info.plist. -->
     <uses-permission android:name="android.permission.CAMERA" />
     <uses-feature android:name="android.hardware.camera" android:required="false" />
+    <!-- Recording a clip captures audio with the video, so the WebView needs the
+         microphone too. Mirrors NSMicrophoneUsageDescription on iOS (#243). -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-feature android:name="android.hardware.microphone" android:required="false" />
 </manifest>

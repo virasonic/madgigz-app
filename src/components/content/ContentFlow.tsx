@@ -288,6 +288,28 @@ export default function ContentFlow({ shows, artistName, onClose, onPosted }: Co
 
   return (
     <div className="fixed inset-0 z-50 flex flex-col bg-background text-foreground">
+      {/* Always mounted (not inside step 1) so the native camera/picker round-trip
+          can't unmount the input and drop its change event on iOS (#243). Visually
+          hidden rather than display:none, which some iOS WebViews won't .click(). */}
+      <input
+        ref={recordInputRef}
+        type="file"
+        accept="video/*"
+        capture="environment"
+        className="sr-only"
+        tabIndex={-1}
+        aria-hidden="true"
+        onChange={handleFileChange}
+      />
+      <input
+        ref={uploadInputRef}
+        type="file"
+        accept="image/*,video/*"
+        className="sr-only"
+        tabIndex={-1}
+        aria-hidden="true"
+        onChange={handleFileChange}
+      />
       {shows.length === 0 ? (
         <EmptyNoShows message={t("addContent.noShows")} close={t("common.close")} onClose={onClose} />
       ) : (
@@ -331,21 +353,6 @@ export default function ContentFlow({ shows, artistName, onClose, onPosted }: Co
                 </div>
               </div>
 
-              <input
-                ref={recordInputRef}
-                type="file"
-                accept="video/*"
-                capture="environment"
-                className="hidden"
-                onChange={handleFileChange}
-              />
-              <input
-                ref={uploadInputRef}
-                type="file"
-                accept="image/*,video/*"
-                className="hidden"
-                onChange={handleFileChange}
-              />
               {error && <ErrorToast message={error} />}
             </section>
           )}

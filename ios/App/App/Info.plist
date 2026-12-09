@@ -47,7 +47,16 @@
 	<!-- The artist ticket scanner (profile/scan) uses the camera via getUserMedia
 	     in the webview; iOS requires this usage string or the prompt crashes. -->
 	<key>NSCameraUsageDescription</key>
-	<string>MadGigz uses the camera to scan ticket QR codes at the door.</string>
+	<string>MadGigz uses the camera to scan ticket QR codes at the door and to record clips you post.</string>
+	<!-- Recording a clip via <input accept="video/*" capture> captures audio with
+	     the video, so iOS requires a microphone usage string too - without it the
+	     app is terminated the instant recording starts (#243). -->
+	<key>NSMicrophoneUsageDescription</key>
+	<string>MadGigz uses the microphone to record sound with the clips you post.</string>
+	<!-- Picking an existing photo or clip to post reads from the photo library; some
+	     iOS versions require this read string for the file-input library picker. -->
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>MadGigz lets you choose a photo or clip from your library to post.</string>
 	<!-- "Save Image" on the share sheet (Share my wall, #228) saves into Photos
 	     from inside the app; without this string iOS kills the app instead. -->
 	<key>NSPhotoLibraryAddUsageDescription</key>
