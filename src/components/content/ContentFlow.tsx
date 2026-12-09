@@ -6,6 +6,7 @@ import { uploadContentMedia, type ContentUpload } from "@/lib/content-upload";
 import { setStreamThumbnail } from "@/app/(app)/feed/stream-actions";
 import { maxBytesForMediaType, mediaTypeForFile } from "@/lib/media";
 import { canRecordInApp, usableDuration } from "@/lib/recorder";
+import { setNativeLibraryPicker } from "@/lib/native";
 import { shortEventDate, todayInMadrid } from "@/lib/dates";
 import { EventItem } from "@/lib/types";
 import { useT } from "@/lib/i18n/LocaleProvider";
@@ -88,6 +89,18 @@ export default function ContentFlow({ shows, artistName, onClose, onPosted }: Co
 
   const tagged = postable.find((s) => s.id === taggedId) ?? null;
 
+  // In the iOS app, have Upload open the Photos picker itself rather than the
+  // system's "Photo Library / Take Photo or Video / Choose File" menu. The shell
+  // applies this to every file input while it is on, so it is on only when
+  // Upload is the one file input in play - i.e. while the in-app camera is doing
+  // the recording. In the fallback, where Record is a file input too, each
+  // button sets it for itself as the finger goes down (see their handlers).
+  const filmingInApp = inAppCapable && !cameraFailed;
+  useEffect(() => {
+    setNativeLibraryPicker(filmingInApp);
+    return () => setNativeLibraryPicker(false);
+  }, [filmingInApp]);
+
   // ---- step 1: capture ----
   function handleFileChange(event: ChangeEvent<HTMLInputElement>) {
     const selected = event.target.files?.[0];
@@ -124,6 +137,13 @@ export default function ContentFlow({ shows, artistName, onClose, onPosted }: Co
 
   function retake() {
     if (previewUrl) URL.revokeObjectURL(previewUrl);
+    // Going back from Details leaves an upload of the OLD clip running. Forget
+    // it, or the next clip would never upload and Post would publish the old
+    // one under the new preview. (The orphan finishes unused; its callbacks are
+    // ignored because they no longer match uploadRef.)
+    uploadRef.current = null;
+    setUploadState("idle");
+    setUploadPct(0);
     setFile(null);
     setMediaType(null);
     setPreviewUrl(null);
@@ -210,23 +230,29 @@ export default function ContentFlow({ shows, artistName, onClose, onPosted }: Co
     setUploadState("uploading");
     setUploadPct(0);
     const supabase = createClient();
-    uploadRef.current = (async () => {
+    // Only the upload that is still the current one may touch the progress UI.
+    const isCurrent = () => uploadRef.current === run;
+    const run: Promise<ContentUpload> = (async () => {
       const {
         data: { user },
       } = await supabase.auth.getUser();
       if (!user) throw new Error("not-signed-in");
       userIdRef.current = user.id;
-      const media = await uploadContentMedia(supabase, file, mediaType, `content/${user.id}`, (f) =>
-        setUploadPct(Math.round(f * 100))
-      );
+      const media = await uploadContentMedia(supabase, file, mediaType, `content/${user.id}`, (f) => {
+        if (isCurrent()) setUploadPct(Math.round(f * 100));
+      });
       return media;
     })();
-    uploadRef.current
+    uploadRef.current = run;
+    run
       .then(() => {
+        if (!isCurrent()) return;
         setUploadState("done");
         setUploadPct(100);
       })
-      .catch(() => setUploadState("error"));
+      .catch(() => {
+        if (isCurrent()) setUploadState("error");
+      });
   }
 
   // ---- step 3: post ----
@@ -365,6 +391,7 @@ export default function ContentFlow({ shows, artistName, onClose, onPosted }: Co
                 <div className="absolute inset-x-0 bottom-0 z-20 flex items-center justify-between px-8 pb-8">
                   <button
                     type="button"
+                    onPointerDown={() => setNativeLibraryPicker(true)}
                     onClick={() => uploadInputRef.current?.click()}
                     className="flex w-16 flex-col items-center gap-1.5 text-[11px] text-foreground"
                   >
@@ -377,6 +404,7 @@ export default function ContentFlow({ shows, artistName, onClose, onPosted }: Co
                   <button
                     type="button"
                     aria-label={t("addContent.record")}
+                    onPointerDown={() => setNativeLibraryPicker(false)}
                     onClick={() => recordInputRef.current?.click()}
                     className="grid h-20 w-20 place-items-center rounded-full border-4 border-white/90 active:scale-95"
                   >
@@ -399,7 +427,11 @@ export default function ContentFlow({ shows, artistName, onClose, onPosted }: Co
                 {mediaType === "video" ? (
                   <video
                     ref={videoRef}
-                    src={previewUrl ?? undefined}
+                    // The fragment makes iOS paint the opening frame. Without it a
+                    // clip that hasn't been played yet (anything picked from the
+                    // library) sits there as a black screen with a play button.
+                    src={previewUrl ? `${previewUrl}#t=0.001` : undefined}
+                    preload="auto"
                     className="h-full w-full object-contain"
                     // Sound on: this is the check before posting, and a clip you
                     // can't hear is half a check. Playback only ever starts from

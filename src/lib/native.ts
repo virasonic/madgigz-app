@@ -1,4 +1,4 @@
-import { Capacitor } from "@capacitor/core";
+import { Capacitor, registerPlugin } from "@capacitor/core";
 import { createClient } from "@/lib/supabase/client";
 
 /** True only inside the Capacitor native shell (iOS), false on the plain web. */
@@ -169,5 +169,35 @@ export async function restoreStatusBarOverlay(): Promise<void> {
     await StatusBar.setOverlaysWebView({ overlay: true });
   } catch {
     /* no-op */
+  }
+}
+
+// The app-local plugin in ios/App/App/LibraryPicker.swift (#243). While it is
+// on, a file input opens the Photos picker directly instead of iOS's
+// "Photo Library / Take Photo or Video / Choose File" menu.
+interface LibraryPickerPlugin {
+  setEnabled(options: { enabled: boolean }): Promise<{ supported: boolean }>;
+}
+// Registered on first use, not at module scope: this file is imported on every
+// screen, and nothing but the post flow ever needs the plugin.
+let libraryPicker: LibraryPickerPlugin | null = null;
+
+/**
+ * Ask the iOS shell to answer file inputs with the Photos picker (true) or to
+ * go back to the system menu (false). It applies to EVERY file input while on -
+ * the shell isn't told which kind of file an input wants - so turn it on only
+ * around an input that means "from my library", and off again after.
+ *
+ * Fire-and-forget, and safe everywhere: a no-op in a browser and on Android, and
+ * an app build from before the plugin existed (or an iOS older than 18.4) just
+ * keeps the system menu.
+ */
+export function setNativeLibraryPicker(enabled: boolean): void {
+  if (Capacitor.getPlatform() !== "ios") return;
+  try {
+    libraryPicker ??= registerPlugin<LibraryPickerPlugin>("LibraryPicker");
+    libraryPicker.setEnabled({ enabled }).catch(() => {});
+  } catch {
+    // Plugin not in this build.
   }
 }

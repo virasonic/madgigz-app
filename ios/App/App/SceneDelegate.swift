@@ -25,9 +25,9 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 
 /// The app's one view controller.
 ///
-/// In the App Store build (Debug / Release) this is a plain
-/// CAPBridgeViewController: everything inside `#if STAGING` is compiled out, so
-/// the real app contains no staging URL and no way to be pointed at one.
+/// In the App Store build (Debug / Release) everything inside `#if STAGING` is
+/// compiled out, so the real app contains no staging URL and no way to be
+/// pointed at one.
 ///
 /// In the "MGZ Staging" build (scheme "MadGigz Staging", docs/staging.md) it
 /// loads the staging web app instead of madgigz.app. The override lives here in
@@ -39,6 +39,12 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 /// Nothing here deals with staging's lock. The site asks for its access code on
 /// an ordinary page (/staging-access), which the webview shows like any other.
 class MadGigzBridgeViewController: CAPBridgeViewController {
+    /// App-local plugins. Capacitor only auto-registers the ones that come from
+    /// packages; anything written in this target is added by hand here.
+    override func capacitorDidLoad() {
+        bridge?.registerPluginInstance(LibraryPickerPlugin())
+    }
+
     #if STAGING
     private static let stagingOrigin = "https://madgigz-app-git-staging-aura-sonic.vercel.app"
 
