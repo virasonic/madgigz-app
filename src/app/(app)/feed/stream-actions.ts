@@ -155,6 +155,39 @@ export async function createStreamTusUpload(
 }
 
 /**
+ * Sets the poster/thumbnail of a freshly-uploaded Stream video to a chosen point
+ * in the clip, as a fraction 0→1 of its duration (the cover frame picked in the
+ * post flow). Cloudflare edits video details with a POST to /stream/{uid}; the
+ * thumbnail is regenerated once the video finishes processing.
+ *
+ * Best-effort and silent: a failure just leaves Stream's auto-generated
+ * thumbnail (the midpoint frame), which is a fine default — never block posting
+ * on it. No ownership gymnastics beyond "signed in": it runs right after the
+ * caller minted and uploaded this uid, and setting a thumbnail is harmless.
+ */
+export async function setStreamThumbnail(uid: string, pct: number): Promise<void> {
+  const token = process.env.CLOUDFLARE_STREAM_TOKEN;
+  if (!token || !uid) return;
+  const clamped = Math.min(1, Math.max(0, Number.isFinite(pct) ? pct : 0));
+
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return;
+
+  try {
+    await fetch(`https://api.cloudflare.com/client/v4/accounts/${ACCOUNT_ID}/stream/${uid}`, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ thumbnailTimestampPct: clamped }),
+    });
+  } catch (err) {
+    console.error("setStreamThumbnail threw:", err);
+  }
+}
+
+/**
  * Deletes the Cloudflare Stream video behind a reel the caller owns (#139),
  * called from the client when an artist deletes their post. The ownership check
  * — a content_post with this stream_uid AND artist_id = the caller — stops anyone
