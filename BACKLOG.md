@@ -444,6 +444,16 @@ config/plan settings to raise before any launch push, not code to change.
 
 ## To test when you're back
 
+- ⏳ **Staging password-reset email (shelved 9 Dec 2026).** The staging Supabase
+  project (`hzuqhraoslgjibdcccyx`) had the wrong **Reset Password** template - the
+  email read as "verify account". Vir replaced it with
+  `supabase/email-templates/reset-password.html`; the retry then produced **no
+  email at all**. Unconfirmed guess: Supabase's built-in mailer cap (a couple of
+  emails an hour per project when no custom SMTP is set). To pick up: request one
+  reset after an hour's gap; if nothing arrives, read staging's Auth logs for a
+  429 "email rate limit exceeded"; confirm the link opens the set-a-new-password
+  screen. If the cap keeps biting, give staging custom SMTP like prod. Prod is
+  not affected - separate project, separate templates.
 - ✅ **Smoke-test fan → artist upgrade** — DONE 6 Oct 2026, verified by Vir on
   staging and prod. Open since 10 Aug. Running it is what turned up #209 (a
   rejected applicant stranded as an unapproved artist, five such accounts live on
