@@ -427,11 +427,15 @@ export default function ContentFlow({ shows, artistName, onClose, onPosted }: Co
                 {mediaType === "video" ? (
                   <video
                     ref={videoRef}
-                    // The fragment makes iOS paint the opening frame. Without it a
-                    // clip that hasn't been played yet (anything picked from the
-                    // library) sits there as a black screen with a play button.
-                    src={previewUrl ? `${previewUrl}#t=0.001` : undefined}
-                    preload="auto"
+                    // The fragment makes iOS paint the opening frame of a clip
+                    // picked from the library, which otherwise sits there as a
+                    // black screen with a play button. NOT for a clip filmed in
+                    // the app: with it, a recording previewed as a black screen
+                    // on a real iPhone (9 Dec 2026) even after pressing play.
+                    // Most likely because the fragment is a seek and a fresh
+                    // recording can't seek; the simulator doesn't reproduce it.
+                    src={previewUrl ? (clipSeconds > 0 ? previewUrl : `${previewUrl}#t=0.001`) : undefined}
+                    preload={clipSeconds > 0 ? undefined : "auto"}
                     className="h-full w-full object-contain"
                     // Sound on: this is the check before posting, and a clip you
                     // can't hear is half a check. Playback only ever starts from
