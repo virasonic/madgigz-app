@@ -11,7 +11,7 @@ import ReportButton from "@/components/feed/ReportButton";
 import ContentReelCard from "@/components/feed/ContentReelCard";
 import AnnouncementCard from "@/components/feed/AnnouncementCard";
 import FeedIntroCard from "@/components/feed/FeedIntroCard";
-import ContentFlow from "@/components/content/ContentFlow";
+import AddContentModal from "@/components/artist/AddContentModal";
 import { useGuestGate } from "@/components/auth/GuestGate";
 import { createClient } from "@/lib/supabase/client";
 import { fetchContentPosts, toggleSavedEvent } from "@/lib/supabase/queries";
@@ -529,7 +529,7 @@ export default function FeedClient({
             popover anchors under the "+" above (right-4 / top-full); on mobile
             it's a bottom sheet. */}
         {addContentOpen && user && (
-          <ContentFlow
+          <AddContentModal
             shows={shows}
             artistName={artistName}
             onClose={() => setAddContentOpen(false)}
