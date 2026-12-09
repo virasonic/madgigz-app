@@ -401,9 +401,11 @@ export default function ContentFlow({ shows, artistName, onClose, onPosted }: Co
                     ref={videoRef}
                     src={previewUrl ?? undefined}
                     className="h-full w-full object-contain"
+                    // Sound on: this is the check before posting, and a clip you
+                    // can't hear is half a check. Playback only ever starts from
+                    // a tap, so no browser's autoplay rule gets in the way.
                     playsInline
                     loop
-                    muted
                     onClick={togglePlay}
                   />
                 ) : (
