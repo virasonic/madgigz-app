@@ -9,8 +9,10 @@ was Vercel's own login until Nov 2026._
 
 ## This project's staging (resolved 11 Aug 2026)
 - **Staging app (bookmark this):** https://madgigz-app-git-staging-aura-sonic.vercel.app
-- **Staging Supabase host:** `tbbhuzgqsbdbskugkngf.supabase.co` (prod is
-  `rxtiagsypwvuyyihbhal.supabase.co` — they must differ, see `/api/health`).
+- **Staging Supabase host:** `hzuqhraoslgjibdcccyx.supabase.co` (checked against
+  `/api/health` 9 Dec 2026; the project was recreated since this doc was first
+  written). Prod reports `auth.aurasonic.es`, its custom auth domain — the two
+  must differ, and `/api/health` on each site is the source of truth, not this line.
 - **Branch:** `staging` · **Stripe:** test · **Lock:** an access code, typed into
   the site's own `/staging-access` screen (step 5).
 - The per-deployment URL (random letters, e.g. `madgigz-knf1mrjux-…`) changes
