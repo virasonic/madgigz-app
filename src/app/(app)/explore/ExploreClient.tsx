@@ -486,14 +486,20 @@ export default function ExploreClient({
             </div>
           ) : (
             <div>
-              {/* Full width, one show per line: Poster | Event | Venue | Time |
-                  Price (EventRow's `columns`). */}
+              {/* Full width, one show per line: Poster | Event + genres |
+                  Venue + address | Time | Price (EventRow's `columns`). */}
               {listGroups.map(([day, dayEvents]) => (
                 <div key={day} className="mb-6">
                   <h3 className="mb-3 font-heading text-sm uppercase tracking-wide text-muted">{day}</h3>
-                  <div className="flex flex-col gap-3">
+                  <div className="flex flex-col gap-2">
                     {dayEvents.map((event) => (
-                      <EventRow key={event.id} event={event} columns onOpen={() => ticketModal.open(event)} />
+                      <EventRow
+                        key={event.id}
+                        event={event}
+                        columns
+                        genres={genresByEvent[event.id]}
+                        onOpen={() => ticketModal.open(event)}
+                      />
                     ))}
                   </div>
                 </div>
