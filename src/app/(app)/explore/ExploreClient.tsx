@@ -299,7 +299,7 @@ export default function ExploreClient({
                 className={`shrink-0 rounded-full px-3.5 py-1.5 text-xs font-heading transition-colors lg:px-4 lg:py-2 lg:text-sm ${
                   activeGenre === genre
                     ? "bg-primary text-foreground"
-                    : "bg-surface text-muted"
+                    : "bg-surface text-foreground hover:bg-surface-raised"
                 }`}
               >
                 {genre}
@@ -357,7 +357,7 @@ export default function ExploreClient({
               type="button"
               onClick={() => setPickedDate(null)}
               aria-label={t("explore.clearDate")}
-              className="shrink-0 rounded-full bg-surface px-2 py-1.5 text-xs text-muted hover:text-foreground lg:px-2.5 lg:py-2 lg:text-sm"
+              className="shrink-0 rounded-full bg-surface px-2 py-1.5 text-xs text-foreground hover:bg-surface-raised lg:px-2.5 lg:py-2 lg:text-sm"
             >
               ×
             </button>
@@ -548,7 +548,7 @@ function FilterChip({
       onClick={onClick}
       aria-pressed={active}
       className={`shrink-0 rounded-full px-3.5 py-1.5 text-xs font-heading transition-colors lg:px-4 lg:py-2 lg:text-sm ${
-        active ? "bg-primary text-foreground" : "bg-surface text-muted hover:text-foreground"
+        active ? "bg-primary text-foreground" : "bg-surface text-foreground hover:bg-surface-raised"
       }`}
     >
       {children}
