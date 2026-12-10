@@ -235,7 +235,14 @@ Rebuild only when something under `ios/` changed.
   normal `App` scheme produces a build with no staging address in it at all.
 - **Debugging on the phone:** Safari on the Mac → Develop → your iPhone → the
   page. The console and network tab work in this build.
-- **Not there yet:** an Android version, and TestFlight for other testers.
+- **Other testers get it through TestFlight** (set up 10 Dec 2026). Internal
+  testers only, so each one is first invited in App Store Connect → Users and
+  Access, then added to the Internal Testing group on the "MGZ Staging" app.
+  They still need the staging access code and a staging account of their own.
+  For a new native build: scheme "MadGigz Staging" → Any iOS Device → Product →
+  Archive → Distribute App → TestFlight Internal Only, with the build number
+  raised by one. Web changes need no upload.
+- **Not there yet:** an Android version.
 
 ## Promoting a change to production
 When a change tested on `staging` is good: merge `staging` → `main` (or
