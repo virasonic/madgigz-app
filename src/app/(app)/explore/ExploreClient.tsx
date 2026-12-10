@@ -212,7 +212,17 @@ export default function ExploreClient({
   }
 
   return (
-    <div className="md:mx-auto md:max-w-5xl 2xl:max-w-6xl">
+    <div>
+      {/* #245: on the wide layout the page is drawn at 90%. Vir's call (10 Dec
+          2026): Explore reads best with the browser zoomed out one step, so it
+          now looks that way at 100%. `zoom` rather than smaller classes because
+          it is exactly what the browser does - type, spacing and posters all
+          shrink together. A browser at 90% also has a wider window in CSS
+          pixels, which is what tips it into the five-column grid; hence the
+          86.4rem (= 2xl x 0.9) breakpoints here instead of 2xl. The ticket
+          sheet and the sign-up prompt sit outside this wrapper on purpose, so
+          they keep their normal size. */}
+      <div className="md:mx-auto md:max-w-5xl lg:[zoom:0.9] min-[86.4rem]:max-w-6xl">
       {/* #106: the title, search and genre chips are pinned so they stay
           reachable while the grid scrolls beneath. bg-background is opaque, so
           it covers the event cards passing under it; z-20 keeps it on top. */}
@@ -413,7 +423,7 @@ export default function ExploreClient({
             </div>
           </div>
           {view === "grid" ? (
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-5">
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 min-[86.4rem]:grid-cols-5">
               {filteredEvents.map((event) => (
                 <EventCard
                   key={event.id}
@@ -444,6 +454,7 @@ export default function ExploreClient({
           {trimmedQuery ? t("explore.noResults") : t("explore.noEvents")}
         </p>
       )}
+      </div>
       </div>
 
       {activeEvent && (
