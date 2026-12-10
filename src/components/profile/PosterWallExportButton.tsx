@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { getMyFanPhotosByEvent, logPosterWallExport } from "@/app/(app)/profile/attendance-actions";
+import { logPosterWallExport } from "@/app/(app)/profile/attendance-actions";
 import { useT } from "@/lib/i18n/LocaleProvider";
 import {
   renderNightStory,
@@ -48,10 +48,21 @@ const WALL_CONTENTS: { key: WallContent; labelKey: string }[] = [
   { key: "photos", labelKey: "profile.wallContentPhotos" },
 ];
 
-export default function PosterWallExportButton({ events }: { events: EventItem[] }) {
+export default function PosterWallExportButton({
+  events,
+  photosByEvent,
+}: {
+  events: EventItem[];
+  /**
+   * The fan's own photo URLs by show, newest upload first, in any status (a
+   * photo awaiting the artist's approval is still their memory). The page has
+   * already read them for the wall; pass a stable object, since a new identity
+   * re-renders the preview.
+   */
+  photosByEvent: Record<string, string[]>;
+}) {
   const { t, locale } = useT();
   const [open, setOpen] = useState(false);
-  const [photosByEvent, setPhotosByEvent] = useState<Record<string, string[]>>({});
   const [format, setFormat] = useState<WallFormat>("wall");
   const [wallContent, setWallContent] = useState<WallContent>("both");
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
@@ -79,17 +90,6 @@ export default function PosterWallExportButton({ events }: { events: EventItem[]
       return m.charAt(0).toUpperCase() + m.slice(1);
     };
   }, [locale]);
-
-  // Load the fan's own photos (grouped by night) lazily. Soft-fails to {}.
-  useEffect(() => {
-    let alive = true;
-    getMyFanPhotosByEvent().then((map) => {
-      if (alive) setPhotosByEvent(map);
-    });
-    return () => {
-      alive = false;
-    };
-  }, []);
 
   // Render (or re-render) the preview whenever the sheet is open and the inputs
   // change. previewUrl === null while open means "rendering".

@@ -3,19 +3,22 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { FanPosterGrid } from "@/components/profile/FanPosterWall";
 import PosterWallExportButton from "@/components/profile/PosterWallExportButton";
 import { markAttended, markNotAttended } from "@/app/(app)/profile/attendance-actions";
 import { useT } from "@/lib/i18n/LocaleProvider";
 import { dateLocale } from "@/lib/dates";
 import { inAppEventPath } from "@/lib/event-url";
+import type { FanPhoto } from "@/lib/fan-photos";
+import { photoUrlsByEvent } from "@/lib/memory-wall";
 import type { EventItem } from "@/lib/types";
 
 // #230: the Recuerdos tab. The attended "memories" wall (#116) + the "Share my
 // wall" export (#228), moved off the profile into their own bottom-nav tab, plus
 // the "Were you there?" prompt that feeds the wall. Fan-only (the page guards
-// the role); all data is the caller's own.
+// the role); all data is the caller's own - including the photos, which the
+// wall shows and the export draws whatever their review status.
 
 function formatDate(iso: string, dl: string) {
   return new Date(iso).toLocaleDateString(dl, { day: "numeric", month: "short", timeZone: "UTC" });
@@ -24,15 +27,19 @@ function formatDate(iso: string, dl: string) {
 export default function RecuerdosClient({
   attendedEvents,
   attendanceCandidates,
+  photos,
 }: {
   attendedEvents: EventItem[];
   attendanceCandidates: EventItem[];
+  photos: FanPhoto[];
 }) {
   const { t, locale } = useT();
   const dl = dateLocale(locale);
   const router = useRouter();
   const [candidates, setCandidates] = useState<EventItem[]>(attendanceCandidates);
   const [markingId, setMarkingId] = useState<string | null>(null);
+  // Memoised: the export re-renders its preview whenever this changes identity.
+  const exportPhotos = useMemo(() => photoUrlsByEvent(photos), [photos]);
 
   async function handleWent(eventId: string) {
     setMarkingId(eventId);
@@ -61,7 +68,8 @@ export default function RecuerdosClient({
           title={t("profile.pastShowsTitle")}
           subtitle={t("profile.pastShowsSubtitle")}
           events={attendedEvents}
-          action={<PosterWallExportButton events={attendedEvents} />}
+          photos={photos}
+          action={<PosterWallExportButton events={attendedEvents} photosByEvent={exportPhotos} />}
         />
       ) : (
         candidates.length === 0 && (

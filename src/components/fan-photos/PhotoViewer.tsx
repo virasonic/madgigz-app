@@ -1,23 +1,32 @@
 "use client";
 
 import Link from "next/link";
+import { createPortal } from "react-dom";
 import { useT } from "@/lib/i18n/LocaleProvider";
 import type { FanPhoto } from "@/lib/fan-photos";
 
 // Full-screen view of one fan photo (#195): the image, its byline, and the
 // public DSA report form for anything that shouldn't be there. Deleting is the
-// owner's and is wired by the caller.
+// owner's and is wired by the caller. A screen that shows photos away from
+// their show (the Memories wall) passes eventHref to offer the way back to it.
 export default function PhotoViewer({
   photo,
   onClose,
   onDelete,
+  eventHref,
 }: {
   photo: FanPhoto;
   onClose: () => void;
   onDelete?: () => void;
+  /** In-app link to the photo's show (inAppEventPath). Omit on the show itself. */
+  eventHref?: string;
 }) {
   const { t } = useT();
-  return (
+  // Portalled to <body>: on a phone the gig page is drawn inside the app
+  // shell's overlay (its own stacking context), and a viewer left in there was
+  // painted under the bottom tab bar, which hid Delete and Report. Only ever
+  // rendered after a tap, so document exists.
+  return createPortal(
     <div
       className="fixed inset-0 z-50 flex flex-col bg-black/95"
       onClick={onClose}
@@ -50,13 +59,29 @@ export default function PhotoViewer({
         <img src={photo.mediaUrl} alt="" className="max-h-full max-w-full rounded-xl object-contain" />
       </div>
       <div className="flex items-center justify-between gap-4 p-4 pb-safe">
-        <Link
-          href="/report-content"
-          onClick={(e) => e.stopPropagation()}
-          className="text-xs text-muted underline"
-        >
-          {t("fanPhotos.report")}
-        </Link>
+        <div className="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-1">
+          {eventHref && (
+            <Link
+              href={eventHref}
+              onClick={(e) => {
+                e.stopPropagation();
+                // The show opens as an overlay on the screen underneath, which
+                // stays mounted - left open, this viewer would sit on top of it.
+                onClose();
+              }}
+              className="text-xs font-heading text-accent"
+            >
+              {t("profile.wallOpenNight")}
+            </Link>
+          )}
+          <Link
+            href="/report-content"
+            onClick={(e) => e.stopPropagation()}
+            className="text-xs text-muted underline"
+          >
+            {t("fanPhotos.report")}
+          </Link>
+        </div>
         {onDelete && (
           <button
             type="button"
@@ -70,6 +95,7 @@ export default function PhotoViewer({
           </button>
         )}
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

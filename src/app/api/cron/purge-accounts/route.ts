@@ -1,12 +1,14 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { purgeDueAccounts } from "@/lib/account-deletion";
+import { notifyMorningAfter } from "@/lib/memory-nudge";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
-// The nightly maintenance job. Two things live here: purging accounts whose
-// 30-day grace has run out, and reminding people about gigs happening tomorrow.
+// The nightly maintenance job. Three things live here: purging accounts whose
+// 30-day grace has run out, reminding people about gigs happening tomorrow, and
+// inviting last night's crowd to add their photos.
 //
-// Both in one route on purpose - Vercel's cron allowance is small, and a second
+// All in one route on purpose - Vercel's cron allowance is small, and a second
 // scheduled endpoint would double the config for work that takes milliseconds.
 // The path still says purge-accounts because that is what Vercel and CRON_SECRET
 // are already pointed at, and renaming it would mean reconfiguring both.
@@ -39,10 +41,14 @@ export async function GET(request: NextRequest) {
 
   const reminded = await notifyUpcomingEvents(admin);
 
+  // The morning after: never throws, and returns 0 until addendum_074 is run.
+  const nudged = await notifyMorningAfter(admin);
+
   return NextResponse.json({
     purged: results.purged,
     failed: results.failed.length,
     reminded,
+    nudged,
     at: new Date().toISOString(),
   });
 }

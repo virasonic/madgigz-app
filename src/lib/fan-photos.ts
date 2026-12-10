@@ -113,6 +113,31 @@ export async function fetchApprovedPhotosForFan(
   return ((data ?? []) as unknown as FanPhotoRow[]).map(map);
 }
 
+/**
+ * The fan's OWN photos in any status, newest first, for their Memories wall
+ * and its export. A photo still in review, or one the artist hid, is still the
+ * fan's memory: approval only gates the public surfaces. Run it with the fan's
+ * own session client - RLS is what keeps this to their rows; the user_id filter
+ * only stops the approved photos of other fans (readable by anyone) coming too.
+ */
+export async function fetchMyFanPhotos(
+  supabase: SupabaseClient,
+  userId: string,
+  limit = 300
+): Promise<FanPhoto[]> {
+  const { data, error } = await supabase
+    .from("fan_photos")
+    .select("id, event_id, user_id, media_url, status, created_at")
+    .eq("user_id", userId)
+    .order("created_at", { ascending: false })
+    .limit(limit);
+  if (error) {
+    if (!MISSING.has(error.code)) console.error("fetchMyFanPhotos failed:", error);
+    return [];
+  }
+  return ((data ?? []) as unknown as FanPhotoRow[]).map(map);
+}
+
 /** Photos waiting for review on one show, for the manage-show badge. */
 export async function fetchPendingPhotoCount(
   supabase: SupabaseClient,
