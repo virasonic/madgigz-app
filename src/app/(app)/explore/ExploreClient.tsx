@@ -485,13 +485,15 @@ export default function ExploreClient({
               ))}
             </div>
           ) : (
-            <div className="mx-auto max-w-2xl">
+            <div>
+              {/* Full width, one show per line: Poster | Event | Venue | Time |
+                  Price (EventRow's `columns`). */}
               {listGroups.map(([day, dayEvents]) => (
                 <div key={day} className="mb-6">
                   <h3 className="mb-3 font-heading text-sm uppercase tracking-wide text-muted">{day}</h3>
                   <div className="flex flex-col gap-3">
                     {dayEvents.map((event) => (
-                      <EventRow key={event.id} event={event} onOpen={() => ticketModal.open(event)} />
+                      <EventRow key={event.id} event={event} columns onOpen={() => ticketModal.open(event)} />
                     ))}
                   </div>
                 </div>
