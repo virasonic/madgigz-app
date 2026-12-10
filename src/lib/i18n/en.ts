@@ -91,10 +91,10 @@ export const en = {
     cta: "Publish your first show",
     haveAccount: "Already have an account?",
 
-    statCommission: "5% + €0.36",
-    statCommissionLabel: "Commission per ticket",
+    statCommission: "5%",
+    statCommissionLabel: "Commission per ticket (minimum €0.36)",
     statCommissionNote:
-      "Minimum €0.36, plus 21% VAT on the commission. Deducted automatically — the fan pays exactly the price you set.",
+      "Plus 21% VAT on the commission. Deducted automatically — the fan pays exactly the price you set.",
     statFee: "€0",
     statFeeLabel: "Monthly fee",
     statFeeNote: "No subscription, no listing fee, no lock-in. You only pay when you sell.",
