@@ -296,7 +296,7 @@ export default function ExploreClient({
               <button
                 key={genre}
                 onClick={() => setActiveGenre((current) => (current === genre ? null : genre))}
-                className={`shrink-0 rounded-full px-3.5 py-1.5 text-xs font-heading transition-colors lg:px-4 lg:py-2 lg:text-sm ${
+                className={`shrink-0 rounded-full px-3.5 py-1.5 text-xs font-heading transition-colors lg:px-[1.125rem] lg:py-2 lg:text-base ${
                   activeGenre === genre
                     ? "bg-primary text-foreground"
                     : "bg-surface text-foreground hover:bg-surface-raised"
@@ -357,7 +357,7 @@ export default function ExploreClient({
               type="button"
               onClick={() => setPickedDate(null)}
               aria-label={t("explore.clearDate")}
-              className="shrink-0 rounded-full bg-surface px-2 py-1.5 text-xs text-foreground hover:bg-surface-raised lg:px-2.5 lg:py-2 lg:text-sm"
+              className="shrink-0 rounded-full bg-surface px-2 py-1.5 text-xs text-foreground hover:bg-surface-raised lg:px-3 lg:py-2 lg:text-base"
             >
               ×
             </button>
@@ -547,7 +547,7 @@ function FilterChip({
       type="button"
       onClick={onClick}
       aria-pressed={active}
-      className={`shrink-0 rounded-full px-3.5 py-1.5 text-xs font-heading transition-colors lg:px-4 lg:py-2 lg:text-sm ${
+      className={`shrink-0 rounded-full px-3.5 py-1.5 text-xs font-heading transition-colors lg:px-[1.125rem] lg:py-2 lg:text-base ${
         active ? "bg-primary text-foreground" : "bg-surface text-foreground hover:bg-surface-raised"
       }`}
     >
@@ -585,7 +585,7 @@ function ViewToggle({
 
 function CalendarIcon() {
   return (
-    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true" className="lg:size-[15px]">
+    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true" className="lg:size-[17px]">
       <rect x="3" y="5" width="18" height="16" rx="3" stroke="currentColor" strokeWidth="2" />
       <path d="M3 10h18M8 3v4M16 3v4" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
     </svg>
