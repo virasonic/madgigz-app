@@ -96,15 +96,20 @@ export default async function AppLayout({
         isGuest={isGuest}
         isPro={Boolean(proAccount?.active)}
       />
-      {/* relative: the @modal slot lays the desktop event page over exactly
-          this column, under the bar, while the screen beneath stays mounted. */}
-      <div className="relative flex min-h-0 min-w-0 flex-1 flex-col">
+      <div className="flex min-h-0 min-w-0 flex-1 flex-col">
         {impersonating && <ImpersonationBanner username={impersonating} />}
+        {/* relative: the @modal slot lays the event page over exactly this
+            box - the scroll area, under the bar and above the phone's bottom
+            nav - while the screen beneath stays mounted. BottomNav sits
+            outside it so the tabs stay reachable from an event page. */}
+        <div className="relative flex min-h-0 min-w-0 flex-1 flex-col">
         {/* no-scrollbar: hide the scroll indicator app-wide (the feed already
             hid its own). overflow-x-hidden + overscroll-x-none stop any sideways
             pan — a native phone screen never moves horizontally. */}
         <div className="no-scrollbar min-h-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-x-none">
           {children}
+        </div>
+        {modal}
         </div>
         <BottomNav
           role={profile?.role ?? "fan"}
@@ -112,7 +117,6 @@ export default async function AppLayout({
           unreadCount={unreadCount}
           isGuest={isGuest}
         />
-        {modal}
       </div>
     </div>
   );

@@ -12,6 +12,7 @@ import { ContentPost, EventItem } from "@/lib/types";
 import { useGuestGate } from "@/components/auth/GuestGate";
 import { useT } from "@/lib/i18n/LocaleProvider";
 import { streamThumbnailUrl } from "@/lib/cloudflare-stream";
+import { inAppEventPath } from "@/lib/event-url";
 
 // The Content tab on an artist/organiser profile: a grid of everything they've
 // posted (gig reels, photos, announcements), tapping one into a full-screen
@@ -80,7 +81,7 @@ export default function ArtistContentGrid({
           startIndex={openIndex}
           savedIds={savedIds}
           onToggleLike={handleToggleLike}
-          onOpenEvent={(eventId) => router.push(`/e/${eventId}`)}
+          onOpenEvent={(eventId) => router.push(inAppEventPath(eventId))}
           onClose={() => setOpenIndex(null)}
         />
       )}

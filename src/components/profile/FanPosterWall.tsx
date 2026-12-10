@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { inAppEventPath } from "@/lib/event-url";
 import type { EventItem } from "@/lib/types";
 
 // #201 poster-wall collage. A measured masonry: each poster spans 1 or 2 grid
@@ -50,7 +51,7 @@ function CollageItem({
   const rowSpan = Math.max(1, Math.round((tileHeight + COLLAGE_GAP) / (COLLAGE_ROW + COLLAGE_GAP)));
   return (
     <Link
-      href={`/e/${event.id}`}
+      href={inAppEventPath(event)}
       style={{ gridColumn: `span ${colSpan}`, gridRow: `span ${rowSpan}` }}
       className={`group block overflow-hidden rounded-sm bg-surface transition-transform duration-150 hover:z-10 hover:rotate-0 hover:scale-[1.04] ${tilt}`}
     >

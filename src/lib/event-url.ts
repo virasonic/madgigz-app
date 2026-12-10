@@ -29,6 +29,26 @@ export function eventPath(event: EventLinkTarget): string {
   return `/event/${date.year}/${date.month}/${date.day}/${event.slug}`;
 }
 
+/**
+ * A link to a show's page from a screen inside the app shell that has no
+ * ticket sheet of its own (Memories, notifications, a tagged reel).
+ *
+ * Inside the shell every soft navigation to /event/... is claimed by the
+ * intercepting route (src/app/(app)/@modal), which draws nothing unless the URL
+ * carries ?layout=page - it expects the screen underneath to open its own
+ * sheet. A screen without one that linked to the bare path, or to /e/<id>
+ * (which redirects to it), landed on an empty screen with only the nav bars
+ * (found on Memories, 10 Dec 2026). With the marker the same route draws the
+ * event page over the content column, back chip and all, at any width.
+ *
+ * Takes the event when the screen has it, or just the id when it doesn't: the
+ * id form goes through /e/<id>, whose redirect carries the query along.
+ */
+export function inAppEventPath(target: EventLinkTarget | string): string {
+  const path = typeof target === "string" ? legacyEventPath(target) : eventPath(target);
+  return `${path}?layout=page`;
+}
+
 export type ParsedEventPath = { date: string; slug: string };
 
 /**

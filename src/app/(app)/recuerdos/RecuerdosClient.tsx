@@ -9,6 +9,7 @@ import PosterWallExportButton from "@/components/profile/PosterWallExportButton"
 import { markAttended, markNotAttended } from "@/app/(app)/profile/attendance-actions";
 import { useT } from "@/lib/i18n/LocaleProvider";
 import { dateLocale } from "@/lib/dates";
+import { inAppEventPath } from "@/lib/event-url";
 import type { EventItem } from "@/lib/types";
 
 // #230: the Recuerdos tab. The attended "memories" wall (#116) + the "Share my
@@ -82,7 +83,7 @@ export default function RecuerdosClient({
             {candidates.map((event) => (
               <div key={event.id} className="flex items-center gap-3 rounded-2xl bg-surface p-2.5">
                 <Link
-                  href={`/e/${event.id}`}
+                  href={inAppEventPath(event)}
                   className="relative h-14 w-14 shrink-0 overflow-hidden rounded-xl bg-background"
                 >
                   {event.image ? (
