@@ -12,7 +12,8 @@ export type NotificationType =
   | "event_shared"
   | "ticket_offer"
   | "fan_photo_pending"
-  | "fan_photo_approved";
+  | "fan_photo_approved"
+  | "memory_nudge";
 
 export interface AppNotification {
   id: string;
@@ -160,9 +161,26 @@ export function describeNotification(
         title: t("notifications.fanPhotoApproved", { who, what }),
         detail: t("notifications.fanPhotoApprovedDetail"),
       };
+    case "memory_nudge":
+      return {
+        title: t("notifications.memoryNudgeTitle", { what }),
+        detail: t("notifications.memoryNudgeDetail"),
+      };
+    default:
+      return describeUnknown(n.type, t);
   }
 }
 
+// A row whose type this build doesn't know: the database can be ahead of the
+// code (an addendum run before its deploy, or a revert after it). Without a
+// default the switch returned undefined and the screen's destructuring threw,
+// taking the whole list down for one unreadable row. `never` keeps the switch
+// exhaustive at compile time - add a type to the union without a case above
+// and this call stops type-checking.
+function describeUnknown(type: never, t: Translate): { title: string; detail?: string } {
+  void type;
+  return { title: t("notifications.unknown") };
+}
 
 // ---- Grouping ----
 
@@ -279,9 +297,9 @@ export function describeGroup(
         detail: t("notifications.fanPhotoPendingDetail"),
       };
     default:
-      // tagged_in_event and event_upcoming don't repeat per show, so they
-      // shouldn't reach here - fall back to the single-item wording rather
-      // than inventing a plural for something that can't happen.
+      // tagged_in_event, event_upcoming and memory_nudge don't repeat per
+      // show, so they shouldn't reach here - fall back to the single-item
+      // wording rather than inventing a plural for something that can't happen.
       return describeNotification(g.latest, t);
   }
 }

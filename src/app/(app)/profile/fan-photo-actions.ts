@@ -17,6 +17,9 @@ function refresh(eventId: string) {
   revalidatePath(`/profile/fan-photos/${eventId}`);
   revalidatePath("/profile/[artistId]", "page");
   revalidatePath("/notifications");
+  // The fan's Memories wall shows their own photos in any status, so a new or
+  // deleted one has to land there straight away.
+  revalidatePath("/recuerdos");
 }
 
 export async function addFanPhoto(eventId: string, mediaUrl: string): Promise<Result> {

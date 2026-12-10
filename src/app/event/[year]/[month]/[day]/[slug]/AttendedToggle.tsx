@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useT } from "@/lib/i18n/LocaleProvider";
 import { markAttended, unmarkAttended } from "@/app/(app)/profile/attendance-actions";
+import { requestMyNightFocus } from "@/lib/my-night-focus";
 
 // #116 manual attendance on the public event page: for a PAST show, a signed-in
 // fan can say "I was there" so it joins their poster wall - the way a gig bought
@@ -11,9 +12,12 @@ import { markAttended, unmarkAttended } from "@/app/(app)/profile/attendance-act
 export default function AttendedToggle({
   eventId,
   initialAttended,
+  myNightShown,
 }: {
   eventId: string;
   initialAttended: boolean;
+  /** "Your night" is already on the page (a scanned-in ticket puts it there without the manual mark). */
+  myNightShown: boolean;
 }) {
   const { t } = useT();
   const router = useRouter();
@@ -27,6 +31,11 @@ export default function AttendedToggle({
     setBusy(false);
     if (!ok) return;
     setAttended(next);
+    // Saying yes is what puts "Your night" on the page - at the top, which on
+    // a phone is out of view from here. Ask it to show itself when it mounts.
+    // Not when it is already there: nothing would mount to pick the note up,
+    // and it would fire on some later visit instead.
+    if (next && !myNightShown) requestMyNightFocus(eventId);
     router.refresh();
   }
 
