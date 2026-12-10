@@ -140,6 +140,23 @@ html {
   background: var(--background);
 }
 
+/* Short desktop windows (#245). The wide layout was drawn on a tall screen, and
+   a great many laptops are not: a 1920x1080 Windows machine at its default 150%
+   scaling gives the browser about 1280x560 to draw in, where the same layout
+   shows a third less and reads as "everything is too big". Sizes here are
+   almost all rem, so shrinking the root font shrinks type and spacing together,
+   exactly as zooming the browser out would.
+
+   Full size from 720px of height up, easing down to 81.25% (13px on a 16px
+   default) at 585px and below. Percentages, not px, so a larger default font
+   set in the browser is still respected. Wide layouts only: below 64rem this is
+   the phone column, which is sized for a short screen already. */
+@media (min-width: 64rem) {
+  html {
+    font-size: clamp(81.25%, calc(100vh / 45), 100%);
+  }
+}
+
 /* Belt-and-braces against sideways panning: nothing at the document level may
    scroll horizontally, whatever a child's width ends up being. The app shell's
    scroll area also clips overflow-x (see (app)/layout.tsx). */
