@@ -8,6 +8,7 @@ import BackButton from "@/components/ui/BackButton";
 import FriendButton from "@/components/friends/FriendButton";
 import { useT } from "@/lib/i18n/LocaleProvider";
 import { dateLocale } from "@/lib/dates";
+import { inAppEventPath } from "@/lib/event-url";
 
 function timeAgo(iso: string, now: number, t: Translate, dl: string) {
   const mins = Math.floor((now - new Date(iso).getTime()) / 60000);
@@ -122,7 +123,7 @@ export default function NotificationsClient({
               : n.type === "fan_photo_pending" && n.eventId
                 ? `/profile/fan-photos/${n.eventId}`
                 : n.eventId
-                  ? `/e/${n.eventId}`
+                  ? inAppEventPath(n.eventId)
                   : n.type === "friend_accepted" && n.actorId
                     ? `/profile/${n.actorId}`
                     : null;

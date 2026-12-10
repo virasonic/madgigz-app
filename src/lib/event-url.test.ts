@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { eventPath, legacyEventPath, parseEventPath } from "./event-url";
+import { eventPath, inAppEventPath, legacyEventPath, parseEventPath } from "./event-url";
 
 describe("eventPath", () => {
   it("builds /event/yyyy/mm/dd/slug from a slugged event", () => {
@@ -66,5 +66,23 @@ describe("parseEventPath", () => {
     expect(parseEventPath(["2026", "11", "28", "café"])).toBeNull();
     expect(parseEventPath(["2026", "11", "28", ""])).toBeNull();
     expect(parseEventPath(["2026", "11", "28", "a".repeat(81)])).toBeNull();
+  });
+});
+
+describe("inAppEventPath", () => {
+  // Without the marker the app shell's intercepting route draws nothing and the
+  // screen goes blank (Memories, 10 Dec 2026) - so every form must carry it.
+  it("marks a slugged event's path so the shell draws the page", () => {
+    expect(inAppEventPath({ id: "abc", slug: "weyvir-sala-x", date: "2026-11-28" })).toBe(
+      "/event/2026/11/28/weyvir-sala-x?layout=page"
+    );
+  });
+
+  it("goes through /e/<id> when only the id is known", () => {
+    expect(inAppEventPath("abc")).toBe("/e/abc?layout=page");
+  });
+
+  it("goes through /e/<id> for an event with no slug yet", () => {
+    expect(inAppEventPath({ id: "abc", slug: null, date: "2026-11-28" })).toBe("/e/abc?layout=page");
   });
 });
