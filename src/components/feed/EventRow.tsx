@@ -17,7 +17,9 @@ import { formatPrice } from "@/lib/event-seo";
 // poster is a larger 3:4 thumbnail (most posters are portrait) and the type
 // is large: title 22.5px and the rest 20px from lg (a step smaller between md
 // and lg, where that size would cut most titles short). The poster sets the
-// row's height, so the type can grow without the box growing.
+// row's height, so the type can grow without the box growing. The title is
+// set in the body face there, same as the venue (Vir, 10 Dec 2026); the
+// stacked row keeps the heading face.
 export default function EventRow({
   event,
   onOpen,
@@ -52,7 +54,7 @@ export default function EventRow({
       </div>
       {/* md:contents dissolves this wrapper so its children become grid cells. */}
       <div className={`min-w-0 flex-1 ${columns ? "md:contents" : ""}`}>
-        <p className={`truncate font-heading text-sm text-foreground ${columns ? "md:text-lg lg:text-[1.40625rem] lg:leading-8" : ""}`}>{event.title}</p>
+        <p className={`truncate font-heading text-sm text-foreground ${columns ? "md:font-sans md:text-lg lg:text-[1.40625rem] lg:leading-8" : ""}`}>{event.title}</p>
         <p className={`truncate text-xs text-muted ${columns ? "md:hidden" : ""}`}>
           {event.venue} · {event.time}
         </p>
