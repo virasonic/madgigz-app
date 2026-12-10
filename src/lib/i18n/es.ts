@@ -71,10 +71,10 @@ export const es: Messages = {
     cta: "Publica tu primer concierto",
     haveAccount: "¿Ya tienes cuenta?",
 
-    statCommission: "5% + 0,36 €",
-    statCommissionLabel: "Comisión por entrada",
+    statCommission: "5%",
+    statCommissionLabel: "Comisión por entrada (mínimo 0,36 €)",
     statCommissionNote:
-      "Mínimo 0,36 €, más 21% de IVA sobre la comisión. Se descuenta automáticamente: el fan paga exactamente el precio que tú pongas.",
+      "Más 21% de IVA sobre la comisión. Se descuenta automáticamente: el fan paga exactamente el precio que tú pongas.",
     statFee: "0 €",
     statFeeLabel: "Cuota mensual",
     statFeeNote:
