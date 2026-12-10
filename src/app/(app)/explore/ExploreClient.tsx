@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import EventCard from "@/components/feed/EventCard";
 import EventRow from "@/components/feed/EventRow";
 import DatePicker from "@/components/ui/DatePicker";
@@ -76,6 +76,36 @@ export default function ExploreClient({
   const [priceFilter, setPriceFilter] = useState<"free" | "under10" | null>(null);
   const [view, setView] = useState<"grid" | "list">("grid");
   const dateInputRef = useRef<HTMLInputElement>(null);
+
+  // The genre and filter chips tuck away while the list is being scrolled down
+  // and come back on the first scroll up (or at the top), so the pinned header
+  // costs two rows less while someone is actually browsing posters. The page
+  // scrolls inside the app shell, not the window, so listen on the nearest
+  // scrolling ancestor.
+  const headerRef = useRef<HTMLDivElement>(null);
+  const [filtersHidden, setFiltersHidden] = useState(false);
+  useEffect(() => {
+    let scroller: HTMLElement | null = headerRef.current?.parentElement ?? null;
+    while (scroller && !/(auto|scroll)/.test(getComputedStyle(scroller).overflowY)) {
+      scroller = scroller.parentElement;
+    }
+    if (!scroller) return;
+    const el = scroller;
+    let last = el.scrollTop;
+    const onScroll = () => {
+      const y = el.scrollTop;
+      const delta = y - last;
+      // Near the top the chips are always there; otherwise a few px of travel
+      // is ignored so a resting finger or a trackpad's settle doesn't flicker
+      // them.
+      if (y < 48) setFiltersHidden(false);
+      else if (delta > 6) setFiltersHidden(true);
+      else if (delta < -6) setFiltersHidden(false);
+      if (Math.abs(delta) > 6 || y < 48) last = y;
+    };
+    el.addEventListener("scroll", onScroll, { passive: true });
+    return () => el.removeEventListener("scroll", onScroll);
+  }, []);
   // From md the chip opens our own calendar (DatePicker), anchored to the chip
   // it was clicked from; below md the platform's picker is the right one.
   const [calendarAnchor, setCalendarAnchor] = useState<DOMRect | null>(null);
@@ -224,9 +254,24 @@ export default function ExploreClient({
           they keep their normal size. */}
       <div className="md:mx-auto md:max-w-5xl lg:[zoom:0.9] min-[86.4rem]:max-w-6xl">
       {/* #106: the title, search and genre chips are pinned so they stay
-          reachable while the grid scrolls beneath. bg-background is opaque, so
-          it covers the event cards passing under it; z-20 keeps it on top. */}
-      <div className="sticky top-0 z-20 bg-background px-4 pt-4 pb-2">
+          reachable while the grid scrolls beneath. Each half paints its own
+          opaque bg-background, so it covers the event cards passing under it;
+          z-20 keeps it on top.
+
+          Two halves because the chips hide on the way down (see filtersHidden).
+          They slide up behind the title/search block with a transform, which
+          leaves the header's layout height alone - collapsing the height
+          instead would move the list under the reader's finger and fire a
+          scroll event that brings the chips straight back. The gap they leave
+          is see-through, and pointer-events-none on the wrapper lets clicks
+          through it to the posters. Tabbing into a hidden chip brings them
+          back. */}
+      <div
+        ref={headerRef}
+        onFocusCapture={() => setFiltersHidden(false)}
+        className="pointer-events-none sticky top-0 z-20"
+      >
+        <div className="pointer-events-auto relative z-10 bg-background px-4 pt-4">
         <div className="mb-4 flex items-center justify-between gap-3">
           <h1 className="font-display text-2xl text-foreground">{t("explore.title")}</h1>
           <CityBadge />
@@ -238,7 +283,13 @@ export default function ExploreClient({
           placeholder={t("explore.searchPlaceholder")}
           className="mb-4 w-full rounded-2xl border border-muted/20 bg-surface px-4 py-3 text-foreground placeholder:text-muted/60 focus:outline-none focus:ring-2 focus:ring-primary"
         />
+        </div>
 
+        <div
+          className={`bg-background px-4 pb-2 transition-[translate,opacity] duration-200 motion-reduce:transition-none ${
+            filtersHidden ? "-translate-y-full opacity-0" : "pointer-events-auto"
+          }`}
+        >
         {availableGenres.length > 0 && (
           <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1">
             {availableGenres.map((genre) => (
@@ -324,6 +375,7 @@ export default function ExploreClient({
           >
             {t("explore.under10")}
           </FilterChip>
+        </div>
         </div>
       </div>
 
