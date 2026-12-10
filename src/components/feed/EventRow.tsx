@@ -15,7 +15,9 @@ import { formatPrice } from "@/lib/event-seo";
 // a phone column has no room for five columns. The feed's narrow This Week
 // pane never passes it. A full-width row has room to spare, so in columns the
 // poster is a larger 3:4 thumbnail (most posters are portrait) and the type
-// steps up a size.
+// is large: title 22.5px and the rest 20px from lg (a step smaller between md
+// and lg, where that size would cut most titles short). The poster sets the
+// row's height, so the type can grow without the box growing.
 export default function EventRow({
   event,
   onOpen,
@@ -50,18 +52,18 @@ export default function EventRow({
       </div>
       {/* md:contents dissolves this wrapper so its children become grid cells. */}
       <div className={`min-w-0 flex-1 ${columns ? "md:contents" : ""}`}>
-        <p className={`truncate font-heading text-sm text-foreground ${columns ? "md:text-lg" : ""}`}>{event.title}</p>
+        <p className={`truncate font-heading text-sm text-foreground ${columns ? "md:text-lg lg:text-[1.40625rem] lg:leading-8" : ""}`}>{event.title}</p>
         <p className={`truncate text-xs text-muted ${columns ? "md:hidden" : ""}`}>
           {event.venue} · {event.time}
         </p>
         {columns && (
           <>
-            <span className="hidden truncate text-base text-muted md:block">{event.venue}</span>
-            <span className="hidden text-base tabular-nums text-muted md:block">{event.time}</span>
+            <span className="hidden truncate text-base text-muted md:block lg:text-xl">{event.venue}</span>
+            <span className="hidden text-base tabular-nums text-muted md:block lg:text-xl">{event.time}</span>
           </>
         )}
       </div>
-      <span className={`shrink-0 text-xs text-muted ${columns ? "md:text-right md:text-base md:tabular-nums md:text-foreground" : ""}`}>
+      <span className={`shrink-0 text-xs text-muted ${columns ? "md:text-right md:text-base md:tabular-nums md:text-foreground lg:text-xl" : ""}`}>
         {event.price > 0 ? formatPrice(event.price, locale) : t("explore.free")}
       </span>
     </button>
