@@ -152,7 +152,7 @@ export default function TopNav({
   }
 
   const iconButton = (active: boolean) =>
-    `relative flex h-10 w-10 items-center justify-center rounded-full transition-colors ${
+    `relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full transition-colors ${
       active ? "bg-surface text-primary-bright" : "text-muted hover:bg-surface hover:text-foreground"
     }`;
 
@@ -165,7 +165,7 @@ export default function TopNav({
             <Wordmark width={280} className="w-32 lg:w-36" />
           </Link>
 
-          <nav className="ml-2 flex items-center gap-1 lg:ml-4" aria-label={t("publicShell.discover")}>
+          <nav className="ml-2 flex shrink-0 items-center gap-1 lg:ml-4" aria-label={t("publicShell.discover")}>
             {primary.map((item) => {
               const active = pathname === item.href;
               return (
@@ -198,8 +198,12 @@ export default function TopNav({
             )}
           </nav>
 
-          <div className="ml-auto flex items-center gap-1">
-            <form onSubmit={submitSearch} className="mr-2 hidden lg:block">
+          <div className="ml-auto flex min-w-0 items-center gap-1 lg:ml-0 lg:flex-1">
+            {/* The search is the one part of the bar that gives way: it takes
+                what is left, up to its full width, so a long label next to it
+                (Iniciar sesión, Añadir concierto) is never the thing squeezed
+                onto two lines. */}
+            <form onSubmit={submitSearch} className="ml-auto mr-2 hidden min-w-0 max-w-64 flex-1 lg:block">
               <div className="relative">
                 <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted">
                   <SearchIcon />
@@ -210,18 +214,18 @@ export default function TopNav({
                   onChange={(e) => runSearch(e.target.value)}
                   placeholder={t("explore.searchPlaceholder")}
                   aria-label={t("explore.searchPlaceholder")}
-                  className="w-44 rounded-full border border-muted/20 bg-surface py-2 pl-9 pr-3 text-sm text-foreground placeholder:text-muted/60 focus:outline-none focus:ring-2 focus:ring-primary-bright xl:w-64"
+                  className="w-full rounded-full border border-muted/20 bg-surface py-2 pl-9 pr-3 text-sm text-foreground placeholder:text-muted/60 focus:outline-none focus:ring-2 focus:ring-primary-bright"
                 />
               </div>
             </form>
 
             {isGuest ? (
               <>
-                <LanguageToggle className="hidden md:flex" />
+                <LanguageToggle className="hidden shrink-0 md:flex" />
                 <button
                   type="button"
                   onClick={() => setSignInNext(pathname)}
-                  className="ml-2 rounded-full border border-muted/40 px-4 py-2 font-heading text-sm text-foreground transition-colors hover:border-foreground"
+                  className="ml-2 shrink-0 whitespace-nowrap rounded-full border border-muted/40 px-4 py-2 font-heading text-sm text-foreground transition-colors hover:border-foreground"
                 >
                   {t("common.signIn")}
                 </button>
