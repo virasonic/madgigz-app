@@ -4,6 +4,7 @@ import PublicShell from "@/components/public/PublicShell";
 import { getServerT } from "@/lib/i18n/server";
 import { legalUrl } from "@/lib/legal";
 import { absoluteUrl } from "@/lib/site";
+import { BrandTitle } from "@/components/ui/BrandTitle";
 
 // The landing page for the supply-side Google Ads campaign: an artist, venue or
 // promoter arrives here from a "vender entradas concierto" search and needs to
@@ -32,7 +33,7 @@ export async function generateMetadata(): Promise<Metadata> {
 function Stat({ figure, label, note }: { figure: string; label: string; note: string }) {
   return (
     <div className="flex flex-col gap-1 border-t border-foreground/10 pt-4">
-      <span className="font-display text-3xl leading-none text-primary">{figure}</span>
+      <span className="font-display text-3xl leading-none text-primary-bright">{figure}</span>
       <span className="font-heading text-sm text-foreground">{label}</span>
       <span className="text-sm leading-relaxed text-muted">{note}</span>
     </div>
@@ -87,7 +88,7 @@ export default async function ForArtistsPage() {
               {t("forArtists.eyebrow")}
             </p>
             <h1 className="mt-3 font-display text-4xl leading-[1.05] text-foreground lg:text-6xl">
-              {t("forArtists.title")}
+              <BrandTitle text={t("forArtists.title")} />
             </h1>
             <p className="mt-4 text-base leading-relaxed text-foreground/85 lg:max-w-xl lg:text-lg">
               {t("forArtists.subtitle")}
@@ -95,7 +96,7 @@ export default async function ForArtistsPage() {
 
             <Link
               href={signUp}
-              className="mt-7 block rounded-2xl bg-primary px-6 py-4 text-center font-heading text-base text-foreground transition-transform duration-150 hover:bg-primary-dark active:scale-[0.98] lg:inline-block lg:px-10"
+              className="mt-7 block rounded-2xl bg-primary px-6 py-4 text-center font-display text-xl tracking-wide text-foreground transition-transform duration-150 hover:bg-primary-dark active:scale-[0.98] lg:inline-block lg:px-10"
             >
               {t("forArtists.cta")}
             </Link>
@@ -175,7 +176,7 @@ export default async function ForArtistsPage() {
             </p>
             <Link
               href={signUp}
-              className="mt-6 w-full rounded-2xl bg-primary px-6 py-4 text-center font-heading text-base text-foreground transition-transform duration-150 hover:bg-primary-dark active:scale-[0.98] lg:w-auto lg:px-10"
+              className="mt-6 w-full rounded-2xl bg-primary px-6 py-4 text-center font-display text-xl tracking-wide text-foreground transition-transform duration-150 hover:bg-primary-dark active:scale-[0.98] lg:w-auto lg:px-10"
             >
               {t("forArtists.cta")}
             </Link>

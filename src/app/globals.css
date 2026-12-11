@@ -4,8 +4,14 @@
   --background: #0a0807;
   --surface: #171210;
   --surface-raised: #211a17;
-  --primary: #d76616;
-  --primary-dark: #73241d;
+  /* #250: purple replaces the orange. --primary fills buttons and tinted chips
+     (cream text on it is 6.1:1). It is too dark to read as text or as a thin
+     outline on the near-black page (2.9:1), so those use --primary-bright
+     (4.3:1) instead: text-primary-bright, border-primary-bright,
+     ring-primary-bright. --primary-dark is the pressed/hover fill. */
+  --primary: #683dbe;
+  --primary-dark: #4f2b85;
+  --primary-bright: #b703ff;
   /* #202: dropped the teal for a cool silver/gunmetal grey matching the logo M.
      --accent is the lighter silver (links, tints, secondary-button hover);
      --accent-dark is the gunmetal secondary-button fill, kept dark enough for
@@ -23,20 +29,87 @@
   --color-surface-raised: var(--surface-raised);
   --color-primary: var(--primary);
   --color-primary-dark: var(--primary-dark);
+  --color-primary-bright: var(--primary-bright);
   --color-accent: var(--accent);
   --color-accent-dark: var(--accent-dark);
   --color-foreground: var(--foreground);
   --color-muted: var(--muted);
   --color-danger: var(--danger);
-  --font-display: var(--font-galdern-extrabold);
-  --font-heading: var(--font-galdern-medium);
-  --font-sans: var(--font-dm-sans);
+  --font-display: var(--font-anton);
+  --font-heading: var(--font-antonio);
+  --font-sans: var(--font-poppins);
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: var(--font-dm-sans), Arial, Helvetica, sans-serif;
+  font-family: var(--font-poppins), Arial, Helvetica, sans-serif;
+}
+
+/* Page titles and section headings shout: slanted capitals (#250). In the base
+   layer so a heading can still opt out with a utility (normal-case, not-italic)
+   - BrandTitle does exactly that for the sentence-style titles. */
+@layer base {
+  h1,
+  h2 {
+    text-transform: uppercase;
+    font-style: italic;
+  }
+}
+
+/* Anton and Antonio are condensed, so at the same font-size they read a step
+   smaller than the faces they replaced (#250). Rather than re-size some 350
+   call sites, the small sizes run one step up wherever either face is used.
+   Unlayered on purpose: it has to beat the text-* utilities. If the display
+   faces ever change again, this block is the one thing to delete. */
+:is(.font-heading, .font-display).text-\[9px\] {
+  font-size: 11px;
+}
+:is(.font-heading, .font-display).text-\[10px\] {
+  font-size: 12px;
+}
+:is(.font-heading, .font-display).text-\[11px\] {
+  font-size: 13px;
+}
+:is(.font-heading, .font-display).text-xs {
+  font-size: 0.875rem;
+}
+:is(.font-heading, .font-display).text-sm {
+  font-size: 1rem;
+}
+.font-heading.text-base {
+  font-size: 1.125rem;
+}
+
+/* The hand-drawn words inside sentence-style titles (#250, see BrandTitle).
+   The real word stays in the markup - for screen readers, search engines and
+   copy-paste - with its glyphs made invisible, and the drawn version is painted
+   over it as a mask filled with the text colour. Sizes are in em, measured from
+   the artwork so each word's x-height is 0.6em and it sits on the baseline:
+   overflow:hidden makes the box's bottom edge its baseline, the negative
+   margins stop the taller box from opening up the line, and vertical-align
+   drops it by the depth of the word's descenders. */
+.brand-word {
+  display: inline-block;
+  overflow: hidden;
+  white-space: nowrap;
+  -webkit-text-fill-color: transparent;
+  background-color: currentColor;
+  -webkit-mask: var(--brand-word) center / 100% 100% no-repeat;
+  mask: var(--brand-word) center / 100% 100% no-repeat;
+}
+.brand-word-madgigz {
+  --brand-word: url("/logos/madgigz-wordmark-hand.png");
+  width: 5.926em;
+  height: 1.222em;
+  margin: -0.2em 0 -0.08em;
+  vertical-align: -0.216em;
+}
+.brand-word-madrid {
+  --brand-word: url("/logos/word-madrid.png");
+  width: 3.783em;
+  height: 0.85em;
+  vertical-align: -0.073em;
 }
 
 /* Tailwind's Preflight drops the default pointer cursor on <button>, so on the

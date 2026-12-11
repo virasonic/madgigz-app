@@ -281,7 +281,7 @@ export default function ExploreClient({
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder={t("explore.searchPlaceholder")}
-          className="mb-4 w-full rounded-2xl border border-muted/20 bg-surface px-4 py-3 text-foreground placeholder:text-muted/60 focus:outline-none focus:ring-2 focus:ring-primary"
+          className="mb-4 w-full rounded-2xl border border-muted/20 bg-surface px-4 py-3 text-foreground placeholder:text-muted/60 focus:outline-none focus:ring-2 focus:ring-primary-bright"
         />
         </div>
 

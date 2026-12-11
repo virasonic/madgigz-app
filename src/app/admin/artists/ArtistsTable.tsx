@@ -18,7 +18,7 @@ const SOCIAL_FIELDS: { key: keyof AdminArtistApplication; label: string }[] = [
 
 function StatusBadge({ status }: { status: ArtistStatus }) {
   const styles: Record<ArtistStatus, string> = {
-    pending: "bg-primary/15 text-primary",
+    pending: "bg-primary/15 text-primary-bright",
     approved: "bg-accent/15 text-accent",
     rejected: "bg-danger/15 text-danger",
   };
@@ -156,7 +156,7 @@ export default function ArtistsTable({
                     className={`rounded-lg px-3 py-1 text-xs font-heading transition-colors ${
                       resetConfirm === app.id
                         ? "bg-danger/25 text-danger"
-                        : "bg-primary/15 text-primary hover:bg-primary/25"
+                        : "bg-primary/15 text-primary-bright hover:bg-primary/25"
                     } disabled:opacity-50`}
                   >
                     {resetConfirm === app.id ? "Confirm reset" : "Reset payout"}
@@ -192,7 +192,7 @@ export default function ArtistsTable({
                 href={app.evidenceUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-sm text-primary underline"
+                className="text-sm text-primary-bright underline"
               >
                 View submitted evidence
               </a>

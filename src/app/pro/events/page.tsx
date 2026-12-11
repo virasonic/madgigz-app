@@ -66,7 +66,7 @@ export default async function ProEventsPage({ searchParams }: PageProps<"/pro/ev
       </div>
 
       {typeof warning === "string" && warning && (
-        <p className="rounded-2xl bg-primary/10 px-4 py-3 text-sm text-primary">{warning}</p>
+        <p className="rounded-2xl bg-primary/10 px-4 py-3 text-sm text-primary-bright">{warning}</p>
       )}
 
       {events.length === 0 ? (
@@ -103,7 +103,7 @@ export default async function ProEventsPage({ searchParams }: PageProps<"/pro/ev
                     <tr key={event.id} className="border-b border-muted/10 last:border-0">
                       <td className="py-3 pr-3">
                         {event.owned ? (
-                          <Link href={`/pro/events/${event.id}`} className="text-foreground hover:text-primary">
+                          <Link href={`/pro/events/${event.id}`} className="text-foreground hover:text-primary-bright">
                             {event.title}
                           </Link>
                         ) : (

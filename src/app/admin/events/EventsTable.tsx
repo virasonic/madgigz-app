@@ -335,7 +335,7 @@ export default function EventsTable({
                     </span>
                   )}
                   {e.featured && !e.cancelled && (
-                    <span className="ml-1 rounded-full bg-primary/15 px-2 py-0.5 text-xs text-primary">
+                    <span className="ml-1 rounded-full bg-primary/15 px-2 py-0.5 text-xs text-primary-bright">
                       Featured
                     </span>
                   )}
@@ -382,7 +382,7 @@ export default function EventsTable({
                       <button
                         onClick={() => handleToggle(e.id, !e.active)}
                         disabled={isPending && pendingId === e.id}
-                        className="rounded-lg bg-primary/15 px-3 py-1 text-xs font-heading text-primary hover:bg-primary/25 disabled:opacity-50"
+                        className="rounded-lg bg-primary/15 px-3 py-1 text-xs font-heading text-primary-bright hover:bg-primary/25 disabled:opacity-50"
                       >
                         {e.active
                           ? "Hide"

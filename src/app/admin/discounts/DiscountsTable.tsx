@@ -87,7 +87,7 @@ export default function DiscountsTable({
               <button
                 onClick={() => handleToggle(d.id, !d.active)}
                 disabled={isPending && pendingId === d.id}
-                className="rounded-lg bg-primary/15 px-3 py-1 text-xs font-heading text-primary hover:bg-primary/25 disabled:opacity-50"
+                className="rounded-lg bg-primary/15 px-3 py-1 text-xs font-heading text-primary-bright hover:bg-primary/25 disabled:opacity-50"
               >
                 {isPending && pendingId === d.id ? "Saving..." : d.active ? "Disable" : "Enable"}
               </button>

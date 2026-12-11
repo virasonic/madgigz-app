@@ -69,7 +69,7 @@ export default async function ProDashboardPage() {
           </p>
           <Link
             href="/pro/payouts"
-            className="mt-3 inline-block rounded-full bg-primary px-4 py-2 text-sm font-heading text-background"
+            className="mt-3 inline-block rounded-full bg-primary px-4 py-2 text-sm font-heading text-foreground"
           >
             {t(profile?.stripe_account_id ? "pro.connectFinishCta" : "pro.connectCta")}
           </Link>
@@ -86,7 +86,7 @@ export default async function ProDashboardPage() {
           <p className="mt-1 text-sm text-muted">{t("pro.taxNeededBody")}</p>
           <Link
             href="/pro/payouts"
-            className="mt-3 inline-block rounded-full bg-primary px-4 py-2 text-sm font-heading text-background"
+            className="mt-3 inline-block rounded-full bg-primary px-4 py-2 text-sm font-heading text-foreground"
           >
             {t("pro.taxNeededCta")}
           </Link>

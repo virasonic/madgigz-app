@@ -153,7 +153,7 @@ export default function SendToFriendSheet(props: Props) {
                   value={note}
                   onChange={(e) => setNote(e.target.value)}
                   placeholder={t("friends.notePlaceholder")}
-                  className="w-full rounded-2xl border border-muted/20 bg-background px-4 py-3 text-sm text-foreground placeholder:text-muted/60 focus:outline-none focus:ring-2 focus:ring-primary"
+                  className="w-full rounded-2xl border border-muted/20 bg-background px-4 py-3 text-sm text-foreground placeholder:text-muted/60 focus:outline-none focus:ring-2 focus:ring-primary-bright"
                 />
               </div>
             )}

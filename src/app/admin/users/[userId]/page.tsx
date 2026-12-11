@@ -29,7 +29,7 @@ function Pill({ tone, children }: { tone: "good" | "warn" | "flat"; children: Re
     tone === "good"
       ? "bg-accent/15 text-accent"
       : tone === "warn"
-        ? "bg-primary/15 text-primary"
+        ? "bg-primary/15 text-primary-bright"
         : "bg-muted/15 text-muted";
   return <span className={`rounded-full px-2 py-0.5 text-xs ${toneClass}`}>{children}</span>;
 }

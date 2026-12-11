@@ -58,7 +58,7 @@ export default function OpenRedirect() {
       {/* Tapping the wordmark is the manual fallback if the auto-redirect is
           blocked; alt text keeps it accessible without any translated string. */}
       <Link href="/feed" aria-label="MadGigz">
-        <Wordmark width={280} className="w-48" />
+        <Wordmark width={280} className="w-56" />
       </Link>
       <div
         className="size-7 animate-spin rounded-full border-2 border-surface-raised border-t-foreground"

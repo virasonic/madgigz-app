@@ -58,7 +58,7 @@ function LinkNotice({ code }: { code: string | null }) {
   if (!code) return null;
 
   const notice = LINK_NOTICES[code] ?? LINK_NOTICES.link_invalid;
-  const tone = notice.tone === "warn" ? "bg-primary/10 text-primary" : "bg-surface text-foreground";
+  const tone = notice.tone === "warn" ? "bg-primary/10 text-primary-bright" : "bg-surface text-foreground";
 
   // Positive top margin: the old -mt-2 pulled this up over the "Sign in to keep
   // the vibe going" line beneath the heading.

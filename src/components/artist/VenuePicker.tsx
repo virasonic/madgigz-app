@@ -42,8 +42,8 @@ export default function VenuePicker({
   const selected = value.venueId ? venues.find((v) => v.id === value.venueId) : undefined;
 
   const inputClass = compact
-    ? "w-full rounded-xl border border-muted/20 bg-surface px-3 py-2.5 text-sm text-foreground placeholder:text-muted/60 focus:outline-none focus:ring-2 focus:ring-primary"
-    : "w-full rounded-2xl border border-muted/20 bg-surface px-4 py-3.5 text-foreground placeholder:text-muted/60 focus:outline-none focus:ring-2 focus:ring-primary";
+    ? "w-full rounded-xl border border-muted/20 bg-surface px-3 py-2.5 text-sm text-foreground placeholder:text-muted/60 focus:outline-none focus:ring-2 focus:ring-primary-bright"
+    : "w-full rounded-2xl border border-muted/20 bg-surface px-4 py-3.5 text-foreground placeholder:text-muted/60 focus:outline-none focus:ring-2 focus:ring-primary-bright";
 
   return (
     <div className="flex flex-col gap-1.5">

@@ -468,7 +468,7 @@ export default function TicketModal({
                               disabled={!available}
                               className={`flex items-center justify-between rounded-2xl border px-4 py-3 text-left transition-colors ${
                                 selected
-                                  ? "border-primary bg-primary/10"
+                                  ? "border-primary-bright bg-primary/10"
                                   : "border-muted/20 bg-background"
                               } disabled:opacity-40`}
                             >
@@ -563,7 +563,7 @@ export default function TicketModal({
                               setDiscountedTotal(null);
                             }}
                             placeholder={t("ticket.promoPlaceholder")}
-                            className="min-w-0 flex-1 rounded-2xl border border-muted/20 bg-background px-4 py-3 text-foreground placeholder:text-muted/60 focus:outline-none focus:ring-2 focus:ring-primary"
+                            className="min-w-0 flex-1 rounded-2xl border border-muted/20 bg-background px-4 py-3 text-foreground placeholder:text-muted/60 focus:outline-none focus:ring-2 focus:ring-primary-bright"
                           />
                           <button
                             type="button"

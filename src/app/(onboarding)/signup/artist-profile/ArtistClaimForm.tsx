@@ -149,7 +149,7 @@ export default function ArtistClaimForm() {
             onChange={(e) => setBio(e.target.value)}
             rows={3}
             placeholder={t("artistClaim.bioPlaceholder")}
-            className="w-full rounded-2xl border border-muted/20 bg-surface px-4 py-3.5 text-foreground placeholder:text-muted/60 focus:outline-none focus:ring-2 focus:ring-primary"
+            className="w-full rounded-2xl border border-muted/20 bg-surface px-4 py-3.5 text-foreground placeholder:text-muted/60 focus:outline-none focus:ring-2 focus:ring-primary-bright"
           />
         </div>
 

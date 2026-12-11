@@ -40,7 +40,7 @@ export default function AnnouncementCard({
   // CSS below, which is how the admin panel composes one without any image
   // generation. See addendum_029.
   const isText = post.mediaType === "text" || (!post.image && !showVideo);
-  const accent = post.accentColor || "#d76616";
+  const accent = post.accentColor || "#683dbe";
 
   // "Seen" means it filled the screen for a moment, not that it existed in the
   // DOM - the whole list is mounted at once in a snap scroller, so mount-time

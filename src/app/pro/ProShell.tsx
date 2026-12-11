@@ -45,7 +45,7 @@ function NavLinks({
           aria-current={isActive(pathname, item.href) ? "page" : undefined}
           className={`rounded-2xl px-3 py-2.5 text-sm font-heading transition-colors ${
             isActive(pathname, item.href)
-              ? "bg-surface text-primary"
+              ? "bg-surface text-primary-bright"
               : "text-muted hover:bg-surface/60 hover:text-foreground"
           }`}
         >
@@ -59,7 +59,7 @@ function NavLinks({
 function PanelWordmark({ suffix }: { suffix: string }) {
   return (
     <div className="flex items-center gap-2">
-      <Wordmark width={148} className="w-28" />
+      <Wordmark width={160} className="w-32" />
       <span className="font-heading text-[10px] uppercase tracking-widest text-muted">{suffix}</span>
     </div>
   );

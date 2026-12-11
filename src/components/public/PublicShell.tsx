@@ -67,7 +67,7 @@ export default async function PublicShell({
           <div className="flex h-16 w-full items-center gap-3 px-5">
             {back && <BackButton />}
             <Link href={signedIn ? "/feed" : "/"} aria-label={t("eventPage.homeAria")} className="shrink-0">
-              <Wordmark width={280} className="w-28" />
+              <Wordmark width={280} className="w-32" />
             </Link>
             <div className="ml-auto flex items-center gap-3">
               {signedIn ? (
@@ -102,7 +102,7 @@ export default async function PublicShell({
       <footer className={`mt-16 border-t border-muted/15 ${phoneChrome ? "" : "max-md:hidden"}`}>
         <div className="mx-auto grid w-full max-w-6xl gap-8 px-5 py-10 sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr_1fr] lg:px-8">
           <div className="flex flex-col gap-3">
-            <Wordmark width={280} className="w-28" />
+            <Wordmark width={280} className="w-32" />
             <p className="font-heading text-xs uppercase tracking-[0.2em] text-muted">
               {t("landing.tagline")}
             </p>

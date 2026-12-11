@@ -118,7 +118,7 @@ export default function VenuesTable({ venues }: { venues: AdminVenue[] }) {
         value={form[key]}
         placeholder={placeholder}
         onChange={(e) => setForm((f) => ({ ...f, [key]: e.target.value }))}
-        className="rounded-xl border border-muted/20 bg-background px-3 py-2 text-sm text-foreground placeholder:text-muted/50 focus:outline-none focus:ring-2 focus:ring-primary"
+        className="rounded-xl border border-muted/20 bg-background px-3 py-2 text-sm text-foreground placeholder:text-muted/50 focus:outline-none focus:ring-2 focus:ring-primary-bright"
       />
     </label>
   );
@@ -224,7 +224,7 @@ export default function VenuesTable({ venues }: { venues: AdminVenue[] }) {
                       names and ones an artist typed in - either way nobody has
                       checked it yet. Saving an edit is what verifies it. */}
                   {!venue.verified && (
-                    <span className="rounded-full bg-primary/15 px-2 py-0.5 text-[10px] font-heading uppercase text-primary">
+                    <span className="rounded-full bg-primary/15 px-2 py-0.5 text-[10px] font-heading uppercase text-primary-bright">
                       Unchecked
                     </span>
                   )}
@@ -253,7 +253,7 @@ export default function VenuesTable({ venues }: { venues: AdminVenue[] }) {
                 <div className="flex justify-end gap-2">
                   <button
                     onClick={() => startEdit(venue)}
-                    className="rounded-lg bg-primary/15 px-3 py-1 text-xs font-heading text-primary hover:bg-primary/25"
+                    className="rounded-lg bg-primary/15 px-3 py-1 text-xs font-heading text-primary-bright hover:bg-primary/25"
                   >
                     Edit
                   </button>

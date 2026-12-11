@@ -27,6 +27,7 @@ import BackButton from "@/components/ui/BackButton";
 import PublicEventTile from "@/components/public/PublicEventTile";
 import { getServerT } from "@/lib/i18n/server";
 import { dateLocale } from "@/lib/dates";
+import { BrandTitle } from "@/components/ui/BrandTitle";
 
 // The public event page's body and link-preview metadata, given a show that
 // the route has already resolved. Lives beside page.tsx rather than in it
@@ -230,7 +231,7 @@ export async function EventPageView({
   const facts = (
     <>
       {event.cancelled && (
-        <p className="mt-4 rounded-xl bg-primary/10 px-4 py-3 font-heading text-sm text-primary lg:mt-0">
+        <p className="mt-4 rounded-xl bg-primary/10 px-4 py-3 font-heading text-sm text-primary-bright lg:mt-0">
           {t("eventPage.cancelledNotice")}
         </p>
       )}
@@ -418,7 +419,9 @@ export async function EventPageView({
       {more.length > 0 && (
         <section className="mx-auto w-full max-w-md px-5 pt-8 lg:max-w-6xl lg:px-8 lg:pt-16">
           <div className="flex items-baseline justify-between">
-            <h2 className="font-display text-xl text-foreground lg:text-2xl">{t("eventPage.moreInMadrid")}</h2>
+            <h2 className="font-display text-xl text-foreground lg:text-2xl">
+              <BrandTitle text={t("eventPage.moreInMadrid")} />
+            </h2>
             <Link href="/explore" className="font-heading text-sm text-accent hover:underline">
               {t("eventPage.seeAll")}
             </Link>

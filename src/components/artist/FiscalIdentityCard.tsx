@@ -79,7 +79,7 @@ export default function FiscalIdentityCard({ provided }: { provided: boolean }) 
         </div>
         <span
           className={`shrink-0 rounded-full px-2.5 py-0.5 text-[10px] font-heading uppercase ${
-            onFile ? "bg-accent/15 text-accent" : "bg-primary/15 text-primary"
+            onFile ? "bg-accent/15 text-accent" : "bg-primary/15 text-primary-bright"
           }`}
         >
           {onFile ? t("fiscal.statusOnFile") : t("fiscal.statusNeeded")}

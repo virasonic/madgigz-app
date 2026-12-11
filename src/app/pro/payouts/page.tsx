@@ -71,7 +71,7 @@ export default async function ProPayoutsPage() {
           <h2 className="font-heading text-lg text-foreground">{t("pro.yourStripe")}</h2>
           <span
             className={`rounded-full px-2.5 py-1 text-xs font-heading ${
-              ready ? "bg-accent/15 text-accent" : "bg-primary/15 text-primary"
+              ready ? "bg-accent/15 text-accent" : "bg-primary/15 text-primary-bright"
             }`}
           >
             {t(

@@ -106,7 +106,7 @@ export default function FeedbackDialog({ onClose }: { onClose: () => void }) {
               rows={5}
               maxLength={4000}
               placeholder={t("feedback.placeholder")}
-              className="w-full rounded-2xl border border-muted/20 bg-background px-4 py-3.5 text-foreground placeholder:text-muted/60 focus:outline-none focus:ring-2 focus:ring-primary"
+              className="w-full rounded-2xl border border-muted/20 bg-background px-4 py-3.5 text-foreground placeholder:text-muted/60 focus:outline-none focus:ring-2 focus:ring-primary-bright"
             />
 
             {error && <p className="text-sm text-danger">{error}</p>}

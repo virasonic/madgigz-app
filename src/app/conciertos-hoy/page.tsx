@@ -14,6 +14,7 @@ import { absoluteUrl } from "@/lib/site";
 import type { EventItem } from "@/lib/types";
 import PublicShell from "@/components/public/PublicShell";
 import PublicEventTile from "@/components/public/PublicEventTile";
+import { BrandTitle } from "@/components/ui/BrandTitle";
 
 // The page for the search nobody was finding us with: "conciertos Madrid hoy",
 // "live music Madrid tonight" (#239, from Alex's traffic plan). Explore answers
@@ -115,7 +116,9 @@ export default async function TodayPage() {
 
       <div className="mx-auto w-full max-w-md px-5 pb-6 pt-6 lg:grid lg:max-w-6xl lg:grid-cols-[minmax(0,7fr)_minmax(0,4fr)] lg:gap-16 lg:px-8 lg:pt-12">
         <main className="min-w-0">
-          <h1 className="font-display text-3xl leading-tight text-foreground lg:text-5xl">{t("today.heading")}</h1>
+          <h1 className="font-display text-3xl leading-tight text-foreground lg:text-5xl">
+            <BrandTitle text={t("today.heading")} />
+          </h1>
           {/* The "this is current" line: an answer engine quoting the page
               needs a date it can trust, so it is plain text, not a tooltip. */}
           <p className="mt-2 text-sm text-muted">{t("today.updated", { date: headingDate(today, locale) })}</p>

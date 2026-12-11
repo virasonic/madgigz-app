@@ -20,7 +20,7 @@ export default async function EventNotFound() {
             and cold-opened shared links home. */}
         <BackButton fallbackHref="/" />
         <Link href="/" aria-label={t("eventPage.homeAria")}>
-          <Wordmark width={280} className="w-28" />
+          <Wordmark width={280} className="w-32" />
         </Link>
       </header>
 

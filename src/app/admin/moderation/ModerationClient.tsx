@@ -138,7 +138,7 @@ function PostCard({ group }: { group: PostGroup }) {
                 group.postArtistName
               )}
             </span>
-            <span className="rounded-full bg-primary/15 px-2 py-0.5 text-xs text-primary">
+            <span className="rounded-full bg-primary/15 px-2 py-0.5 text-xs text-primary-bright">
               {group.reports.length} report{group.reports.length === 1 ? "" : "s"}
             </span>
             {group.postHidden && (
