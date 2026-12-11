@@ -89,7 +89,7 @@ export default async function StagingAccessPage({
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col justify-center gap-8 px-6 py-12">
       <div className="flex flex-col gap-4">
-        <Wordmark width={200} />
+        <Wordmark width={230} />
         <span className="w-fit rounded-full bg-accent-dark px-3 py-1 font-heading text-xs uppercase tracking-widest text-foreground">
           Staging
         </span>

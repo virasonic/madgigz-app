@@ -57,7 +57,7 @@ export default function FollowButton({
       >
         {following ? t("follow.following") : t("follow.follow")}
       </button>
-      {error && <span className="text-xs text-primary">{error}</span>}
+      {error && <span className="text-xs text-primary-bright">{error}</span>}
       {sheet}
     </div>
   );

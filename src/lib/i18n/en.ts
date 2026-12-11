@@ -85,7 +85,7 @@ export const en = {
     metaDescription:
       "Publish your show and sell tickets directly to fans. 5% commission, no monthly fees, payout 7 days after the show.",
     eyebrow: "For artists, venues and promoters",
-    title: "Sell your own tickets in Madrid",
+    title: "Sell your tickets on MadGigz",
     subtitle:
       "Publish a show in minutes and sell tickets directly to fans. 5% commission, no monthly fee, no lock-in.",
     cta: "Publish your first show",

@@ -91,7 +91,7 @@ export default function DeleteAccountDialog({ onClose }: { onClose: () => void }
         <div {...handleProps} className="mx-auto -mt-3 mb-2 flex w-full justify-center pb-3 pt-3">
           <div className="h-1 w-10 rounded-full bg-muted/30" />
         </div>
-        {error && <p className="mb-4 text-sm text-primary">{error}</p>}
+        {error && <p className="mb-4 text-sm text-primary-bright">{error}</p>}
 
         {!state ? (
           <p className="py-6 text-center text-sm text-muted">{t("deleteAccount.checking")}</p>

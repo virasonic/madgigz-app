@@ -458,7 +458,7 @@ export default function ManageShowModal({
             a tagged artist doesn't get - without this they'd see a normal sheet
             and be invited to post about a gig that is off. */}
         {!canManage && (show.cancelled || !show.active) && (
-          <p className="mt-2 rounded-xl bg-primary/10 px-3 py-2 text-xs text-primary">
+          <p className="mt-2 rounded-xl bg-primary/10 px-3 py-2 text-xs text-primary-bright">
             {show.cancelled
               ? t("manageShow.cancelledNotice")
               : isScheduled(show)
@@ -506,7 +506,7 @@ export default function ManageShowModal({
                 className="flex items-center justify-between rounded-2xl bg-background px-4 py-3 text-sm"
               >
                 <span className="font-heading text-foreground">{t("fanPhotos.manageRow")}</span>
-                <span className={pendingPhotos > 0 ? "font-heading text-primary" : "text-muted"}>
+                <span className={pendingPhotos > 0 ? "font-heading text-primary-bright" : "text-muted"}>
                   {t("fanPhotos.manageWaiting", { count: pendingPhotos })} &rarr;
                 </span>
               </Link>
@@ -616,7 +616,7 @@ export default function ManageShowModal({
                     <DateInput
                       value={draft.date}
                       onChange={(iso) => setDraft((d) => ({ ...d, date: iso }))}
-                      className="w-full rounded-xl border border-muted/20 bg-surface px-3 py-2.5 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary"
+                      className="w-full rounded-xl border border-muted/20 bg-surface px-3 py-2.5 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary-bright"
                     />
                   </label>
                   <label className="flex flex-1 flex-col gap-1.5">
@@ -625,7 +625,7 @@ export default function ManageShowModal({
                       type="time"
                       value={toTimeInput(draft.time)}
                       onChange={(e) => setDraft((d) => ({ ...d, time: e.target.value }))}
-                      className="w-full rounded-xl border border-muted/20 bg-surface px-3 py-2.5 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary"
+                      className="w-full rounded-xl border border-muted/20 bg-surface px-3 py-2.5 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary-bright"
                     />
                   </label>
                 </div>
@@ -697,7 +697,7 @@ export default function ManageShowModal({
                     value={draft.description}
                     onChange={(e) => setDraft((d) => ({ ...d, description: e.target.value }))}
                     rows={4}
-                    className="w-full rounded-xl border border-muted/20 bg-surface px-3 py-2.5 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary"
+                    className="w-full rounded-xl border border-muted/20 bg-surface px-3 py-2.5 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary-bright"
                   />
                 </label>
 
@@ -954,7 +954,7 @@ export default function ManageShowModal({
                 onChange={(e) => setCaption(e.target.value)}
                 placeholder={t("addContent.captionPlaceholder")}
                 rows={2}
-                className="w-full rounded-2xl border border-muted/20 bg-background px-4 py-3 text-foreground placeholder:text-muted/60 focus:outline-none focus:ring-2 focus:ring-primary"
+                className="w-full rounded-2xl border border-muted/20 bg-background px-4 py-3 text-foreground placeholder:text-muted/60 focus:outline-none focus:ring-2 focus:ring-primary-bright"
               />
               {error && <p className="text-sm text-danger">{error}</p>}
               {posting && progress !== null && <UploadProgressBar pct={progress} />}
@@ -979,7 +979,7 @@ export default function ManageShowModal({
                       type="button"
                       onClick={() => setViewingPost(post)}
                       aria-label={t("manageShow.viewPost")}
-                      className="relative h-14 w-14 shrink-0 overflow-hidden rounded-xl bg-surface focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                      className="relative h-14 w-14 shrink-0 overflow-hidden rounded-xl bg-surface focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-bright"
                     >
                       {post.mediaType === "video" ? (
                         post.streamUid ? (

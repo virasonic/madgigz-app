@@ -30,7 +30,7 @@ export async function createTextAnnouncement(input: {
   if (headlineEs.length > 120) return { error: "Spanish headline is a bit long - keep it punchy" };
   if (bodyEs.length > 500) return { error: "Spanish body is over 500 characters" };
 
-  const accent = /^#[0-9a-fA-F]{6}$/.test(input.accent) ? input.accent : "#d76616";
+  const accent = /^#[0-9a-fA-F]{6}$/.test(input.accent) ? input.accent : "#683dbe";
 
   const { error } = await insertAnnouncement({
     event_id: null,

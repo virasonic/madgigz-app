@@ -16,7 +16,7 @@ function TypePill({ type }: { type: string }) {
     type === "bug"
       ? "bg-danger/15 text-danger"
       : type === "support"
-        ? "bg-primary/15 text-primary"
+        ? "bg-primary/15 text-primary-bright"
         : "bg-accent/15 text-accent";
   return (
     <span className={`rounded-full px-2 py-0.5 text-xs ${tone}`}>
@@ -121,7 +121,7 @@ function Row({ item }: { item: AdminFeedbackRow }) {
             setNoteSaved(false);
           }}
           placeholder="Internal note"
-          className="min-w-0 flex-1 rounded-lg border border-muted/20 bg-background px-3 py-1.5 text-xs text-foreground placeholder:text-muted/60 focus:outline-none focus:ring-1 focus:ring-primary"
+          className="min-w-0 flex-1 rounded-lg border border-muted/20 bg-background px-3 py-1.5 text-xs text-foreground placeholder:text-muted/60 focus:outline-none focus:ring-1 focus:ring-primary-bright"
         />
         <button
           onClick={() =>

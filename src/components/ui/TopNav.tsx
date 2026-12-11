@@ -153,7 +153,7 @@ export default function TopNav({
 
   const iconButton = (active: boolean) =>
     `relative flex h-10 w-10 items-center justify-center rounded-full transition-colors ${
-      active ? "bg-surface text-primary" : "text-muted hover:bg-surface hover:text-foreground"
+      active ? "bg-surface text-primary-bright" : "text-muted hover:bg-surface hover:text-foreground"
     }`;
 
   return (
@@ -162,7 +162,7 @@ export default function TopNav({
         <div className="mx-auto flex h-16 w-full max-w-6xl items-center gap-2 px-5 lg:px-8">
           {back && <BackButton className="mr-1 shrink-0" />}
           <Link href={isGuest ? "/" : "/feed"} aria-label="MadGigz" className="shrink-0">
-            <Wordmark width={280} className="w-28 lg:w-32" />
+            <Wordmark width={280} className="w-32 lg:w-36" />
           </Link>
 
           <nav className="ml-2 flex items-center gap-1 lg:ml-4" aria-label={t("publicShell.discover")}>
@@ -177,7 +177,7 @@ export default function TopNav({
                   aria-label={item.label}
                   aria-current={active ? "page" : undefined}
                   className={`flex items-center justify-center whitespace-nowrap rounded-full font-heading text-sm transition-colors lg:px-3 lg:py-2 ${
-                    active ? "bg-surface text-primary" : "text-muted hover:bg-surface hover:text-foreground"
+                    active ? "bg-surface text-primary-bright" : "text-muted hover:bg-surface hover:text-foreground"
                   } h-10 w-10 lg:h-auto lg:w-auto`}
                 >
                   <span className="lg:hidden">{item.icon(active)}</span>
@@ -210,7 +210,7 @@ export default function TopNav({
                   onChange={(e) => runSearch(e.target.value)}
                   placeholder={t("explore.searchPlaceholder")}
                   aria-label={t("explore.searchPlaceholder")}
-                  className="w-44 rounded-full border border-muted/20 bg-surface py-2 pl-9 pr-3 text-sm text-foreground placeholder:text-muted/60 focus:outline-none focus:ring-2 focus:ring-primary xl:w-64"
+                  className="w-44 rounded-full border border-muted/20 bg-surface py-2 pl-9 pr-3 text-sm text-foreground placeholder:text-muted/60 focus:outline-none focus:ring-2 focus:ring-primary-bright xl:w-64"
                 />
               </div>
             </form>

@@ -12,7 +12,7 @@ const TURNSTILE_SITE_KEY = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
 const LEGAL_EMAIL = "info@aurasonic.es";
 
 const TEXTAREA =
-  "w-full rounded-2xl border border-muted/20 bg-surface px-4 py-3.5 text-foreground placeholder:text-muted/60 focus:outline-none focus:ring-2 focus:ring-primary";
+  "w-full rounded-2xl border border-muted/20 bg-surface px-4 py-3.5 text-foreground placeholder:text-muted/60 focus:outline-none focus:ring-2 focus:ring-primary-bright";
 const LABEL = "font-heading text-sm text-muted";
 
 // The public complaints form and the DSA illegal-content notice form. One

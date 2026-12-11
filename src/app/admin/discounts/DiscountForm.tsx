@@ -118,7 +118,7 @@ export default function DiscountForm({ events }: { events: EventItem[] }) {
         <button
           type="submit"
           disabled={isPending}
-          className="rounded-lg bg-primary px-4 py-2 text-sm font-heading text-background disabled:opacity-50"
+          className="rounded-lg bg-primary px-4 py-2 text-sm font-heading text-foreground disabled:opacity-50"
         >
           {isPending ? "Creating..." : "Create discount"}
         </button>

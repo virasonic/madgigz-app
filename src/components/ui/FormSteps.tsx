@@ -49,7 +49,7 @@ export default function FormSteps({ steps }: { steps: FormStep[] }) {
             >
               <span
                 className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full border text-xs transition-colors ${
-                  current ? "border-primary bg-primary text-foreground" : "border-muted/30"
+                  current ? "border-primary-bright bg-primary text-foreground" : "border-muted/30"
                 }`}
               >
                 {i + 1}

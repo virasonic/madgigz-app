@@ -75,7 +75,7 @@ export default function PayoutConnect({
 
   return (
     <div className="flex flex-col gap-3">
-      {error && <p className="rounded-xl bg-primary/10 px-4 py-3 text-sm text-primary">{error}</p>}
+      {error && <p className="rounded-xl bg-primary/10 px-4 py-3 text-sm text-primary-bright">{error}</p>}
 
       <div className="flex flex-wrap gap-2">
         {!ready && (

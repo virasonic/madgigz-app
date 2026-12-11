@@ -75,7 +75,7 @@ export default function PayoutCard({
         </div>
         <span
           className={`shrink-0 rounded-full px-2.5 py-0.5 text-[10px] font-heading uppercase ${
-            liveReady ? "bg-accent/15 text-accent" : "bg-primary/15 text-primary"
+            liveReady ? "bg-accent/15 text-accent" : "bg-primary/15 text-primary-bright"
           }`}
         >
           {liveReady ? t("payout.statusReady") : connected ? t("payout.statusPending") : t("payout.statusNotSetUp")}

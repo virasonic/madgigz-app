@@ -15,7 +15,7 @@ const wordmark = WORDMARK_DATA_URI;
 
 const BG = "#0a0807";
 const CREAM = "#f3f1d1";
-const ORANGE = "#d76616";
+const PURPLE = "#683dbe";
 const TEAL = "#54c3bd";
 const MUTED = "#a89f8c";
 
@@ -78,7 +78,7 @@ export async function eventCard(event: EventItem | null): Promise<ImageResponse>
           <div style={{ display: "flex", flexDirection: "column" }}>
             {/* ImageResponse renders plain elements - next/image has no meaning here. */}
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={wordmark} height={54} alt="MadGigz" style={{ objectFit: "contain" }} />
+            <img src={wordmark} height={66} alt="MadGigz" style={{ objectFit: "contain" }} />
             <div
               style={{
                 display: "flex",
@@ -128,8 +128,8 @@ export async function eventCard(event: EventItem | null): Promise<ImageResponse>
             <div
               style={{
                 display: "flex",
-                background: ORANGE,
-                color: "#140b04",
+                background: PURPLE,
+                color: CREAM,
                 fontFamily: "GaldernBold",
                 fontSize: 26,
                 padding: "16px 30px",

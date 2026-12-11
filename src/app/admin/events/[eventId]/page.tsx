@@ -257,7 +257,7 @@ export default async function AdminEventDetailPage({
                         Checked in
                       </span>
                     ) : (
-                      <span className="rounded-full bg-primary/15 px-2 py-0.5 text-xs text-primary">
+                      <span className="rounded-full bg-primary/15 px-2 py-0.5 text-xs text-primary-bright">
                         Going
                       </span>
                     )}

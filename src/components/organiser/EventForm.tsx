@@ -100,7 +100,7 @@ function blurOnWheel(e: React.WheelEvent<HTMLInputElement>) {
 }
 
 const inputClass =
-  "w-full rounded-xl bg-background px-4 py-2.5 text-sm text-foreground outline-none ring-1 ring-muted/20 focus:ring-primary";
+  "w-full rounded-xl bg-background px-4 py-2.5 text-sm text-foreground outline-none ring-1 ring-muted/20 focus:ring-primary-bright";
 
 export default function EventForm({
   venues,
@@ -404,7 +404,7 @@ export default function EventForm({
       <FormSteps steps={steps} />
       <div className="flex min-w-0 flex-col gap-6">
         {error && (
-          <p className="rounded-xl bg-primary/10 px-4 py-3 text-sm text-primary">
+          <p className="rounded-xl bg-primary/10 px-4 py-3 text-sm text-primary-bright">
             {error}
           </p>
         )}

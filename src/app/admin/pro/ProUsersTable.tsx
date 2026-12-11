@@ -10,7 +10,7 @@ function Pill({ label, tone }: { label: string; tone: "good" | "warn" | "muted" 
     tone === "good"
       ? "bg-accent/15 text-accent"
       : tone === "warn"
-        ? "bg-primary/15 text-primary"
+        ? "bg-primary/15 text-primary-bright"
         : "bg-muted/15 text-muted";
   return <span className={`rounded-full px-2.5 py-1 text-xs font-heading ${classes}`}>{label}</span>;
 }
@@ -42,7 +42,7 @@ export default function ProUsersTable({ accounts }: { accounts: AdminProAccountR
 
   return (
     <div className="flex flex-col gap-3">
-      {error && <p className="rounded-xl bg-primary/10 px-4 py-3 text-sm text-primary">{error}</p>}
+      {error && <p className="rounded-xl bg-primary/10 px-4 py-3 text-sm text-primary-bright">{error}</p>}
       <div className="overflow-x-auto">
         <table className="w-full min-w-[760px] text-left text-sm">
           <thead>

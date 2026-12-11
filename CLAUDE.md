@@ -90,12 +90,27 @@ column (`src/app/(app)/layout.tsx`), and until #105 every screen assumes that
 width. Wide-screen layouts are the exception, added deliberately.
 
 Colours and type come from **design tokens**, never hardcoded hex. `globals.css`
-defines the brand palette (maroon/orange/cream/teal on a warm near-black) as CSS
+defines the brand palette (purple/cream/silver on a warm near-black, #250) as CSS
 vars exposed through Tailwind's `@theme inline` — use `bg-surface`,
 `text-foreground`, `text-muted`, `bg-primary`, `text-accent`, `text-danger`,
-etc. Display/heading type is **Galdern** (`font-display`, `font-heading`); body
-is **DM Sans**. Reuse the primitives in `src/components/ui/` (Button, Input, …)
-rather than restyling raw elements.
+etc. Display type is **Anton** (`font-display`), headings and labels are
+**Antonio** (`font-heading`), body is **Poppins**. Reuse the primitives in
+`src/components/ui/` (Button, Input, …) rather than restyling raw elements.
+
+Three things about the purple build that the class names don't tell you:
+
+- **`bg-primary` is a fill, never a text colour.** The purple is too dark to read
+  on the near-black page. Purple text, outlines and focus rings use
+  **`text-primary-bright` / `border-primary-bright` / `ring-primary-bright`**.
+  Text on a `bg-primary` fill is `text-foreground` (cream), not `text-background`.
+- **Every `h1`/`h2` is slanted capitals by default** (a base-layer rule in
+  `globals.css`). A title that reads as a sentence and names MadGigz or Madrid is
+  the exception: wrap its string in `<BrandTitle text={…} />`
+  (`src/components/ui/BrandTitle.tsx`), which sets it lowercase and draws that one
+  word by hand. Opt any other heading out with `normal-case not-italic`.
+- **Small `font-heading`/`font-display` text renders one size up** from its class
+  (`text-xs` is 14px, `text-sm` 16px, …) — one block in `globals.css`, because the
+  condensed faces read small. Size by eye in the browser, not by the class name.
 
 # i18n — every user-facing string goes through the catalog
 

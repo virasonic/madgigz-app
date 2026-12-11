@@ -877,7 +877,7 @@ function AnnouncementsList({ announcements }: { announcements: ContentPost[] }) 
   return (
     <div className="flex flex-col gap-3">
       {announcements.map((post) => {
-        const accent = post.accentColor || "#d76616";
+        const accent = post.accentColor || "#683dbe";
         const hasMedia = Boolean(post.image) || post.mediaType === "video";
         return (
           <div key={post.id} className="flex items-start gap-3 rounded-2xl bg-background p-3">

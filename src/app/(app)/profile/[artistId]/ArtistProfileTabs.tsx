@@ -67,7 +67,7 @@ export default function ArtistProfileTabs({
             onClick={() => setTab(key)}
             className={`flex-1 py-2 text-center text-sm transition ${
               tab === key
-                ? "border-b-2 border-primary font-heading text-foreground"
+                ? "border-b-2 border-primary-bright font-heading text-foreground"
                 : "text-muted hover:text-foreground"
             }`}
           >

@@ -102,7 +102,7 @@ export default function ReportButton({ contentPostId }: { contentPostId: string 
                   rows={2}
                   maxLength={1000}
                   placeholder={t("report.detailPlaceholder")}
-                  className="mt-4 w-full rounded-2xl border border-muted/20 bg-background px-4 py-3 text-sm text-foreground placeholder:text-muted/60 focus:outline-none focus:ring-2 focus:ring-primary"
+                  className="mt-4 w-full rounded-2xl border border-muted/20 bg-background px-4 py-3 text-sm text-foreground placeholder:text-muted/60 focus:outline-none focus:ring-2 focus:ring-primary-bright"
                 />
 
                 <button

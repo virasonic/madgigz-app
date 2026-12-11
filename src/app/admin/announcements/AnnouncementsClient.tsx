@@ -26,9 +26,10 @@ export interface AdminAnnouncement {
   accentColor: string | null;
 }
 
-// The two brand accents the template offers. Orange is MadGigz's own voice,
-// teal reads as fan-facing - the same split the generated cards use.
+// The accents the template offers. Purple is MadGigz's own voice (#250); orange
+// is kept so an older announcement still shows its colour as selected.
 const ACCENTS = [
+  { label: "Purple", value: "#683dbe" },
   { label: "Orange", value: "#d76616" },
   { label: "Teal", value: "#54c3bd" },
 ];
@@ -152,7 +153,7 @@ function TemplateComposer() {
           onChange={(e) => setHeadline(e.target.value)}
           maxLength={120}
           placeholder="Headline — the big line"
-          className="w-full rounded-xl border border-muted/20 bg-background px-4 py-3 text-foreground placeholder:text-muted/60 focus:outline-none focus:ring-2 focus:ring-primary"
+          className="w-full rounded-xl border border-muted/20 bg-background px-4 py-3 text-foreground placeholder:text-muted/60 focus:outline-none focus:ring-2 focus:ring-primary-bright"
         />
         <textarea
           value={body}
@@ -160,7 +161,7 @@ function TemplateComposer() {
           rows={3}
           maxLength={500}
           placeholder="A line or two underneath (optional)"
-          className="w-full rounded-xl border border-muted/20 bg-background px-4 py-3 text-sm text-foreground placeholder:text-muted/60 focus:outline-none focus:ring-2 focus:ring-primary"
+          className="w-full rounded-xl border border-muted/20 bg-background px-4 py-3 text-sm text-foreground placeholder:text-muted/60 focus:outline-none focus:ring-2 focus:ring-primary-bright"
         />
 
         {/* Optional Spanish. Filled in, a Spanish-language fan sees these instead;
@@ -174,7 +175,7 @@ function TemplateComposer() {
             onChange={(e) => setHeadlineEs(e.target.value)}
             maxLength={120}
             placeholder="Titular — la línea grande"
-            className="w-full rounded-xl border border-muted/20 bg-background px-4 py-3 text-foreground placeholder:text-muted/60 focus:outline-none focus:ring-2 focus:ring-primary"
+            className="w-full rounded-xl border border-muted/20 bg-background px-4 py-3 text-foreground placeholder:text-muted/60 focus:outline-none focus:ring-2 focus:ring-primary-bright"
           />
           <textarea
             value={bodyEs}
@@ -182,7 +183,7 @@ function TemplateComposer() {
             rows={3}
             maxLength={500}
             placeholder="Una línea o dos debajo (opcional)"
-            className="w-full rounded-xl border border-muted/20 bg-background px-4 py-3 text-sm text-foreground placeholder:text-muted/60 focus:outline-none focus:ring-2 focus:ring-primary"
+            className="w-full rounded-xl border border-muted/20 bg-background px-4 py-3 text-sm text-foreground placeholder:text-muted/60 focus:outline-none focus:ring-2 focus:ring-primary-bright"
           />
         </div>
 
@@ -298,7 +299,7 @@ function UploadComposer() {
           rows={3}
           maxLength={500}
           placeholder="Caption to show under the media"
-          className="w-full rounded-xl border border-muted/20 bg-background px-4 py-3 text-sm text-foreground placeholder:text-muted/60 focus:outline-none focus:ring-2 focus:ring-primary"
+          className="w-full rounded-xl border border-muted/20 bg-background px-4 py-3 text-sm text-foreground placeholder:text-muted/60 focus:outline-none focus:ring-2 focus:ring-primary-bright"
         />
         {/* Optional Spanish caption — shown to Spanish readers when set. */}
         <textarea
@@ -306,7 +307,7 @@ function UploadComposer() {
           rows={3}
           maxLength={500}
           placeholder="Texto en español (opcional)"
-          className="w-full rounded-xl border border-dashed border-muted/20 bg-background px-4 py-3 text-sm text-foreground placeholder:text-muted/60 focus:outline-none focus:ring-2 focus:ring-primary"
+          className="w-full rounded-xl border border-dashed border-muted/20 bg-background px-4 py-3 text-sm text-foreground placeholder:text-muted/60 focus:outline-none focus:ring-2 focus:ring-primary-bright"
         />
         <AudienceSelect value={audience} onChange={setAudience} />
         {/* Uncontrolled form → carry the audience in a hidden field. */}
@@ -378,7 +379,7 @@ function Row({ item }: { item: AdminAnnouncement }) {
         <div
           className="flex h-24 w-16 shrink-0 items-center justify-center rounded-lg px-1 text-center"
           style={{
-            backgroundImage: `radial-gradient(120% 80% at 15% 12%, ${item.accentColor ?? "#d76616"}66, transparent 60%)`,
+            backgroundImage: `radial-gradient(120% 80% at 15% 12%, ${item.accentColor ?? "#683dbe"}66, transparent 60%)`,
             backgroundColor: "#0a0807",
           }}
         >
@@ -399,7 +400,7 @@ function Row({ item }: { item: AdminAnnouncement }) {
         {/* Only surfaced when it's actually targeted — an untargeted "Everyone"
             announcement needs no badge. */}
         {(item.audience === "fans" || item.audience === "organisers") && (
-          <span className="mt-1 inline-block rounded-full bg-primary/15 px-2 py-0.5 text-[11px] font-heading text-primary">
+          <span className="mt-1 inline-block rounded-full bg-primary/15 px-2 py-0.5 text-[11px] font-heading text-primary-bright">
             {audienceLabel(item.audience)}
           </span>
         )}
@@ -421,7 +422,7 @@ function Row({ item }: { item: AdminAnnouncement }) {
                 onChange={(e) => setDraftHeadline(e.target.value)}
                 maxLength={120}
                 placeholder="Titular en español"
-                className="w-full rounded-lg border border-muted/20 bg-background px-3 py-2 text-sm text-foreground placeholder:text-muted/60 focus:outline-none focus:ring-2 focus:ring-primary"
+                className="w-full rounded-lg border border-muted/20 bg-background px-3 py-2 text-sm text-foreground placeholder:text-muted/60 focus:outline-none focus:ring-2 focus:ring-primary-bright"
               />
             )}
             <textarea
@@ -430,7 +431,7 @@ function Row({ item }: { item: AdminAnnouncement }) {
               rows={2}
               maxLength={500}
               placeholder={isText ? "Texto en español (opcional)" : "Texto en español"}
-              className="w-full rounded-lg border border-muted/20 bg-background px-3 py-2 text-sm text-foreground placeholder:text-muted/60 focus:outline-none focus:ring-2 focus:ring-primary"
+              className="w-full rounded-lg border border-muted/20 bg-background px-3 py-2 text-sm text-foreground placeholder:text-muted/60 focus:outline-none focus:ring-2 focus:ring-primary-bright"
             />
             <div className="flex items-center gap-2">
               <button

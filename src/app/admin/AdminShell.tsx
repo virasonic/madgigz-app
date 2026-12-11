@@ -37,7 +37,7 @@ function isActive(pathname: string, href: string): boolean {
 }
 
 // Nav pills styled like the app's SideNav (#162 feedback: "fit the vibe of the
-// MadGigz app") - rounded-2xl, orange text-primary on surface when active.
+// MadGigz app") - rounded-2xl, orange text-primary-bright on surface when active.
 function NavLinks({ pathname, onNavigate }: { pathname: string; onNavigate?: () => void }) {
   return (
     <nav className="flex flex-col gap-1">
@@ -49,7 +49,7 @@ function NavLinks({ pathname, onNavigate }: { pathname: string; onNavigate?: () 
           aria-current={isActive(pathname, item.href) ? "page" : undefined}
           className={`rounded-2xl px-3 py-2.5 text-sm font-heading transition-colors ${
             isActive(pathname, item.href)
-              ? "bg-surface text-primary"
+              ? "bg-surface text-primary-bright"
               : "text-muted hover:bg-surface/60 hover:text-foreground"
           }`}
         >
@@ -63,7 +63,7 @@ function NavLinks({ pathname, onNavigate }: { pathname: string; onNavigate?: () 
 function PanelWordmark() {
   return (
     <div className="flex items-center gap-2">
-      <Wordmark width={148} className="w-28" />
+      <Wordmark width={160} className="w-32" />
       <span className="font-heading text-[10px] uppercase tracking-widest text-muted">Admin</span>
     </div>
   );

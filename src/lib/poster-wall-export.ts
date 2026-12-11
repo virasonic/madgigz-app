@@ -40,8 +40,8 @@ export interface NightHero {
 const PAD = 72;
 const GAP = 14;
 const RADIUS = 18;
-const WORDMARK_SRC = "/logos/madgigz-wordmark-galdern.png";
-const WORDMARK_RATIO = 190 / 920;
+const WORDMARK_SRC = "/logos/madgigz-wordmark-hand.png";
+const WORDMARK_RATIO = 330 / 1600;
 
 function cssVar(name: string, fallback: string): string {
   if (typeof document === "undefined") return fallback;
@@ -126,20 +126,20 @@ interface Scaffold {
 // reserved footer line at the bottom. Each format fills the band between
 // `contentTop` and `footerTop`.
 async function storyScaffold(copy: StoryCopy): Promise<Scaffold | null> {
-  const display = cssVar("--font-galdern-extrabold", "sans-serif");
-  const sans = cssVar("--font-dm-sans", "sans-serif");
+  const display = cssVar("--font-anton", "sans-serif");
+  const sans = cssVar("--font-poppins", "sans-serif");
   const colours = {
     background: cssVar("--background", "#0a0807"),
     surface: cssVar("--surface", "#171210"),
     foreground: cssVar("--foreground", "#f3f1d1"),
     muted: cssVar("--muted", "#a89f8c"),
-    primary: cssVar("--primary", "#d76616"),
+    primary: cssVar("--primary", "#683dbe"),
     accent: cssVar("--accent", "#9aa0a6"),
   };
 
   const [wordmark] = await Promise.all([
     loadImage(WORDMARK_SRC),
-    ensureFont(`800 72px ${display}`),
+    ensureFont(`400 72px ${display}`),
     ensureFont(`500 36px ${sans}`),
   ]);
 
@@ -152,8 +152,8 @@ async function storyScaffold(copy: StoryCopy): Promise<Scaffold | null> {
   ctx.fillStyle = colours.background;
   ctx.fillRect(0, 0, STORY_WIDTH, STORY_HEIGHT);
   const glow = ctx.createRadialGradient(STORY_WIDTH / 2, 0, 0, STORY_WIDTH / 2, 0, 900);
-  glow.addColorStop(0, "rgba(215, 102, 22, 0.22)");
-  glow.addColorStop(1, "rgba(215, 102, 22, 0)");
+  glow.addColorStop(0, "rgba(104, 61, 190, 0.3)");
+  glow.addColorStop(1, "rgba(104, 61, 190, 0)");
   ctx.fillStyle = glow;
   ctx.fillRect(0, 0, STORY_WIDTH, STORY_HEIGHT);
 
@@ -164,7 +164,7 @@ async function storyScaffold(copy: StoryCopy): Promise<Scaffold | null> {
   }
   y += 300 * WORDMARK_RATIO + 48;
   ctx.fillStyle = colours.foreground;
-  ctx.font = `800 72px ${display}`;
+  ctx.font = `400 72px ${display}`;
   ctx.textBaseline = "alphabetic";
   ctx.fillText(copy.title, PAD, y + 64);
   y += 64 + 24;
@@ -346,7 +346,7 @@ export async function renderTimelineStory(copy: StoryCopy, rows: TimelineRow[]):
     const venSize = Math.round(rowH * 0.15);
     let ty = ry + padIn + dateSize;
     ctx.fillStyle = colours.foreground;
-    ctx.font = `800 ${dateSize}px ${display}`;
+    ctx.font = `400 ${dateSize}px ${display}`;
     ctx.fillText(r.dateLabel, tx0, ty);
     ty += nameSize + 14;
     ctx.fillStyle = colours.foreground;
@@ -421,7 +421,7 @@ export async function renderNightStory(
   fillTextEllipsis(ctx, hero.dateVenue, tx, by, innerW);
   by -= 70;
   ctx.fillStyle = colours.foreground;
-  ctx.font = `800 78px ${display}`;
+  ctx.font = `400 78px ${display}`;
   fillTextEllipsis(ctx, hero.title, tx, by, innerW);
   by -= 70;
   ctx.fillStyle = colours.primary;

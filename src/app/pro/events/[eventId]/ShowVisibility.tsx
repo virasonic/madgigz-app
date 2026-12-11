@@ -54,7 +54,7 @@ export default function ShowVisibility({
               })
             : t(active ? "pro.liveInAppHint" : "pro.hiddenFromAppHint")}
         </p>
-        {error && <p className="mt-2 text-xs text-primary">{error}</p>}
+        {error && <p className="mt-2 text-xs text-primary-bright">{error}</p>}
       </div>
       <button
         type="button"

@@ -8,7 +8,7 @@ import type { Venue } from "@/lib/types";
 import { createProAccount } from "./actions";
 
 const inputClass =
-  "w-full rounded-xl bg-background px-4 py-2.5 text-sm text-foreground outline-none ring-1 ring-muted/20 focus:ring-primary";
+  "w-full rounded-xl bg-background px-4 py-2.5 text-sm text-foreground outline-none ring-1 ring-muted/20 focus:ring-primary-bright";
 
 function Field({ label, hint, children }: { label: string; hint?: string; children: React.ReactNode }) {
   return (
@@ -74,7 +74,7 @@ export default function NewProUserForm({ venues }: { venues: Venue[] }) {
 
   return (
     <form onSubmit={submit} className="flex flex-col gap-5">
-      {error && <p className="rounded-xl bg-primary/10 px-4 py-3 text-sm text-primary">{error}</p>}
+      {error && <p className="rounded-xl bg-primary/10 px-4 py-3 text-sm text-primary-bright">{error}</p>}
       {notice && (
         <div className="rounded-xl bg-accent/10 px-4 py-3 text-sm text-accent">
           <p>{notice}</p>

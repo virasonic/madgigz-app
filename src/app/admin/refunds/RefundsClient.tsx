@@ -67,7 +67,7 @@ function RefundCard({ request }: { request: AdminRefundRow }) {
         <span className="font-heading text-sm text-foreground">
           {request.eventTitle ?? "Unknown show"}
         </span>
-        <span className="rounded-full bg-primary/15 px-2 py-0.5 text-xs text-primary">
+        <span className="rounded-full bg-primary/15 px-2 py-0.5 text-xs text-primary-bright">
           {formatEuros(request.pricePaidCents)}
         </span>
         {request.quantity > 1 && <span className="text-xs text-muted">×{request.quantity}</span>}
@@ -83,7 +83,7 @@ function RefundCard({ request }: { request: AdminRefundRow }) {
           </span>
         )}
         {isOpen && request.ticketCheckedIn && (
-          <span className="rounded-full bg-primary/15 px-2 py-0.5 text-xs text-primary">
+          <span className="rounded-full bg-primary/15 px-2 py-0.5 text-xs text-primary-bright">
             Scanned at door
           </span>
         )}

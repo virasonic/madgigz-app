@@ -127,7 +127,7 @@ export default function AccountSwitchClient({
             </div>
 
             {account.active ? (
-              <span className="shrink-0 rounded-full bg-primary/15 px-3 py-1 text-[11px] font-heading text-primary">
+              <span className="shrink-0 rounded-full bg-primary/15 px-3 py-1 text-[11px] font-heading text-primary-bright">
                 Current
               </span>
             ) : (

@@ -65,7 +65,7 @@ export const es: Messages = {
     metaDescription:
       "Publica tu concierto y vende entradas directamente a los fans. 5% de comisión, sin cuotas, cobras 7 días después del show.",
     eyebrow: "Para artistas, salas y promotores",
-    title: "Vende tus propias entradas en Madrid",
+    title: "Vende tus entradas en MadGigz",
     subtitle:
       "Publica tu concierto en minutos y vende entradas directamente a los fans. 5% de comisión, sin cuotas y sin permanencia.",
     cta: "Publica tu primer concierto",

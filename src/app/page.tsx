@@ -13,6 +13,7 @@ import { fetchEvents } from "@/lib/supabase/queries";
 import { CURRENT_CITY } from "@/lib/city";
 import { jsonLdScript } from "@/lib/event-jsonld";
 import { siteJsonLd } from "@/lib/site-jsonld";
+import { BrandTitle } from "@/components/ui/BrandTitle";
 
 // The first screen for anyone without a session. It lived in the (onboarding)
 // group until #242; it moved out so it could carry the public shell and a wide
@@ -129,7 +130,7 @@ export default async function LandingPage({ searchParams }: PageProps<"/">) {
             From md it is a hero of its own height with the row below. */}
         <div className="flex flex-1 flex-col justify-center pb-10 md:flex-none md:pb-0">
           <div className="flex flex-col items-center text-center">
-            <Wordmark width={280} className="w-56 lg:w-72" />
+            <Wordmark width={320} className="w-64 lg:w-80" />
             <p className="mt-3 font-heading text-sm uppercase tracking-[0.2em] text-muted">
               {t("landing.tagline")}
             </p>
@@ -192,7 +193,9 @@ export default async function LandingPage({ searchParams }: PageProps<"/">) {
       {row.length > 0 && (
         <section className="mx-auto hidden w-full max-w-md px-6 pt-12 md:block lg:max-w-6xl lg:px-8 lg:pt-20">
           <div className="flex items-baseline justify-between">
-            <h2 className="font-display text-xl text-foreground lg:text-2xl">{t("landing.upcomingHeading")}</h2>
+            <h2 className="font-display text-xl text-foreground lg:text-2xl">
+              <BrandTitle text={t("landing.upcomingHeading")} />
+            </h2>
             <Link href="/explore" className="font-heading text-sm text-accent hover:underline">
               {t("landing.seeAll")}
             </Link>

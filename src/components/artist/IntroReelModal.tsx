@@ -165,7 +165,7 @@ export default function IntroReelModal({ onClose, onSaved }: IntroReelModalProps
             onChange={(e) => setCaption(e.target.value)}
             placeholder={t("introReel.captionPlaceholder")}
             rows={2}
-            className="w-full rounded-2xl border border-muted/20 bg-background px-4 py-3 text-foreground placeholder:text-muted/60 focus:outline-none focus:ring-2 focus:ring-primary"
+            className="w-full rounded-2xl border border-muted/20 bg-background px-4 py-3 text-foreground placeholder:text-muted/60 focus:outline-none focus:ring-2 focus:ring-primary-bright"
           />
           {error && <p className="text-sm text-danger">{error}</p>}
 

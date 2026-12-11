@@ -484,7 +484,7 @@ export default function ContentFlow({ shows, artistName, onClose, onPosted }: Co
                   <button
                     type="button"
                     onClick={goToDetails}
-                    className="rounded-full bg-primary px-6 py-3 font-heading text-sm text-background"
+                    className="rounded-full bg-primary px-6 py-3 font-heading text-sm text-foreground"
                   >
                     {t("addContent.next")} ›
                   </button>
@@ -530,7 +530,7 @@ export default function ContentFlow({ shows, artistName, onClose, onPosted }: Co
                       {tagged ? `${tagged.venue} · ${shortEventDate(tagged.date, locale)}` : t("addContent.tagGigSub")}
                     </span>
                   </span>
-                  <span className="text-xs font-semibold text-primary">{tagged ? "✓" : t("addContent.required")}</span>
+                  <span className="text-xs font-semibold text-primary-bright">{tagged ? "✓" : t("addContent.required")}</span>
                   <span className="text-muted">›</span>
                 </button>
 
@@ -556,7 +556,7 @@ export default function ContentFlow({ shows, artistName, onClose, onPosted }: Co
                   onClick={handlePost}
                   disabled={posting || !tagged}
                   className={`w-full rounded-2xl py-4 font-display text-lg uppercase tracking-wide ${
-                    tagged && !posting ? "bg-primary text-background" : "bg-surface text-muted"
+                    tagged && !posting ? "bg-primary text-foreground" : "bg-surface text-muted"
                   }`}
                 >
                   {postLabel}
@@ -591,7 +591,7 @@ export default function ContentFlow({ shows, artistName, onClose, onPosted }: Co
                             <span className="block text-sm font-semibold">{show.title}</span>
                             <span className="mt-0.5 block text-xs text-muted">{show.venue}</span>
                           </span>
-                          <span className="whitespace-nowrap text-xs font-semibold text-primary">{shortEventDate(show.date, locale)}</span>
+                          <span className="whitespace-nowrap text-xs font-semibold text-primary-bright">{shortEventDate(show.date, locale)}</span>
                         </button>
                       ))}
                     </div>

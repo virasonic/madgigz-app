@@ -101,7 +101,7 @@ export default function BottomNav({
               }
             }}
             className={`relative flex flex-1 flex-col items-center gap-1 py-3 text-xs ${
-              active ? "text-primary" : "text-muted"
+              active ? "text-primary-bright" : "text-muted"
             }`}
           >
             <span className="relative">

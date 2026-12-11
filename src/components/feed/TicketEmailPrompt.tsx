@@ -39,7 +39,7 @@ export default function TicketEmailPrompt({
       <div className="flex items-center gap-3 rounded-2xl bg-background/60 px-4 py-3 text-left ring-1 ring-muted/10">
         <span
           className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${
-            accentColor ? "" : "bg-primary/15 text-primary"
+            accentColor ? "" : "bg-primary/15 text-primary-bright"
           }`}
           style={accentColor ? { backgroundColor: `${accentColor}26` } : undefined}
         >

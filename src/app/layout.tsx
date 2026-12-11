@@ -1,6 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { DM_Sans } from "next/font/google";
-import localFont from "next/font/local";
+import { Anton, Antonio, Poppins } from "next/font/google";
 import "./globals.css";
 import { LocaleProvider } from "@/lib/i18n/LocaleProvider";
 import { getLocale } from "@/lib/i18n/server";
@@ -12,21 +11,29 @@ import BootSplash from "@/components/pwa/BootSplash";
 import NativeBridge from "@/components/native/NativeBridge";
 import AttributionCapture from "@/components/analytics/AttributionCapture";
 
-const galdernExtraBold = localFont({
-  src: "./fonts/Galdern-ExtraBold.otf",
-  variable: "--font-galdern-extrabold",
-  display: "swap",
-});
-
-const galdernMedium = localFont({
-  src: "./fonts/Galdern-Medium.otf",
-  variable: "--font-galdern-medium",
-  display: "swap",
-});
-
-const dmSans = DM_Sans({
-  variable: "--font-dm-sans",
+// The brand type (#250): Anton for display, Antonio for headings and labels,
+// Poppins for body. All three are open-licence Google fonts that next/font
+// downloads at build time and serves from our own origin, so no request ever
+// goes to Google from a visitor's browser. Anton ships a single weight; the
+// slanted page titles use the browser's own oblique of it.
+const anton = Anton({
+  weight: "400",
   subsets: ["latin"],
+  variable: "--font-anton",
+  display: "swap",
+});
+
+const antonio = Antonio({
+  subsets: ["latin"],
+  variable: "--font-antonio",
+  display: "swap",
+});
+
+const poppins = Poppins({
+  weight: ["400", "500", "600", "700"],
+  subsets: ["latin"],
+  variable: "--font-poppins",
+  display: "swap",
 });
 
 export const metadata: Metadata = {
@@ -78,7 +85,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang={locale}
-      className={`${galdernExtraBold.variable} ${galdernMedium.variable} ${dmSans.variable} h-full antialiased`}
+      className={`${anton.variable} ${antonio.variable} ${poppins.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col bg-background text-foreground">
         <LocaleProvider locale={locale}>

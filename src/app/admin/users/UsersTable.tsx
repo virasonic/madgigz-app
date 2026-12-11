@@ -83,7 +83,7 @@ export default function UsersTable({ users }: { users: AdminUserRow[] }) {
         </button>
       </div>
 
-      {message && <p className="text-sm text-primary">{message}</p>}
+      {message && <p className="text-sm text-primary-bright">{message}</p>}
 
       <div className="overflow-x-auto">
       <table className="w-full min-w-[760px] text-left text-sm">
@@ -141,7 +141,7 @@ export default function UsersTable({ users }: { users: AdminUserRow[] }) {
                       Deleted
                     </span>
                   ) : u.deletionRequestedAt ? (
-                    <span className="rounded-full bg-primary/15 px-2 py-0.5 text-xs text-primary">
+                    <span className="rounded-full bg-primary/15 px-2 py-0.5 text-xs text-primary-bright">
                       Due {purgeDate(u.deletionRequestedAt)}
                     </span>
                   ) : (
@@ -154,7 +154,7 @@ export default function UsersTable({ users }: { users: AdminUserRow[] }) {
                       <button
                         onClick={() => run(u.id, () => promoteToAdmin(u.id))}
                         disabled={busy}
-                        className="rounded-lg bg-primary/15 px-3 py-1 text-xs font-heading text-primary hover:bg-primary/25 disabled:opacity-50"
+                        className="rounded-lg bg-primary/15 px-3 py-1 text-xs font-heading text-primary-bright hover:bg-primary/25 disabled:opacity-50"
                       >
                         {busy ? "..." : "Make Admin"}
                       </button>

@@ -37,7 +37,7 @@ export default async function AdminEventsPage({ searchParams }: PageProps<"/admi
         </div>
       </div>
       {typeof warning === "string" && warning && (
-        <p className="rounded-2xl bg-primary/10 px-4 py-3 text-sm text-primary">{warning}</p>
+        <p className="rounded-2xl bg-primary/10 px-4 py-3 text-sm text-primary-bright">{warning}</p>
       )}
       <div className="rounded-2xl bg-surface p-5">
         <EventsTable events={events} interest={interest} />
