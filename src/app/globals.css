@@ -36,7 +36,7 @@
   --color-muted: var(--muted);
   --color-danger: var(--danger);
   --font-display: var(--font-anton);
-  --font-heading: var(--font-antonio);
+  --font-heading: var(--font-poppins);
   --font-sans: var(--font-poppins);
 }
 
@@ -57,28 +57,27 @@ body {
   }
 }
 
-/* Anton and Antonio are condensed, so at the same font-size they read a step
-   smaller than the faces they replaced (#250). Rather than re-size some 350
-   call sites, the small sizes run one step up wherever either face is used.
+/* Anton is condensed, so at the same font-size it reads a step smaller than
+   the face it replaced (#250). Rather than re-size its call sites, the small
+   sizes run one step up wherever it is used. (This once covered .font-heading
+   too, while headings were the condensed Antonio; they are Poppins now, which
+   needs no bump.)
    Unlayered on purpose: it has to beat the text-* utilities. If the display
    faces ever change again, this block is the one thing to delete. */
-:is(.font-heading, .font-display).text-\[9px\] {
+.font-display.text-\[9px\] {
   font-size: 11px;
 }
-:is(.font-heading, .font-display).text-\[10px\] {
+.font-display.text-\[10px\] {
   font-size: 12px;
 }
-:is(.font-heading, .font-display).text-\[11px\] {
+.font-display.text-\[11px\] {
   font-size: 13px;
 }
-:is(.font-heading, .font-display).text-xs {
+.font-display.text-xs {
   font-size: 0.875rem;
 }
-:is(.font-heading, .font-display).text-sm {
+.font-display.text-sm {
   font-size: 1rem;
-}
-.font-heading.text-base {
-  font-size: 1.125rem;
 }
 
 /* The hand-drawn words inside sentence-style titles (#250, see BrandTitle).
