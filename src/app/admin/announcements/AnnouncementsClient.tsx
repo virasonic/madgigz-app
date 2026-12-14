@@ -339,7 +339,7 @@ function UploadComposer() {
           onChange={(e) => setHeadline(e.target.value)}
           maxLength={120}
           placeholder="Headline — the big line (optional)"
-          className="w-full rounded-xl border border-muted/20 bg-background px-4 py-3 text-foreground placeholder:text-muted/60 focus:outline-none focus:ring-2 focus:ring-primary"
+          className="w-full rounded-xl border border-muted/20 bg-background px-4 py-3 text-foreground placeholder:text-muted/60 focus:outline-none focus:ring-2 focus:ring-primary-bright"
         />
         <textarea
           name="caption"
@@ -355,7 +355,7 @@ function UploadComposer() {
           name="headline_es"
           maxLength={120}
           placeholder="Titular (opcional)"
-          className="w-full rounded-xl border border-dashed border-muted/20 bg-background px-4 py-3 text-foreground placeholder:text-muted/60 focus:outline-none focus:ring-2 focus:ring-primary"
+          className="w-full rounded-xl border border-dashed border-muted/20 bg-background px-4 py-3 text-foreground placeholder:text-muted/60 focus:outline-none focus:ring-2 focus:ring-primary-bright"
         />
         <textarea
           name="caption_es"

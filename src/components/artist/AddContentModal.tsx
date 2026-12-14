@@ -176,7 +176,7 @@ export default function AddContentModal({
                 id="show-select"
                 value={showId}
                 onChange={(e) => setShowId(e.target.value)}
-                className="w-full rounded-2xl border border-muted/20 bg-background px-4 py-3.5 text-foreground focus:outline-none focus:ring-2 focus:ring-primary"
+                className="w-full rounded-2xl border border-muted/20 bg-background px-4 py-3.5 text-foreground focus:outline-none focus:ring-2 focus:ring-primary-bright"
               >
                 {shows.map((show) => (
                   <option key={show.id} value={show.id}>
@@ -218,7 +218,7 @@ export default function AddContentModal({
               onChange={(e) => setCaption(e.target.value)}
               placeholder={t("addContent.captionPlaceholder")}
               rows={2}
-              className="w-full rounded-2xl border border-muted/20 bg-background px-4 py-3 text-foreground placeholder:text-muted/60 focus:outline-none focus:ring-2 focus:ring-primary"
+              className="w-full rounded-2xl border border-muted/20 bg-background px-4 py-3 text-foreground placeholder:text-muted/60 focus:outline-none focus:ring-2 focus:ring-primary-bright"
             />
             {error && <p className="text-sm text-danger">{error}</p>}
 
