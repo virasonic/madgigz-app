@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Anton, Antonio, Poppins } from "next/font/google";
+import { Anton, Poppins } from "next/font/google";
 import "./globals.css";
 import { LocaleProvider } from "@/lib/i18n/LocaleProvider";
 import { getLocale } from "@/lib/i18n/server";
@@ -11,8 +11,11 @@ import BootSplash from "@/components/pwa/BootSplash";
 import NativeBridge from "@/components/native/NativeBridge";
 import AttributionCapture from "@/components/analytics/AttributionCapture";
 
-// The brand type (#250): Anton for display, Antonio for headings and labels,
-// Poppins for body. All three are open-licence Google fonts that next/font
+// The brand type (#250): Anton for display, Poppins for everything else -
+// headings, labels and body. (Headings were Antonio until feedback on staging
+// said it wasn't liked; `font-heading` stays as its own token so the heading
+// face can change again in one line of globals.css.) Both are open-licence
+// Google fonts that next/font
 // downloads at build time and serves from our own origin, so no request ever
 // goes to Google from a visitor's browser. Anton ships a single weight; the
 // slanted page titles use the browser's own oblique of it.
@@ -20,12 +23,6 @@ const anton = Anton({
   weight: "400",
   subsets: ["latin"],
   variable: "--font-anton",
-  display: "swap",
-});
-
-const antonio = Antonio({
-  subsets: ["latin"],
-  variable: "--font-antonio",
   display: "swap",
 });
 
@@ -85,7 +82,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang={locale}
-      className={`${anton.variable} ${antonio.variable} ${poppins.variable} h-full antialiased`}
+      className={`${anton.variable} ${poppins.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col bg-background text-foreground">
         <LocaleProvider locale={locale}>

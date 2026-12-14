@@ -93,8 +93,10 @@ Colours and type come from **design tokens**, never hardcoded hex. `globals.css`
 defines the brand palette (purple/cream/silver on a warm near-black, #250) as CSS
 vars exposed through Tailwind's `@theme inline` — use `bg-surface`,
 `text-foreground`, `text-muted`, `bg-primary`, `text-accent`, `text-danger`,
-etc. Display type is **Anton** (`font-display`), headings and labels are
-**Antonio** (`font-heading`), body is **Poppins**. Reuse the primitives in
+etc. Display type is **Anton** (`font-display`); headings, labels and body are
+all **Poppins** (`font-heading` is kept as its own token, pointing at Poppins,
+so the heading face can be swapped in one line — it was Antonio until users
+said they didn't like it). Reuse the primitives in
 `src/components/ui/` (Button, Input, …) rather than restyling raw elements.
 
 Three things about the purple build that the class names don't tell you:
@@ -108,9 +110,9 @@ Three things about the purple build that the class names don't tell you:
   the exception: wrap its string in `<BrandTitle text={…} />`
   (`src/components/ui/BrandTitle.tsx`), which sets it lowercase and draws that one
   word by hand. Opt any other heading out with `normal-case not-italic`.
-- **Small `font-heading`/`font-display` text renders one size up** from its class
+- **Small `font-display` text renders one size up** from its class
   (`text-xs` is 14px, `text-sm` 16px, …) — one block in `globals.css`, because the
-  condensed faces read small. Size by eye in the browser, not by the class name.
+  condensed face reads small. Size by eye in the browser, not by the class name.
 
 # i18n — every user-facing string goes through the catalog
 
