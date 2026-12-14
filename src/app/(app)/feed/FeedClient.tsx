@@ -499,28 +499,54 @@ export default function FeedClient({
     [visiblePosts]
   );
 
+  const isFan = Boolean(user && !canActAsOrganiser(user));
+  const sidePill = (open: boolean) =>
+    `flex items-center gap-2 rounded-full px-4 py-2 font-heading text-sm transition-colors ${
+      open ? "bg-primary text-foreground" : "bg-surface text-muted hover:bg-surface-raised hover:text-foreground"
+    }`;
+
   return (
     <div className="relative flex h-full flex-col">
       <div className="flex justify-center pt-3">
         <CityBadge />
       </div>
-      {/* lg: the fan's preferences entry as a labelled pill at the screen's
-          left edge, level with the city badge, clear of both columns. It
-          drops the preferences down in place rather than leaving the feed. */}
-      {user && !canActAsOrganiser(user) && (
-        <button
-          type="button"
-          onClick={() => setPrefsOpen((v) => !v)}
-          aria-expanded={prefsOpen}
-          className={`absolute left-6 top-3 z-30 hidden items-center gap-2 rounded-full px-4 py-2 font-heading text-sm transition-colors lg:flex ${
-            prefsOpen
-              ? "bg-primary text-foreground"
-              : "bg-surface text-muted hover:bg-surface-raised hover:text-foreground"
-          }`}
-        >
-          <TuneIcon />
-          {t("preferences.title")}
-        </button>
+      {/* lg: the feed's two side actions as labelled pills stacked at the
+          screen's left edge, level with the city badge and clear of both
+          columns - Preferences (fans) and Announcements under it. Each drops
+          its panel down beneath itself rather than leaving the feed or
+          opening from the top bar. Opening one closes the other. */}
+      {(isFan || announcements.length > 0) && (
+        <div className="absolute left-6 top-3 z-30 hidden flex-col items-start gap-2 lg:flex">
+          {isFan && (
+            <button
+              type="button"
+              onClick={() => {
+                if (announcementsOpen) announcementsModal.close();
+                setPrefsOpen((v) => !v);
+              }}
+              aria-expanded={prefsOpen}
+              className={sidePill(prefsOpen)}
+            >
+              <TuneIcon />
+              {t("preferences.title")}
+            </button>
+          )}
+          {announcements.length > 0 && (
+            <button
+              type="button"
+              onClick={() => {
+                setPrefsOpen(false);
+                if (announcementsOpen) announcementsModal.close();
+                else announcementsModal.open("announcements");
+              }}
+              aria-expanded={announcementsOpen}
+              className={sidePill(announcementsOpen)}
+            >
+              <MegaphoneIcon />
+              {t("feed.announcements")}
+            </button>
+          )}
+        </div>
       )}
       {prefsOpen && user && (
         <div className="hidden lg:contents">
@@ -528,9 +554,9 @@ export default function FeedClient({
         </div>
       )}
       <div className="relative mx-auto flex w-full justify-center gap-2 px-4 pb-4 pt-2 md:max-w-[26rem]">
-        {/* Mobile only: desktop opens announcements from the top bar's
-            megaphone and drops them in a panel under it, not this header +
-            sheet. */}
+        {/* Mobile only: md opens announcements from the top bar's megaphone
+            and lg from the pill under Preferences, each dropping a panel,
+            not this header + sheet. */}
         {announcements.length > 0 && (
           <button
             type="button"
@@ -610,6 +636,7 @@ export default function FeedClient({
         {announcementsOpen && (
           <DesktopAnnouncements
             announcements={announcements}
+            belowPreferences={isFan}
             onClose={announcementsModal.close}
           />
         )}
@@ -992,9 +1019,13 @@ function AnnouncementsSheet({
 // like a notifications tray. Its own scroll, capped at most of the viewport.
 function DesktopAnnouncements({
   announcements,
+  belowPreferences,
   onClose,
 }: {
   announcements: ContentPost[];
+  /** lg: whether the Announcements pill sits under the Preferences one,
+   *  which decides how far down its panel starts. */
+  belowPreferences: boolean;
   onClose: () => void;
 }) {
   const { t } = useT();
@@ -1010,7 +1041,16 @@ function DesktopAnnouncements({
       {/* Click-outside catcher. Transparent: the reel stays visible and the
           panel reads as a tray, not a modal. */}
       <div className="fixed inset-0 z-20 hidden md:block" onClick={onClose} aria-hidden="true" />
-      <aside className="absolute right-4 top-2 z-30 hidden max-h-[75vh] w-[22rem] flex-col rounded-2xl border border-muted/15 bg-surface shadow-2xl md:flex">
+      {/* md: under the top bar's megaphone, top right. lg: under the
+          Announcements pill at the left edge, the same box and place as the
+          Preferences dropdown. */}
+      <aside
+        className={`absolute right-4 top-2 z-30 hidden max-h-[75vh] w-[22rem] flex-col rounded-2xl border border-muted/15 bg-surface shadow-2xl md:flex lg:left-6 lg:right-auto lg:w-[24rem] ${
+          belowPreferences
+            ? "lg:top-[6.25rem] lg:max-h-[calc(100%-7.5rem)]"
+            : "lg:top-14 lg:max-h-[calc(100%-4.5rem)]"
+        }`}
+      >
       <div className="flex items-start justify-between gap-3 px-5 pb-3 pt-4">
         <div className="min-w-0">
           <h2 className="font-display text-xl text-foreground">{t("feed.fromMadgigz")}</h2>

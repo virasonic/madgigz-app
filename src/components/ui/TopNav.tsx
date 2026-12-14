@@ -246,12 +246,13 @@ export default function TopNav({
                 {/* "From MadGigz" announcements: an action, not a destination
                     (the href carries a query the pathname never has, so it is
                     never active). FeedClient reads ?panel= and drops the panel
-                    under this bar. */}
+                    under this bar. md only: from lg the feed has its own
+                    Announcements pill under Preferences, at the left edge. */}
                 <Link
                   href="/feed?panel=announcements"
                   title={t("feed.announcements")}
                   aria-label={t("feed.announcements")}
-                  className={iconButton(false)}
+                  className={`${iconButton(false)} lg:hidden`}
                 >
                   {MegaphoneIcon(false)}
                 </Link>
