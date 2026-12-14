@@ -28,9 +28,10 @@ export interface AdminAnnouncement {
   accentColor: string | null;
 }
 
-// The two brand accents the template offers. Orange is MadGigz's own voice,
-// teal reads as fan-facing - the same split the generated cards use.
+// The accents the template offers. Purple is MadGigz's own voice (#250); orange
+// is kept so an older announcement still shows its colour as selected.
 const ACCENTS = [
+  { label: "Purple", value: "#683dbe" },
   { label: "Orange", value: "#d76616" },
   { label: "Teal", value: "#54c3bd" },
 ];
@@ -258,7 +259,8 @@ function UploadComposer() {
     const caption = String(data.get("caption") ?? "");
     setError(null);
     if (!(file instanceof File) || file.size === 0) return setError("Choose an image or video");
-    if (!caption.trim()) return setError("Write a caption");
+    const headline = String(data.get("headline") ?? "");
+    if (!headline.trim() && !caption.trim()) return setError("Write a headline or a caption");
     // The same ceiling the artist content upload uses.
     if (file.size > 50 * 1024 * 1024) return setError("That file is over 50MB");
     const mediaType = file.type.startsWith("video/") ? "video" : file.type.startsWith("image/") ? "image" : null;
@@ -278,6 +280,8 @@ function UploadComposer() {
         return;
       }
       const result = await createAnnouncement({
+        headline,
+        headlineEs: String(data.get("headline_es") ?? ""),
         caption,
         captionEs: String(data.get("caption_es") ?? ""),
         audience: String(data.get("audience") ?? ""),
@@ -322,14 +326,26 @@ function UploadComposer() {
       </label>
 
       <div className="flex min-w-0 flex-1 flex-col gap-3">
+        <input
+          name="headline"
+          maxLength={120}
+          placeholder="Headline — the big line (optional)"
+          className="w-full rounded-xl border border-muted/20 bg-background px-4 py-3 text-foreground placeholder:text-muted/60 focus:outline-none focus:ring-2 focus:ring-primary"
+        />
         <textarea
           name="caption"
           rows={3}
           maxLength={500}
-          placeholder="Caption to show under the media"
+          placeholder="A line or two underneath"
           className="w-full rounded-xl border border-muted/20 bg-background px-4 py-3 text-sm text-foreground placeholder:text-muted/60 focus:outline-none focus:ring-2 focus:ring-primary"
         />
-        {/* Optional Spanish caption — shown to Spanish readers when set. */}
+        {/* Optional Spanish — shown to Spanish readers when set. */}
+        <input
+          name="headline_es"
+          maxLength={120}
+          placeholder="Titular (opcional)"
+          className="w-full rounded-xl border border-dashed border-muted/20 bg-background px-4 py-3 text-foreground placeholder:text-muted/60 focus:outline-none focus:ring-2 focus:ring-primary"
+        />
         <textarea
           name="caption_es"
           rows={3}
@@ -341,7 +357,7 @@ function UploadComposer() {
         {/* Uncontrolled form → carry the audience in a hidden field. */}
         <input type="hidden" name="audience" value={audience} />
         <p className="text-xs text-muted">
-          For a designed graphic or a video. For plain text on the brand card, use “Write a card”.
+          Your image or video becomes the card’s background, with the headline and text laid over it like a normal card.
         </p>
         {error && <p className="text-sm text-danger">{error}</p>}
         <button
@@ -407,7 +423,7 @@ function Row({ item }: { item: AdminAnnouncement }) {
         <div
           className="flex h-24 w-16 shrink-0 items-center justify-center rounded-lg px-1 text-center"
           style={{
-            backgroundImage: `radial-gradient(120% 80% at 15% 12%, ${item.accentColor ?? "#d76616"}66, transparent 60%)`,
+            backgroundImage: `radial-gradient(120% 80% at 15% 12%, ${item.accentColor ?? "#683dbe"}66, transparent 60%)`,
             backgroundColor: "#0a0807",
           }}
         >

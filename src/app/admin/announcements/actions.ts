@@ -107,6 +107,8 @@ async function insertAnnouncement(
 const EVENT_MEDIA_MARKER = "/storage/v1/object/public/event-media/";
 
 export async function createAnnouncement(input: {
+  headline?: string;
+  headlineEs?: string;
   caption: string;
   captionEs?: string;
   audience?: string;
@@ -115,9 +117,15 @@ export async function createAnnouncement(input: {
 }): Promise<{ error: string | null }> {
   const admin = await requireAdmin();
 
+  // The card lays headline and caption over the media just like a text card,
+  // so either one will do; a media card with neither would say nothing.
+  const headline = (input.headline ?? "").trim();
+  const headlineEs = (input.headlineEs ?? "").trim();
   const caption = input.caption.trim();
   const captionEs = (input.captionEs ?? "").trim();
-  if (!caption) return { error: "Write a caption" };
+  if (!headline && !caption) return { error: "Write a headline or a caption" };
+  if (headline.length > 120) return { error: "Headline is a bit long - keep it punchy" };
+  if (headlineEs.length > 120) return { error: "Spanish headline is a bit long - keep it punchy" };
   if (caption.length > 500) return { error: "Caption is over 500 characters" };
   if (captionEs.length > 500) return { error: "Spanish caption is over 500 characters" };
 
@@ -133,10 +141,11 @@ export async function createAnnouncement(input: {
     artist_id: admin.id,
     artist_name: "MadGigz",
     show_title: "",
+    headline: headline || null,
     caption,
     media_url: mediaUrl,
     media_type: mediaType,
-    headline_es: null,
+    headline_es: headlineEs || null,
     caption_es: captionEs || null,
     audience: normaliseAudience(input.audience),
   });
