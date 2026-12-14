@@ -28,10 +28,9 @@ export interface AdminAnnouncement {
   accentColor: string | null;
 }
 
-// The accents the template offers. Purple is MadGigz's own voice (#250); orange
-// is kept so an older announcement still shows its colour as selected.
+// The two brand accents the template offers. Orange is MadGigz's own voice,
+// teal reads as fan-facing - the same split the generated cards use.
 const ACCENTS = [
-  { label: "Purple", value: "#683dbe" },
   { label: "Orange", value: "#d76616" },
   { label: "Teal", value: "#54c3bd" },
 ];
@@ -248,6 +247,10 @@ function UploadComposer() {
   const formRef = useRef<HTMLFormElement>(null);
   const [preview, setPreview] = useState<string | null>(null);
   const [isVideo, setIsVideo] = useState(false);
+  // Controlled only so the live preview can follow them; the submit still reads
+  // the form.
+  const [headline, setHeadline] = useState("");
+  const [caption, setCaption] = useState("");
   const [audience, setAudience] = useState<AnnouncementAudience>("all");
   const [error, setError] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
@@ -294,12 +297,15 @@ function UploadComposer() {
       }
       formRef.current?.reset();
       setPreview(null);
+      setHeadline("");
+      setCaption("");
       setAudience("all");
     });
   }
 
   return (
-    <form ref={formRef} onSubmit={handleSubmit} className="flex gap-5 rounded-2xl bg-surface p-5">
+    <form ref={formRef} onSubmit={handleSubmit} className="flex flex-col gap-5 rounded-2xl bg-surface p-5 md:flex-row">
+      <div className="flex min-w-0 flex-1 gap-5">
       <label className="flex h-40 w-24 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-xl border border-dashed border-muted/30 bg-background text-center text-xs text-muted">
         {preview ? (
           isVideo ? (
@@ -328,12 +334,16 @@ function UploadComposer() {
       <div className="flex min-w-0 flex-1 flex-col gap-3">
         <input
           name="headline"
+          value={headline}
+          onChange={(e) => setHeadline(e.target.value)}
           maxLength={120}
           placeholder="Headline — the big line (optional)"
           className="w-full rounded-xl border border-muted/20 bg-background px-4 py-3 text-foreground placeholder:text-muted/60 focus:outline-none focus:ring-2 focus:ring-primary"
         />
         <textarea
           name="caption"
+          value={caption}
+          onChange={(e) => setCaption(e.target.value)}
           rows={3}
           maxLength={500}
           placeholder="A line or two underneath"
@@ -367,6 +377,32 @@ function UploadComposer() {
         >
           {isPending ? "Posting..." : "Post to feed"}
         </button>
+        </div>
+      </div>
+
+      {/* Live preview, at feed proportions: the media replaces the template's
+          background under the same scrim AnnouncementCard draws. */}
+      <div className="shrink-0">
+        <p className="mb-2 text-xs text-muted">Preview</p>
+        <div className="relative flex h-[380px] w-[214px] flex-col justify-center overflow-hidden rounded-2xl bg-background px-5">
+          {preview &&
+            (isVideo ? (
+              <video src={preview} className="absolute inset-0 h-full w-full object-cover" muted autoPlay loop playsInline />
+            ) : (
+              // eslint-disable-next-line @next/next/no-img-element -- local blob preview
+              <img src={preview} alt="" className="absolute inset-0 h-full w-full object-cover" />
+            ))}
+          <div className="pointer-events-none absolute inset-0 bg-black/45 bg-gradient-to-b from-black/40 via-transparent to-black/50" />
+          <div className="relative">
+            <span className="mb-3 block w-fit rounded-full bg-primary px-2 py-0.5 text-[10px] font-heading uppercase tracking-wide text-foreground">
+              From MadGigz
+            </span>
+            {(headline || !caption) && (
+              <p className="font-display text-lg leading-tight text-foreground">{headline || "Your headline"}</p>
+            )}
+            {caption && <p className="mt-2 text-xs text-foreground/90">{caption}</p>}
+          </div>
+        </div>
       </div>
     </form>
   );
@@ -423,7 +459,7 @@ function Row({ item }: { item: AdminAnnouncement }) {
         <div
           className="flex h-24 w-16 shrink-0 items-center justify-center rounded-lg px-1 text-center"
           style={{
-            backgroundImage: `radial-gradient(120% 80% at 15% 12%, ${item.accentColor ?? "#683dbe"}66, transparent 60%)`,
+            backgroundImage: `radial-gradient(120% 80% at 15% 12%, ${item.accentColor ?? "#d76616"}66, transparent 60%)`,
             backgroundColor: "#0a0807",
           }}
         >
