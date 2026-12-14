@@ -17,8 +17,7 @@ import AttributionCapture from "@/components/analytics/AttributionCapture";
 // face can change again in one line of globals.css.) Both are open-licence
 // Google fonts that next/font
 // downloads at build time and serves from our own origin, so no request ever
-// goes to Google from a visitor's browser. Anton ships a single weight; the
-// slanted page titles use the browser's own oblique of it.
+// goes to Google from a visitor's browser. Anton ships a single weight.
 const anton = Anton({
   weight: "400",
   subsets: ["latin"],
