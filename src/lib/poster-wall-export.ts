@@ -40,7 +40,9 @@ export interface NightHero {
 const PAD = 72;
 const GAP = 14;
 const RADIUS = 18;
-const WORDMARK_SRC = "/logos/madgigz-wordmark-hand.png";
+// A PNG, not the SVG: some WebKit builds taint a canvas an SVG is drawn into,
+// which would block the export. Rendered from madgigz-logo.svg at 2400x495.
+const WORDMARK_SRC = "/logos/madgigz-logo.png";
 const WORDMARK_RATIO = 330 / 1600;
 
 function cssVar(name: string, fallback: string): string {

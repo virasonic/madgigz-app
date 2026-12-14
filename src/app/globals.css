@@ -98,14 +98,14 @@ body {
   mask: var(--brand-word) center / 100% 100% no-repeat;
 }
 .brand-word-madgigz {
-  --brand-word: url("/logos/madgigz-wordmark-hand.png");
+  --brand-word: url("/logos/madgigz-logo.svg");
   width: 5.926em;
   height: 1.222em;
   margin: -0.2em 0 -0.08em;
   vertical-align: -0.216em;
 }
 .brand-word-madrid {
-  --brand-word: url("/logos/word-madrid.png");
+  --brand-word: url("/logos/word-madrid.svg");
   width: 3.783em;
   height: 0.85em;
   vertical-align: -0.073em;
