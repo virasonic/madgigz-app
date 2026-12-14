@@ -28,11 +28,14 @@ export default function EventRow({
   event,
   onOpen,
   columns = false,
+  roomy = false,
   genres,
 }: {
   event: EventItem;
   onOpen: () => void;
   columns?: boolean;
+  /** The feed's desktop This Week column: same stacked row, one step larger. */
+  roomy?: boolean;
   /** Shown under the name in the columns layout only. */
   genres?: string[];
 }) {
@@ -52,16 +55,20 @@ export default function EventRow({
     return (
       <button
         onClick={onOpen}
-        className="flex w-full items-center gap-3 rounded-2xl bg-surface p-3 text-left transition-colors hover:bg-surface-raised"
+        className={`flex w-full items-center rounded-2xl bg-surface text-left transition-colors hover:bg-surface-raised ${
+          roomy ? "gap-4 p-3.5" : "gap-3 p-3"
+        }`}
       >
-        {poster("h-14 w-14", "56px")}
+        {roomy ? poster("h-16 w-16", "64px") : poster("h-14 w-14", "56px")}
         <span className="block min-w-0 flex-1">
-          <span className="block truncate font-heading text-sm text-foreground">{event.title}</span>
-          <span className="block truncate text-xs text-muted">
+          <span className={`block truncate font-heading text-foreground ${roomy ? "text-base" : "text-sm"}`}>
+            {event.title}
+          </span>
+          <span className={`block truncate text-muted ${roomy ? "mt-0.5 text-sm" : "text-xs"}`}>
             {event.venue} · {event.time}
           </span>
         </span>
-        <span className="shrink-0 text-xs text-muted">{price}</span>
+        <span className={`shrink-0 text-muted ${roomy ? "text-sm" : "text-xs"}`}>{price}</span>
       </button>
     );
   }

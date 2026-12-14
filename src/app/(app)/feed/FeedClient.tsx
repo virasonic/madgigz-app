@@ -26,6 +26,7 @@ import { useT } from "@/lib/i18n/LocaleProvider";
 import { useDragToDismiss } from "@/components/ui/useDragToDismiss";
 import { dateLocale, groupEventsByDay } from "@/lib/dates";
 import CityBadge from "@/components/ui/CityBadge";
+import PreferencesDropdown from "@/components/preferences/PreferencesDropdown";
 
 type Pane = "forYou" | "thisWeek";
 
@@ -190,6 +191,8 @@ export default function FeedClient({
   // (it was temporarily switched to This Week under #174 while For You was thin).
   // A within-session choice still wins via loadFeedPane below.
   const [pane, setPane] = useState<Pane>("forYou");
+  // Desktop preferences dropdown (lg pill, top left).
+  const [prefsOpen, setPrefsOpen] = useState(false);
   // Restored after mount, not in a lazy initialiser: the server has no window,
   // so reading sessionStorage during render would hydrate a different pane than
   // it rendered. Same shape (and the same disable) as the seen-announcements
@@ -501,6 +504,29 @@ export default function FeedClient({
       <div className="flex justify-center pt-3">
         <CityBadge />
       </div>
+      {/* lg: the fan's preferences entry as a labelled pill at the screen's
+          left edge, level with the city badge, clear of both columns. It
+          drops the preferences down in place rather than leaving the feed. */}
+      {user && !canActAsOrganiser(user) && (
+        <button
+          type="button"
+          onClick={() => setPrefsOpen((v) => !v)}
+          aria-expanded={prefsOpen}
+          className={`absolute left-6 top-3 z-30 hidden items-center gap-2 rounded-full px-4 py-2 font-heading text-sm transition-colors lg:flex ${
+            prefsOpen
+              ? "bg-primary text-foreground"
+              : "bg-surface text-muted hover:bg-surface-raised hover:text-foreground"
+          }`}
+        >
+          <TuneIcon />
+          {t("preferences.title")}
+        </button>
+      )}
+      {prefsOpen && user && (
+        <div className="hidden lg:contents">
+          <PreferencesDropdown userId={user.id} onClose={() => setPrefsOpen(false)} />
+        </div>
+      )}
       <div className="relative mx-auto flex w-full justify-center gap-2 px-4 pb-4 pt-2 md:max-w-[26rem]">
         {/* Mobile only: desktop opens announcements from the top bar's
             megaphone and drops them in a panel under it, not this header +
@@ -537,12 +563,14 @@ export default function FeedClient({
           />
         )}
         {/* #170: fans get a quick way into their discovery preferences from the
-            feed. Organisers use this spot for the post "+", so fans only. */}
+            feed. Organisers use this spot for the post "+", so fans only.
+            From lg this header row has no tabs and the button floated over
+            the This Week column, so it moves to the left edge (below). */}
         {user && !canActAsOrganiser(user) && (
           <Link
             href="/preferences"
             aria-label={t("preferences.title")}
-            className="absolute right-4 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-surface text-muted"
+            className="absolute right-4 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-surface text-muted lg:hidden"
           >
             <TuneIcon />
           </Link>
@@ -636,10 +664,15 @@ export default function FeedClient({
                   // the card stays centred and the like/share column sits in
                   // the right-hand track, outside the video, TikTok-web style.
                   // The card also grows to the pane height there instead of
-                  // the 26rem cap, with a little air top and bottom.
-                  className="h-full w-full snap-start snap-always md:flex md:items-center md:justify-center xl:grid xl:grid-cols-[1fr_auto_1fr]"
+                  // the 26rem cap, with a little air top and bottom - but no
+                  // wider than the column leaves room for: on a tall window a
+                  // height-led 9:16 card outgrew the fixed column and the This
+                  // Week list painted over its right side. The snap item is a
+                  // size container so the card can take the smaller of the
+                  // two (100cqh, or the width minus both side tracks as 16:9).
+                  className="h-full w-full snap-start snap-always md:flex md:items-center md:justify-center xl:grid xl:grid-cols-[1fr_auto_1fr] xl:[container-type:size]"
                 >
-                  <div className="h-full w-full overflow-hidden md:aspect-[9/16] md:h-[min(100%,calc(26rem*16/9))] md:w-auto md:rounded-2xl xl:col-start-2 xl:h-[calc(100%-2rem)]">
+                  <div className="h-full w-full overflow-hidden md:aspect-[9/16] md:h-[min(100%,calc(26rem*16/9))] md:w-auto md:rounded-2xl xl:col-start-2 xl:h-[min(calc(100cqh-2rem),calc((100cqw-9rem)*16/9))]">
                   {entry.event ? (
                     <ContentReelCard
                       post={entry.post}
@@ -735,7 +768,9 @@ export default function FeedClient({
         {/* lg (#242): the This Week list beside For You, under its own
             heading - the same groups the tab renders for phones and md. */}
         {pane === "forYou" && (
-          <aside className="hidden w-80 shrink-0 flex-col lg:flex">
+          // Sized so lg (1024px) still fits reel 32rem + gap + list; wider
+          // screens give the list room to breathe instead of leaving air.
+          <aside className="hidden w-[26rem] shrink-0 flex-col lg:flex xl:w-[32rem] 2xl:w-[36rem]">
             <h2 className="shrink-0 px-2 pb-3 font-display text-xl text-foreground">{t("feed.thisWeek")}</h2>
             <div className="no-scrollbar min-h-0 flex-1 overflow-y-auto pb-6">
               {weeklyGroups.length === 0 ? (
@@ -746,7 +781,7 @@ export default function FeedClient({
                     <h3 className="mb-2 font-heading text-xs uppercase tracking-wide text-muted">{day}</h3>
                     <div className="flex flex-col gap-2">
                       {dayEvents.map((event) => (
-                        <EventRow key={event.id} event={event} onOpen={() => ticketModal.open(event)} />
+                        <EventRow key={event.id} event={event} roomy onOpen={() => ticketModal.open(event)} />
                       ))}
                     </div>
                   </div>
