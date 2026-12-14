@@ -7,6 +7,8 @@ import {
   deleteAnnouncement,
   updateAnnouncementLocale,
 } from "./actions";
+import { createClient } from "@/lib/supabase/client";
+import { uploadEventMedia } from "@/lib/supabase/storage";
 import {
   AUDIENCE_OPTIONS,
   AnnouncementAudience,
@@ -253,9 +255,36 @@ function UploadComposer() {
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const data = new FormData(event.currentTarget);
+    const file = data.get("media");
+    const caption = String(data.get("caption") ?? "");
     setError(null);
+    if (!(file instanceof File) || file.size === 0) return setError("Choose an image or video");
+    if (!caption.trim()) return setError("Write a caption");
+    // The same ceiling the artist content upload uses.
+    if (file.size > 50 * 1024 * 1024) return setError("That file is over 50MB");
+    const mediaType = file.type.startsWith("video/") ? "video" : file.type.startsWith("image/") ? "image" : null;
+    if (!mediaType) return setError("Only images and video, please");
+
     startTransition(async () => {
-      const result = await createAnnouncement(data);
+      // Uploaded from the browser, never through the server action: an action's
+      // body is capped at 1MB, which every phone photo exceeds.
+      // Supabase rather than Cloudflare Stream even for video: AnnouncementCard
+      // plays a direct file URL and has no Stream/HLS player.
+      let mediaUrl: string;
+      try {
+        mediaUrl = await uploadEventMedia(createClient(), file, "announcements");
+      } catch (err) {
+        console.error("announcement upload failed:", err);
+        setError("Couldn't upload that file. Please try again.");
+        return;
+      }
+      const result = await createAnnouncement({
+        caption,
+        captionEs: String(data.get("caption_es") ?? ""),
+        audience: String(data.get("audience") ?? ""),
+        mediaType,
+        mediaUrl,
+      });
       if (result.error) {
         setError(result.error);
         return;

@@ -98,42 +98,35 @@ async function insertAnnouncement(
 
 // The upload path, for when a designed image or a video is the point rather
 // than text on the template.
-export async function createAnnouncement(form: FormData): Promise<{ error: string | null }> {
+//
+// The file itself never comes through here. A server action's request body is
+// capped at 1MB by default (and Vercel caps any function body at 4.5MB), so a
+// phone photo sent as FormData threw before this ran and the admin landed on
+// the error page. The browser uploads to event-media itself (uploadEventMedia,
+// which downscales images) and this only records the URL.
+const EVENT_MEDIA_MARKER = "/storage/v1/object/public/event-media/";
+
+export async function createAnnouncement(input: {
+  caption: string;
+  captionEs?: string;
+  audience?: string;
+  mediaType: "image" | "video";
+  mediaUrl: string;
+}): Promise<{ error: string | null }> {
   const admin = await requireAdmin();
 
-  const caption = String(form.get("caption") ?? "").trim();
-  const captionEs = String(form.get("caption_es") ?? "").trim();
-  const audience = String(form.get("audience") ?? "");
-  const file = form.get("media");
-
-  if (!(file instanceof File) || file.size === 0) return { error: "Choose an image or video" };
+  const caption = input.caption.trim();
+  const captionEs = (input.captionEs ?? "").trim();
   if (!caption) return { error: "Write a caption" };
+  if (caption.length > 500) return { error: "Caption is over 500 characters" };
   if (captionEs.length > 500) return { error: "Spanish caption is over 500 characters" };
-  // The same ceiling the artist content upload uses.
-  if (file.size > 50 * 1024 * 1024) return { error: "That file is over 50MB" };
 
-  const isVideo = file.type.startsWith("video/");
-  if (!isVideo && !file.type.startsWith("image/")) {
-    return { error: "Only images and video, please" };
+  const mediaType = input.mediaType === "video" ? "video" : "image";
+  // Only accept a URL in our own public event-media bucket.
+  const mediaUrl = String(input.mediaUrl ?? "");
+  if (!mediaUrl.startsWith("https://") || !mediaUrl.includes(EVENT_MEDIA_MARKER)) {
+    return { error: "Choose an image or video" };
   }
-
-  const db = adminClient();
-  const extension = file.name.split(".").pop()?.toLowerCase() ?? (isVideo ? "mp4" : "jpg");
-  // Timestamped rather than named after the caption: uploading a replacement to
-  // the same path keeps the URL, and browsers then serve the old file forever.
-  const path = `announcements/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${extension}`;
-
-  const { error: upErr } = await db.storage
-    .from("event-media")
-    .upload(path, file, { contentType: file.type, upsert: false });
-  if (upErr) {
-    console.error("announcement upload failed:", upErr);
-    return { error: "Couldn't upload that file. Please try again." };
-  }
-
-  const {
-    data: { publicUrl },
-  } = db.storage.from("event-media").getPublicUrl(path);
 
   const { error } = await insertAnnouncement({
     event_id: null,
@@ -141,11 +134,11 @@ export async function createAnnouncement(form: FormData): Promise<{ error: strin
     artist_name: "MadGigz",
     show_title: "",
     caption,
-    media_url: publicUrl,
-    media_type: isVideo ? "video" : "image",
+    media_url: mediaUrl,
+    media_type: mediaType,
     headline_es: null,
     caption_es: captionEs || null,
-    audience: normaliseAudience(audience),
+    audience: normaliseAudience(input.audience),
   });
 
   if (error) {
