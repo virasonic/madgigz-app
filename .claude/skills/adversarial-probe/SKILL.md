@@ -21,6 +21,9 @@ the anon/authenticated user those accounts represent:
 - `probe-feedback.mjs` — the feedback/support path.
 - `probe-moderation.mjs` — content-moderation reports.
 - `probe-username.mjs` — username uniqueness / change / cooldown rules.
+- `probe-fan-photos.mjs` — fan photos: who may add, review, read and delete one,
+  the 3-per-show cap, and that `media_url` is the fan's own upload
+  (addendum_075). Uploads a few 1x1 images to Storage; run it against staging.
 - `load-probe.mjs` — read-only concurrency/latency probe (not security; safe
   anywhere, touches nothing).
 
