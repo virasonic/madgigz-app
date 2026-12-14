@@ -52,6 +52,21 @@ migration appears to succeed. Check the most recent addendum that touched the
 policy, not `schema.sql`. This is what went wrong in `addendum_012`, fixed in
 `013`.
 
+## A client-supplied URL is not a file — pin the origin, not the path
+
+`fan_photos.media_url` must be the fan's own upload, and the `fan_photos_guard`
+trigger enforces it (`addendum_075`): the URL has to start with an origin listed
+in the service-role-only `public.storage_origins` table, sit in the caller's own
+`fan-photos/<user id>/` folder, and name an object they actually uploaded.
+Matching the path alone proves nothing — anyone can serve the same path from
+their own host, and `*.supabase.co` would accept an attacker's own project.
+
+The origin is a row because it differs per environment, and **it fails closed**:
+a database with no row for the deployed `NEXT_PUBLIC_SUPABASE_URL` refuses every
+fan photo upload. So changing that URL (as #122 did) means inserting the new
+origin *before* the deploy that switches to it. Any future column that stores a
+URL someone else's browser will load deserves the same treatment.
+
 ## Migrations that revoke need two phases
 
 A `revoke` takes effect immediately and breaks whatever is currently deployed.
@@ -182,9 +197,10 @@ list only when "correct" is non-obvious and the blast radius is real — don't
 chase whole-repo coverage.
 
 If a change is observable in the browser, run the dev server and check it before
-declaring it done — don't ask the user to verify what you can. Four adversarial
+declaring it done — don't ask the user to verify what you can. Five adversarial
 probes in `scripts/` (`security-probe.mjs`, `probe-artist-side.mjs`,
-`probe-feedback.mjs`, `probe-pro-accounts.mjs`) are worth re-running after any
+`probe-feedback.mjs`, `probe-pro-accounts.mjs`, `probe-fan-photos.mjs`) are worth
+re-running after any
 migration touching policies or grants; each reads the stored value back, because
 an UPDATE matching zero rows returns no error and "did it error?" reports a
 locked door as a hole. They take an env file (`node scripts/<probe>.mjs
