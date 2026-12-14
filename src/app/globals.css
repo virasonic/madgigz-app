@@ -46,14 +46,14 @@ body {
   font-family: var(--font-poppins), Arial, Helvetica, sans-serif;
 }
 
-/* Page titles and section headings shout: slanted capitals (#250). In the base
-   layer so a heading can still opt out with a utility (normal-case, not-italic)
-   - BrandTitle does exactly that for the sentence-style titles. */
+/* Page titles and section headings shout in capitals (#250). Upright: they
+   were slanted until 14 Dec, when the italic was dropped on feedback. In the
+   base layer so a heading can still opt out with a utility (normal-case) -
+   BrandTitle does exactly that for the sentence-style titles. */
 @layer base {
   h1,
   h2 {
     text-transform: uppercase;
-    font-style: italic;
   }
 }
 

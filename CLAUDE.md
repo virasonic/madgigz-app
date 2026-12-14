@@ -105,11 +105,12 @@ Three things about the purple build that the class names don't tell you:
   on the near-black page. Purple text, outlines and focus rings use
   **`text-primary-bright` / `border-primary-bright` / `ring-primary-bright`**.
   Text on a `bg-primary` fill is `text-foreground` (cream), not `text-background`.
-- **Every `h1`/`h2` is slanted capitals by default** (a base-layer rule in
+- **Every `h1`/`h2` is upright capitals by default** (a base-layer rule in
   `globals.css`). A title that reads as a sentence and names MadGigz or Madrid is
   the exception: wrap its string in `<BrandTitle text={…} />`
   (`src/components/ui/BrandTitle.tsx`), which sets it lowercase and draws that one
-  word by hand. Opt any other heading out with `normal-case not-italic`.
+  word by hand. Opt any other heading out with `normal-case`. (Headings were
+  slanted until users asked for the italic to go — don't bring it back.)
 - **Small `font-display` text renders one size up** from its class
   (`text-xs` is 14px, `text-sm` 16px, …) — one block in `globals.css`, because the
   condensed face reads small. Size by eye in the browser, not by the class name.

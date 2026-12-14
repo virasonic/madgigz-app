@@ -1,4 +1,4 @@
-// Page titles shout in slanted capitals (see globals.css), with one exception
+// Page titles shout in capitals (see globals.css), with one exception
 // (#250): a title that reads as a sentence and names MadGigz or Madrid is set
 // small and upright instead, with that one word hand-drawn - the logo itself for
 // "MadGigz", the logo's own "m" and matching letters for "Madrid".
