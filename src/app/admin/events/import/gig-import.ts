@@ -6,6 +6,7 @@ import { fetchGenres } from "@/lib/supabase/queries";
 import { resolveVenue, syncEventGenres } from "@/lib/show-sync";
 import { dedupKey, parseGigText } from "./gig-import-parse";
 import { rehostPoster } from "./rehost-poster";
+import { BRAND_PURPLE } from "@/lib/accent";
 
 // Bulk gig importer (#111). One paste of many rows becomes many external-ticketing
 // events, so the app fills with real Madrid gigs without the one-at-a-time New Show
@@ -22,7 +23,7 @@ import { rehostPoster } from "./rehost-poster";
 
 // Rotated across imported shows so a freshly-seeded feed isn't monochrome. Matches
 // the ACCENT_SWATCHES the New Show form offers.
-const ACCENTS = ["#d76616", "#73241d", "#54c3bd", "#0d5c6d"];
+const ACCENTS = [BRAND_PURPLE, "#73241d", "#54c3bd", "#0d5c6d"];
 const DEFAULT_MAX_PER_ORDER = 6;
 
 export type RowStatus = "ok" | "invalid" | "duplicate" | "created";

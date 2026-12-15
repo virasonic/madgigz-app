@@ -102,7 +102,7 @@ export default async function ProPayoutsPage() {
           to be paid. */}
       <div
         className={`rounded-2xl p-5 ${
-          fiscalProvided ? "bg-surface" : "border border-primary/30 bg-primary/10"
+          fiscalProvided ? "bg-surface" : "border border-primary-bright/30 bg-primary/10"
         }`}
       >
         <h2 className="mb-1 font-heading text-lg text-foreground">{t("pro.taxTitle")}</h2>

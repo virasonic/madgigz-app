@@ -42,6 +42,7 @@ import { Genre, PublicArtistProfile, Venue } from "@/lib/types";
 import { useT } from "@/lib/i18n/LocaleProvider";
 import { dateLocale } from "@/lib/dates";
 import { useDragToDismiss } from "@/components/ui/useDragToDismiss";
+import { accentInk } from "@/lib/accent";
 
 // <input type="time"> wants HH:MM; Postgres hands back HH:MM:SS.
 function toTimeInput(value: string) {
@@ -534,7 +535,7 @@ export default function ManageShowModal({
               <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-muted/20">
                 <div
                   className="h-full rounded-full"
-                  style={{ width: `${soldPercent}%`, backgroundColor: show.accentColor }}
+                  style={{ width: `${soldPercent}%`, backgroundColor: accentInk(show.accentColor) }}
                 />
               </div>
             </div>

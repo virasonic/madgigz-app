@@ -27,6 +27,7 @@ import { useDragToDismiss } from "@/components/ui/useDragToDismiss";
 import { dateLocale, groupEventsByDay } from "@/lib/dates";
 import CityBadge from "@/components/ui/CityBadge";
 import PreferencesDropdown from "@/components/preferences/PreferencesDropdown";
+import { announcementAccent } from "@/lib/accent";
 
 type Pane = "forYou" | "thisWeek";
 
@@ -939,7 +940,7 @@ function AnnouncementsList({ announcements }: { announcements: ContentPost[] }) 
   return (
     <div className="flex flex-col gap-3">
       {announcements.map((post) => {
-        const accent = post.accentColor || "#683dbe";
+        const accent = announcementAccent(post.accentColor).glow;
         const hasMedia = Boolean(post.image) || post.mediaType === "video";
         return (
           <div key={post.id} className="flex items-start gap-3 rounded-2xl bg-background p-3">

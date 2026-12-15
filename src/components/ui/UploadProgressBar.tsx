@@ -13,7 +13,7 @@ export default function UploadProgressBar({ pct }: { pct: number }) {
       aria-valuemax={100}
     >
       <div
-        className="h-full rounded-full bg-primary transition-[width] duration-150 ease-out"
+        className="h-full rounded-full bg-primary-bright transition-[width] duration-150 ease-out"
         style={{ width: `${pct}%` }}
       />
     </div>

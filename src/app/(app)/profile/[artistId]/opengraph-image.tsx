@@ -3,6 +3,7 @@ import sharp from "sharp";
 import { createClient } from "@/lib/supabase/server";
 import { fetchArtistProfile, resolveProfileHandle } from "@/lib/supabase/queries";
 import { GALDERN_MEDIUM_B64, GALDERN_BOLD_B64, WORDMARK_DATA_URI } from "@/lib/og-assets";
+import { BRAND_PURPLE } from "@/lib/accent";
 
 // A per-profile social preview card (#172), mirroring the per-event card. Public
 // artist/venue/promoter profiles are now crawlable + in the sitemap, so a shared
@@ -20,7 +21,7 @@ const wordmark = WORDMARK_DATA_URI;
 
 const BG = "#0a0807";
 const CREAM = "#f3f1d1";
-const PURPLE = "#683dbe";
+const PURPLE = BRAND_PURPLE;
 const TEAL = "#54c3bd";
 const MUTED = "#a89f8c";
 

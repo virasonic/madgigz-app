@@ -101,8 +101,9 @@ said they didn't like it). Reuse the primitives in
 
 Three things about the purple build that the class names don't tell you:
 
-- **`bg-primary` is a fill, never a text colour.** The purple is too dark to read
-  on the near-black page. Purple text, outlines and focus rings use
+- **`bg-primary` is a fill with text on it, never a text colour.** The logo's
+  purple is too dark to see on the near-black page, so a dot, switch or progress
+  bar is `bg-primary-bright`. A show's own colour goes through `src/lib/accent.ts`. Purple text, outlines and focus rings use
   **`text-primary-bright` / `border-primary-bright` / `ring-primary-bright`**.
   Text on a `bg-primary` fill is `text-foreground` (cream), not `text-background`.
 - **Every `h1`/`h2` is upright capitals by default** (a base-layer rule in

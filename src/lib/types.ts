@@ -1,3 +1,4 @@
+import { showAccent } from "@/lib/accent";
 import type { ProAccountType } from "@/lib/pro";
 
 // `analyst` (#228, addendum_065) reaches the analytics exports and nothing
@@ -363,7 +364,7 @@ export function mapEvent(row: EventRow): EventItem {
     time: row.event_time,
     price: Number(row.price),
     currency: "EUR",
-    accentColor: row.accent_color,
+    accentColor: showAccent(row.accent_color),
     category: row.category,
     image: row.image_url ?? "",
     capacity: row.capacity,

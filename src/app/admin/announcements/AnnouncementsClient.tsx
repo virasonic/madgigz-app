@@ -14,6 +14,7 @@ import {
   AnnouncementAudience,
   audienceLabel,
 } from "@/lib/announcement-audience";
+import { announcementAccent } from "@/lib/accent";
 
 export interface AdminAnnouncement {
   id: string;
@@ -28,11 +29,10 @@ export interface AdminAnnouncement {
   accentColor: string | null;
 }
 
-// The accents the template offers. Purple is MadGigz's own voice (#250); orange
-// is kept so an older announcement still shows its colour as selected.
+// The accents the template offers. Purple is MadGigz's own voice (#250). An
+// older post saved in orange is drawn purple (src/lib/accent.ts).
 const ACCENTS = [
   { label: "Purple", value: "#683dbe" },
-  { label: "Orange", value: "#d76616" },
   { label: "Teal", value: "#54c3bd" },
 ];
 
@@ -460,7 +460,7 @@ function Row({ item }: { item: AdminAnnouncement }) {
         <div
           className="flex h-24 w-16 shrink-0 items-center justify-center rounded-lg px-1 text-center"
           style={{
-            backgroundImage: `radial-gradient(120% 80% at 15% 12%, ${item.accentColor ?? "#683dbe"}66, transparent 60%)`,
+            backgroundImage: `radial-gradient(120% 80% at 15% 12%, ${announcementAccent(item.accentColor).glow}66, transparent 60%)`,
             backgroundColor: "#0a0807",
           }}
         >

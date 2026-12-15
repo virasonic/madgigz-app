@@ -233,7 +233,7 @@ export default function FriendsClient({
             onClick={toggleShare}
             disabled={savingShare}
             className={`relative mt-0.5 h-7 w-12 shrink-0 rounded-full transition-colors ${
-              shareInterested ? "bg-primary" : "bg-muted/30"
+              shareInterested ? "bg-primary-bright" : "bg-muted/30"
             }`}
           >
             {/* left-0 matters: a <button> centres its content, so without an

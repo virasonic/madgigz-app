@@ -41,6 +41,7 @@ import { uploadEventMedia } from "@/lib/supabase/storage";
 import { createClient } from "@/lib/supabase/client";
 import { useT } from "@/lib/i18n/LocaleProvider";
 import type { EventItem, Genre, PublicArtistProfile, Venue } from "@/lib/types";
+import { BRAND_PURPLE } from "@/lib/accent";
 
 // Which panel is using the form. The fields are identical on purpose - a show
 // is a show - so this picks the write path and where to go afterwards, nothing
@@ -63,7 +64,7 @@ const MODES = {
 } as const;
 
 const ACCENT_SWATCHES = [
-  { nameKey: "organiserForm.swatchOrange", value: "#d76616" },
+  { nameKey: "organiserForm.swatchPurple", value: BRAND_PURPLE },
   { nameKey: "organiserForm.swatchMaroon", value: "#73241d" },
   { nameKey: "organiserForm.swatchTeal", value: "#54c3bd" },
   { nameKey: "organiserForm.swatchDarkTeal", value: "#0d5c6d" },
@@ -579,7 +580,7 @@ export default function EventForm({
             <label className="mt-4 flex items-start gap-3 text-sm text-foreground">
               <input
                 type="checkbox"
-                className="mt-1 h-4 w-4 accent-primary"
+                className="mt-1 h-4 w-4 accent-primary-bright"
                 checked={guestCheckout}
                 onChange={(e) => setGuestCheckout(e.target.checked)}
               />

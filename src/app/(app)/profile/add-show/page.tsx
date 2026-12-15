@@ -33,9 +33,10 @@ import PublishPicker, { type PublishMode } from "@/components/organiser/PublishP
 import { checkPublishAt, madridToIso } from "@/lib/schedule";
 import { canActAsArtist } from "@/lib/roles";
 import { useT } from "@/lib/i18n/LocaleProvider";
+import { BRAND_PURPLE, showAccent } from "@/lib/accent";
 
 const ACCENT_SWATCHES = [
-  { nameKey: "addShow.swatchOrange", value: "#d76616" },
+  { nameKey: "addShow.swatchPurple", value: BRAND_PURPLE },
   { nameKey: "addShow.swatchMaroon", value: "#73241d" },
   { nameKey: "addShow.swatchTeal", value: "#54c3bd" },
   { nameKey: "addShow.swatchDarkTeal", value: "#0d5c6d" },
@@ -121,7 +122,7 @@ export default function AddShowPage() {
       if (typeof draft.maxPerOrder === "string") setMaxPerOrder(draft.maxPerOrder);
       if (Array.isArray(draft.lineup)) setLineup(draft.lineup as LineupEntry[]);
       if (typeof draft.description === "string") setDescription(draft.description);
-      if (typeof draft.accentColor === "string") setAccentColor(draft.accentColor);
+      if (typeof draft.accentColor === "string") setAccentColor(showAccent(draft.accentColor));
       if (draft.ticketingMode === "internal" || draft.ticketingMode === "external") {
         setTicketingMode(draft.ticketingMode);
       }
@@ -549,7 +550,7 @@ export default function AddShowPage() {
                   type="checkbox"
                   checked={houseShow}
                   onChange={(e) => setHouseShow(e.target.checked)}
-                  className="mt-1 h-4 w-4 accent-primary"
+                  className="mt-1 h-4 w-4 accent-primary-bright"
                 />
                 <span className="text-sm text-foreground">
                   {t("organiserForm.houseShow")}

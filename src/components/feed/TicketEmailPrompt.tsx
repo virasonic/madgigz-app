@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { emailTicket } from "@/app/(app)/saved/ticket-email-actions";
 import { useT } from "@/lib/i18n/LocaleProvider";
+import { accentInk } from "@/lib/accent";
 
 // The "your ticket is saved + email me a copy" block shown on both purchase
 // success screens (#155): the free-ticket path inside TicketModal, and the paid
@@ -41,18 +42,18 @@ export default function TicketEmailPrompt({
           className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${
             accentColor ? "" : "bg-primary/15 text-primary-bright"
           }`}
-          style={accentColor ? { backgroundColor: `${accentColor}26` } : undefined}
+          style={accentColor ? { backgroundColor: `${accentInk(accentColor)}26` } : undefined}
         >
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
             <path
               d="M4 8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v1.5a1.5 1.5 0 0 0 0 5V16a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-1.5a1.5 1.5 0 0 0 0-5V8Z"
-              stroke={accentColor ?? "currentColor"}
+              stroke={accentColor ? accentInk(accentColor) : "currentColor"}
               strokeWidth="1.7"
               strokeLinejoin="round"
             />
             <path
               d="M14 6v12"
-              stroke={accentColor ?? "currentColor"}
+              stroke={accentColor ? accentInk(accentColor) : "currentColor"}
               strokeWidth="1.7"
               strokeDasharray="2 2"
             />

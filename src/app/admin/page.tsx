@@ -183,7 +183,7 @@ export default async function AdminDashboardPage({
             footprint, which is the part that only ever grows. */}
         <div className="h-2 w-full overflow-hidden rounded-full bg-background">
           <div
-            className="h-2 rounded-full bg-primary"
+            className="h-2 rounded-full bg-primary-bright"
             style={{ width: `${Math.min(100, Math.max(storagePercent, storage.totalBytes > 0 ? 0.5 : 0))}%` }}
           />
         </div>
@@ -240,7 +240,7 @@ export default async function AdminDashboardPage({
                 <span className="w-28 shrink-0 text-muted tabular-nums">{r.day}</span>
                 <div className="h-2 flex-1 rounded-full bg-background">
                   <div
-                    className="h-2 rounded-full bg-primary"
+                    className="h-2 rounded-full bg-primary-bright"
                     style={{ width: `${(r.gross / maxGross) * 100}%` }}
                   />
                 </div>
@@ -270,7 +270,7 @@ export default async function AdminDashboardPage({
                 <span className="w-28 shrink-0 text-muted tabular-nums">{r.day}</span>
                 <div className="h-2 flex-1 rounded-full bg-background">
                   <div
-                    className="h-2 rounded-full bg-primary"
+                    className="h-2 rounded-full bg-primary-bright"
                     style={{ width: `${(r.signups / maxSignups) * 100}%` }}
                   />
                 </div>
