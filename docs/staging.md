@@ -272,6 +272,7 @@ registered), then the Vercel logs for "push: Apple refused some".
 
 What has to be tested first, and the prod steps in order:
 `docs/staging-test-checklist.md`.
+
 When a change tested on `staging` is good: merge `staging` → `main` (or
 cherry-pick the commits), push `main`, and the normal prod deploy carries it
 live. The tooling files added for staging (`supabase/staging_full_setup.sql`,
