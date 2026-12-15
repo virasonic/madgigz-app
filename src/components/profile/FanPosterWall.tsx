@@ -160,12 +160,14 @@ function PosterTile({
 
 function PhotoTile({
   tile,
+  mine,
   colSpan,
   colWidth,
   tilt,
   onOpen,
 }: {
   tile: PhotoWallTile;
+  mine: boolean;
   colSpan: number;
   colWidth: number;
   tilt: string;
@@ -186,7 +188,7 @@ function PhotoTile({
       {/* eslint-disable-next-line @next/next/no-img-element -- fan photo, see note */}
       <img
         src={tile.photo.mediaUrl}
-        alt={t("profile.wallPhotoAlt", { what: tile.event.title })}
+        alt={t(mine ? "profile.wallPhotoAlt" : "profile.wallFanPhotoAlt", { what: tile.event.title })}
         ref={measure}
         loading="lazy"
         onLoad={onLoad}
@@ -198,9 +200,11 @@ function PhotoTile({
 
 function PosterCollage({
   tiles,
+  userId,
   onOpenPhoto,
 }: {
   tiles: WallTile[];
+  userId: string;
   onOpenPhoto: (tile: PhotoWallTile) => void;
 }) {
   // Measure the grid's own width so a tile's pixel height can be derived from
@@ -239,6 +243,7 @@ function PosterCollage({
           <PhotoTile
             key={tile.key}
             tile={tile}
+            mine={tile.photo.userId === userId}
             colSpan={spans[i]}
             colWidth={colWidth}
             tilt={tilt}
@@ -256,21 +261,26 @@ const FILTERS: { key: WallFilter; labelKey: string }[] = [
   { key: "photos", labelKey: "profile.wallContentPhotos" },
 ];
 
-// The attended memories wall (#116) on the Recuerdos tab, its only user: the
-// posters of the nights the fan was at with their own photos from each pinned
-// in beside them, newest night first, packed into the measured masonry above.
+// A memories wall (#116) on the Recuerdos tab, its only user: the posters of a
+// set of nights with the photos from each pinned in beside them, newest night
+// first, packed into the measured masonry above. Two walls use it: the nights
+// someone went to, with their own photos, and the nights an artist played, with
+// the crowd's approved photos as well as their own.
 export function FanPosterGrid({
   title,
   subtitle,
   events,
   photos,
+  userId,
   action,
 }: {
   title: string;
   subtitle: string;
   events: EventItem[];
-  /** The fan's own photos, in any status - this is their wall, not a public one. */
+  /** Their own photos in any status, plus anyone else's the wall should show. */
   photos: FanPhoto[];
+  /** Whose wall it is: only their own photos can be deleted from it. */
+  userId: string;
   /** Optional control beside the heading - the story export button (#228). */
   action?: React.ReactNode;
 }) {
@@ -348,7 +358,7 @@ export function FanPosterGrid({
         </p>
       )}
 
-      <PosterCollage tiles={tiles} onOpenPhoto={setOpen} />
+      <PosterCollage tiles={tiles} userId={userId} onOpenPhoto={setOpen} />
 
       {/* Outside the grid: a tile is rotated, and a transformed ancestor would
           become the containing block of the viewer's fixed overlay. */}
@@ -358,7 +368,7 @@ export function FanPosterGrid({
           photo={{ ...open.photo, eventTitle: open.event.title }}
           eventHref={inAppEventPath(open.event)}
           onClose={() => setOpen(null)}
-          onDelete={() => handleDelete(open.photo)}
+          onDelete={open.photo.userId === userId ? () => handleDelete(open.photo) : undefined}
         />
       )}
     </div>

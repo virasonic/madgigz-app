@@ -1,10 +1,9 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
-import Avatar from "@/components/ui/Avatar";
 import BackButton from "@/components/ui/BackButton";
+import FanPhotoReviewCard from "@/components/fan-photos/FanPhotoReviewCard";
 import PhotoViewer from "@/components/fan-photos/PhotoViewer";
 import { useT } from "@/lib/i18n/LocaleProvider";
 import { dateLocale } from "@/lib/dates";
@@ -53,9 +52,10 @@ export default function FanPhotoReviewClient({
 
   function approveAll() {
     const previous = photos;
+    const ids = photos.filter((p) => p.status === "pending").map((p) => p.id);
     setPhotos((ps) => ps.map((p) => (p.status === "pending" ? { ...p, status: "approved" } : p)));
     startTransition(async () => {
-      const r = await reviewAllPending(event.id, "approved");
+      const r = await reviewAllPending(event.id, "approved", ids);
       if (!r.ok) {
         setPhotos(previous);
         setError(t("friends.failed"));
@@ -114,47 +114,13 @@ export default function FanPhotoReviewClient({
       ) : (
         <div className="mt-4 flex flex-col gap-3">
           {shown.map((p) => (
-            <div key={p.id} className="flex gap-3 rounded-2xl bg-surface p-3">
-              <button
-                type="button"
-                onClick={() => setOpen(p)}
-                className="h-32 w-24 shrink-0 overflow-hidden rounded-xl bg-background"
-                aria-label={t("fanPhotos.title")}
-              >
-                {/* eslint-disable-next-line @next/next/no-img-element -- Supabase Storage URL */}
-                <img src={p.mediaUrl} alt="" className="h-full w-full object-cover" />
-              </button>
-              <div className="flex min-w-0 flex-1 flex-col gap-2">
-                {p.user && (
-                  <Link href={`/profile/${p.user.username}`} className="flex items-center gap-2">
-                    <Avatar photoUrl={p.user.photoUrl} name={p.user.username} size={28} />
-                    <span className="truncate font-heading text-sm text-foreground">{p.user.username}</span>
-                  </Link>
-                )}
-                <div className="mt-auto flex gap-2">
-                  {p.status !== "approved" && (
-                    <button
-                      type="button"
-                      onClick={() => review(p, "approved")}
-                      disabled={isPending}
-                      className="flex-1 rounded-full bg-primary py-2 text-sm font-heading text-foreground disabled:opacity-60"
-                    >
-                      {p.status === "hidden" ? t("fanPhotos.unhide") : t("fanPhotos.approve")}
-                    </button>
-                  )}
-                  {p.status !== "hidden" && (
-                    <button
-                      type="button"
-                      onClick={() => review(p, "hidden")}
-                      disabled={isPending}
-                      className="flex-1 rounded-full border border-muted/40 py-2 text-sm font-heading text-muted disabled:opacity-60"
-                    >
-                      {t("fanPhotos.hide")}
-                    </button>
-                  )}
-                </div>
-              </div>
-            </div>
+            <FanPhotoReviewCard
+              key={p.id}
+              photo={p}
+              disabled={isPending}
+              onOpen={() => setOpen(p)}
+              onReview={(status) => review(p, status)}
+            />
           ))}
         </div>
       )}

@@ -54,20 +54,40 @@ const WALL_CONTENTS: { key: WallContent; labelKey: string }[] = [
   { key: "photos", labelKey: "profile.wallContentPhotos" },
 ];
 
+// Which wall is being shared: the nights someone went to, or (an artist's) the
+// nights they played. Same three designs; only the words on the image differ.
+const COPY = {
+  went: {
+    title: "profile.wallImageTitle",
+    countOne: "profile.wallImageCountOne",
+    count: "profile.wallImageCount",
+    nightPhotos: "profile.wallNightPhotos",
+  },
+  played: {
+    title: "profile.wallPlayedTitle",
+    countOne: "profile.wallPlayedCountOne",
+    count: "profile.wallPlayedCount",
+    nightPhotos: "profile.wallPlayedNightPhotos",
+  },
+} as const;
+
 export default function PosterWallExportButton({
+  wall,
   events,
   photosByEvent,
 }: {
+  wall: keyof typeof COPY;
   events: EventItem[];
   /**
-   * The fan's own photo URLs by show, newest upload first, in any status (a
-   * photo awaiting the artist's approval is still their memory). The page has
-   * already read them for the wall; pass a stable object, since a new identity
-   * re-renders the preview.
+   * The wall's photo URLs by show: the sharer's own in any status (one awaiting
+   * approval is still their memory) and, on an artist's "I played" wall, the
+   * crowd's approved ones. The page has already read them for the wall; pass a
+   * stable object, since a new identity re-renders the preview.
    */
   photosByEvent: Record<string, string[]>;
 }) {
   const { t, locale } = useT();
+  const copyKeys = COPY[wall];
   const [open, setOpen] = useState(false);
   const [format, setFormat] = useState<WallFormat>("wall");
   const [wallContent, setWallContent] = useState<WallContent>("both");
@@ -143,13 +163,13 @@ export default function PosterWallExportButton({
                 dateVenue: `${formatDate(night.date)} · ${night.venue ?? ""}`,
               },
               photosByEvent[night.id] ?? [],
-              t("profile.wallNightPhotos")
+              t(copyKeys.nightPhotos)
             );
           }
         } else {
           const copy: StoryCopy = {
-            title: t("profile.wallImageTitle"),
-            subtitle: count === 1 ? t("profile.wallImageCountOne") : t("profile.wallImageCount", { count }),
+            title: t(copyKeys.title),
+            subtitle: count === 1 ? t(copyKeys.countOne) : t(copyKeys.count, { count }),
             footer,
           };
           const posterArg = wallContent === "photos" ? [] : ordered;
@@ -176,7 +196,7 @@ export default function PosterWallExportButton({
     return () => {
       active = false;
     };
-  }, [open, format, wallContent, photosByEvent, allPhotos, ordered, count, formatDate, monthName, t]);
+  }, [open, format, wallContent, photosByEvent, allPhotos, ordered, count, formatDate, monthName, copyKeys, t]);
 
   // Offer the direct Instagram route only where it can work (native app, app id
   // set, Instagram installed); anything else keeps the two-button sheet.
@@ -237,13 +257,13 @@ export default function PosterWallExportButton({
   async function onShare() {
     if (!blob) return;
     setNote(null);
-    finish(await sharePosterWall(blob, FILENAME, t("profile.wallImageTitle")));
+    finish(await sharePosterWall(blob, FILENAME, t(copyKeys.title)));
   }
 
   async function onSave() {
     if (!blob) return;
     setNote(null);
-    finish(await savePosterWall(blob, FILENAME, t("profile.wallImageTitle")));
+    finish(await savePosterWall(blob, FILENAME, t(copyKeys.title)));
   }
 
   async function onStories() {
@@ -342,7 +362,7 @@ export default function PosterWallExportButton({
                       // eslint-disable-next-line @next/next/no-img-element -- a blob: object URL, not a remote asset for next/image
                       <img
                         src={previewUrl}
-                        alt={t("profile.wallImageTitle")}
+                        alt={t(copyKeys.title)}
                         className="h-full w-full object-cover"
                       />
                     ) : (

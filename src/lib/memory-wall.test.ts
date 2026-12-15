@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { WALL_INVITE_DAYS, buildWallTiles, photoUrlsByEvent } from "./memory-wall";
+import { WALL_INVITE_DAYS, buildWallTiles, photoUrlsByEvent, playedNights } from "./memory-wall";
 
 const TODAY = "2026-12-10";
 
@@ -155,5 +155,27 @@ describe("photoUrlsByEvent", () => {
 
   it("skips a row with no URL", () => {
     expect(photoUrlsByEvent([{ eventId: "new", mediaUrl: "" }])).toEqual({});
+  });
+});
+
+describe("playedNights", () => {
+  const show = (id: string, date: string, over = {}) => ({ id, date, active: true, cancelled: false, ...over });
+
+  it("keeps past shows only: tonight's gig isn't a memory yet", () => {
+    const shows = [show("past", "2026-12-09"), show("tonight", TODAY), show("next", "2026-12-11")];
+    expect(playedNights(shows, TODAY).map((s) => s.id)).toEqual(["past"]);
+  });
+
+  it("leaves out a show that was cancelled or taken down", () => {
+    const shows = [
+      show("cancelled", "2026-12-01", { cancelled: true }),
+      show("hidden", "2026-12-01", { active: false }),
+    ];
+    expect(playedNights(shows, TODAY)).toEqual([]);
+  });
+
+  it("lists a show once when the artist both owns it and is tagged on it", () => {
+    const shows = [show("a", "2026-12-01"), show("a", "2026-12-01")];
+    expect(playedNights(shows, TODAY)).toHaveLength(1);
   });
 });

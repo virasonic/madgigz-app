@@ -3,7 +3,8 @@
 import { revalidatePath } from "next/cache";
 import { revalidateEventPage } from "@/lib/revalidate-event";
 import { createClient } from "@/lib/supabase/server";
-import type { FanPhotoStatus } from "@/lib/fan-photos";
+import { playedEvent, type FanPhotoStatus } from "@/lib/fan-photos";
+import { markAttended } from "./attendance-actions";
 import { isOwnFanPhotoUrl } from "@/lib/fan-photo-url";
 
 // #195: fan photos are written with the caller's OWN client. The RLS policies
@@ -21,6 +22,8 @@ function refresh(eventId: string) {
   revalidateEventPage(eventId);
   revalidatePath(`/profile/fan-photos/${eventId}`);
   revalidatePath("/profile/[artistId]", "page");
+  // The organiser's own profile: its Fan photos tab and the waiting count.
+  revalidatePath("/profile");
   revalidatePath("/notifications");
   // The fan's Memories wall shows their own photos in any status, so a new or
   // deleted one has to land there straight away.
@@ -42,9 +45,17 @@ export async function addFanPhoto(eventId: string, mediaUrl: string): Promise<Re
     return { ok: false, error: "invalid_media" };
   }
 
-  const { error } = await supabase
-    .from("fan_photos")
-    .insert({ event_id: eventId, user_id: user.id, media_url: mediaUrl, status: "pending" });
+  const insert = () =>
+    supabase
+      .from("fan_photos")
+      .insert({ event_id: eventId, user_id: user.id, media_url: mediaUrl, status: "pending" });
+  let { error } = await insert();
+  // The database takes photos from people who were there, and an artist who
+  // played never said so. Record it for them - their own row, the same one "I
+  // was there" writes, and markAttended keeps it to past shows - then retry.
+  if (error?.code === "42501" && (await playedEvent(supabase, user.id, eventId))) {
+    if ((await markAttended(eventId)).ok) ({ error } = await insert());
+  }
   if (error) {
     // The guard trigger raises check_violation (23514) with the limit message;
     // a policy refusal is 42501 and means "you didn't attend this".
@@ -111,9 +122,15 @@ export async function reviewFanPhoto(
   return { ok: true };
 }
 
+/**
+ * Review a show's waiting photos in one go. Takes the ids the organiser had on
+ * screen: a photo that arrived since the page loaded must wait its turn rather
+ * than go public without anyone having looked at it.
+ */
 export async function reviewAllPending(
   eventId: string,
-  status: Exclude<FanPhotoStatus, "pending">
+  status: Exclude<FanPhotoStatus, "pending">,
+  photoIds: string[]
 ): Promise<Result & { count: number }> {
   const supabase = await createClient();
   const {
@@ -126,6 +143,7 @@ export async function reviewAllPending(
     .update({ status })
     .eq("event_id", eventId)
     .eq("status", "pending")
+    .in("id", photoIds)
     .select("id");
   if (error) {
     console.error("reviewAllPending failed:", error);

@@ -5627,10 +5627,6 @@ $$;
 select origin, note, created_at from public.storage_origins order by created_at;
 
 
--- ############# addendum_076_push_notifications.sql #############
-
--- Addendum 076: push notifications on the phone (#253).
-
 -- ############# addendum_077_ticket_buyer_name.sql #############
 -- Addendum 077: the name a guest gives at checkout (#240)
 --

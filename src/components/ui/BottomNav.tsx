@@ -8,7 +8,7 @@ import { isArtistRole } from "@/lib/roles";
 import { useT } from "@/lib/i18n/LocaleProvider";
 import { useLiveUnreadCount } from "@/lib/realtime";
 import { FEED_TO_TOP_EVENT } from "@/lib/ui-events";
-import { ExploreIcon, FeedIcon, FriendsIcon, NoteIcon, PersonIcon, RecuerdosIcon, TicketIcon } from "@/components/ui/nav-icons";
+import { ExploreIcon, FeedIcon, NoteIcon, PersonIcon, RecuerdosIcon, TicketIcon } from "@/components/ui/nav-icons";
 
 interface NavItem {
   href: string;
@@ -53,11 +53,9 @@ export default function BottomNav({
     { href: "/feed", label: t("nav.feed"), icon: FeedIcon },
     { href: "/explore", label: t("nav.explore"), icon: ExploreIcon },
     { href: "/saved", label: t("nav.tickets"), icon: TicketIcon },
-    // #230 is a fan-account reformat only: a fan gets the new Recuerdos tab here,
-    // while artists/pros/admins keep the Friends tab exactly as before.
-    role === "fan"
-      ? { href: "/recuerdos", label: t("nav.recuerdos"), icon: RecuerdosIcon }
-      : { href: "/friends", label: t("nav.friends"), icon: FriendsIcon },
+    // Everyone has a Memories wall (#258): a fan's is the nights they went to,
+    // an artist's adds the nights they played. Friends is a row on the profile.
+    { href: "/recuerdos", label: t("nav.recuerdos"), icon: RecuerdosIcon },
     {
       href: "/profile",
       label: t("nav.profile"),
@@ -83,7 +81,6 @@ export default function BottomNav({
           isGuest &&
           (item.href === "/saved" ||
             item.href === "/recuerdos" ||
-            item.href === "/friends" ||
             item.href === "/profile");
         const href = requiresAccount
           ? `/signin?next=${encodeURIComponent(item.href)}`

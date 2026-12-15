@@ -31,7 +31,7 @@ export type WallTile<E extends WallEvent = EventItem, P extends WallPhoto = FanP
       kind: "poster";
       key: string;
       event: E;
-      /** The fan's own photos from this night, in any status. */
+      /** How many of the wall's photos are from this night. */
       photoCount: number;
       /** Recent night with no photos yet: the poster asks for them. */
       invite: boolean;
@@ -54,6 +54,23 @@ function daysBefore(todayUtc: string, days: number): string | null {
 
 function compare(a: string, b: string): number {
   return a < b ? -1 : a > b ? 1 : 0;
+}
+
+/**
+ * The nights an artist played, for their "I played" wall: past by UTC date,
+ * still listed (a hidden or cancelled show isn't one), each once however many
+ * ways they are attached to it.
+ */
+export function playedNights<E extends WallEvent & Pick<EventItem, "active" | "cancelled">>(
+  shows: readonly E[],
+  todayUtc: string
+): E[] {
+  const seen = new Set<string>();
+  return shows.filter((show) => {
+    if (!show.active || show.cancelled || day(show.date) >= day(todayUtc) || seen.has(show.id)) return false;
+    seen.add(show.id);
+    return true;
+  });
 }
 
 /**

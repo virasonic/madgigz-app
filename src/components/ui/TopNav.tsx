@@ -102,6 +102,18 @@ export default function TopNav({
     router.push(q ? `/explore?q=${encodeURIComponent(q)}` : "/explore");
   }
 
+  // Approved artists get the create-a-gig action as a pill - the same full gate
+  // the feed "+" uses (artist-capable AND approved); the add-show page still
+  // guards the payout requirement (#85) on top. A promoter or venue gets the
+  // same pill into their own panel's form (the profile screen already sends
+  // them there). The profile's own Add Show / Scan buttons hide from md, so
+  // this pill is the one way in on a desktop.
+  const addShowHref = canActAsArtist({ role, artistStatus })
+    ? "/profile/add-show"
+    : isPro
+      ? "/pro/events/new"
+      : null;
+
   // The destinations. Tonight (/conciertos-hoy) is a public page, but it wears
   // this same bar, so from in here it reads as one more tab.
   const primary: NavItem[] = [
@@ -109,12 +121,14 @@ export default function TopNav({
     { href: "/explore", label: t("nav.explore"), icon: ExploreIcon },
     { href: "/conciertos-hoy", label: t("nav.tonight"), icon: TonightIcon },
     { href: "/saved", label: t("nav.tickets"), icon: TicketIcon },
-    // #230 is a fan-account reformat only: fans get the Recuerdos row; artists
-    // and everyone else keep Friends only.
-    ...(role === "fan" && !isGuest
-      ? [{ href: "/recuerdos", label: t("nav.recuerdos"), icon: RecuerdosIcon }]
+    ...(!isGuest
+      ? [
+          { href: "/recuerdos", label: t("nav.recuerdos"), icon: RecuerdosIcon },
+          // With the Add Show pill in the bar there isn't room for both at a
+          // small laptop's width, so Friends is on the profile, as on a phone.
+          ...(addShowHref ? [] : [{ href: "/friends", label: t("nav.friends"), icon: FriendsIcon }]),
+        ]
       : []),
-    ...(!isGuest ? [{ href: "/friends", label: t("nav.friends"), icon: FriendsIcon }] : []),
     // The organiser pitch: for a stranger only. A signed-in person has made
     // their choice.
     ...(isGuest ? [{ href: "/for-artists", label: t("publicShell.forArtists"), icon: NoteIcon }] : []),
@@ -129,18 +143,6 @@ export default function TopNav({
   if (role === "admin") staff.push({ href: "/admin", label: "Admin panel", icon: ShieldIcon });
   if (role === "analyst") staff.push({ href: "/exports", label: "Exports", icon: ShieldIcon });
   if (isPro) staff.push({ href: "/pro", label: "Pro panel", icon: ShieldIcon });
-
-  // Approved artists get the create-a-gig action as a pill - the same full gate
-  // the feed "+" uses (artist-capable AND approved); the add-show page still
-  // guards the payout requirement (#85) on top. A promoter or venue gets the
-  // same pill into their own panel's form (the profile screen already sends
-  // them there). The profile's own Add Show / Scan buttons hide from md, so
-  // this pill is the one way in on a desktop.
-  const addShowHref = canActAsArtist({ role, artistStatus })
-    ? "/profile/add-show"
-    : isPro
-      ? "/pro/events/new"
-      : null;
 
   function gatedClick(href: string) {
     return (e: React.MouseEvent) => {

@@ -73,24 +73,48 @@ export async function fetchFanPhotosForEvent(
   return ((data ?? []) as unknown as FanPhotoRow[]).map(map);
 }
 
-/** Approved photos across an organiser's shows, newest first. */
-export async function fetchApprovedPhotosForOrganiser(
+// PostgREST carries an `in` list in the URL, so a long list of shows goes in
+// slices rather than one request that outgrows it.
+const EVENT_ID_CHUNK = 100;
+
+/**
+ * Photos in the given states across a set of shows, newest first: the Fan
+ * photos tab on an organiser's public page (approved only) and on their own
+ * profile (all three). The caller decides which shows count - the ones the page
+ * bills - so a show they were tagged on is covered as well as one they created.
+ * RLS still has the last word: anything not approved comes back only to the
+ * fan, whoever runs the show, or an admin.
+ */
+export async function fetchFanPhotosForEvents(
   supabase: SupabaseClient,
-  organiserId: string,
-  limit = 6
+  eventIds: readonly string[],
+  statuses: readonly FanPhotoStatus[],
+  limit = 300
 ): Promise<FanPhoto[]> {
-  const { data, error } = await supabase
-    .from("fan_photos")
-    .select(`${WITH_USER}, events!inner(title, artist_id, pro_account_id)`)
-    .eq("status", "approved")
-    .or(`artist_id.eq.${organiserId},pro_account_id.eq.${organiserId}`, { referencedTable: "events" })
-    .order("created_at", { ascending: false })
-    .limit(limit);
-  if (error) {
-    if (!MISSING.has(error.code)) console.error("fetchApprovedPhotosForOrganiser failed:", error);
-    return [];
+  const ids = [...new Set(eventIds)];
+  const chunks: string[][] = [];
+  for (let i = 0; i < ids.length; i += EVENT_ID_CHUNK) chunks.push(ids.slice(i, i + EVENT_ID_CHUNK));
+
+  const results = await Promise.all(
+    chunks.map((chunk) =>
+      supabase
+        .from("fan_photos")
+        .select(`${WITH_USER}, events(title)`)
+        .in("event_id", chunk)
+        .in("status", [...statuses])
+        .order("created_at", { ascending: false })
+        .limit(limit)
+    )
+  );
+  const photos: FanPhoto[] = [];
+  for (const { data, error } of results) {
+    if (error) {
+      if (!MISSING.has(error.code)) console.error("fetchFanPhotosForEvents failed:", error);
+      continue;
+    }
+    photos.push(...((data ?? []) as unknown as FanPhotoRow[]).map(map));
   }
-  return ((data ?? []) as unknown as FanPhotoRow[]).map(map);
+  return photos.sort((x, y) => y.createdAt.localeCompare(x.createdAt)).slice(0, limit);
 }
 
 /** A fan's approved photos, newest first (a friend's profile strip). */
@@ -136,6 +160,24 @@ export async function fetchMyFanPhotos(
     return [];
   }
   return ((data ?? []) as unknown as FanPhotoRow[]).map(map);
+}
+
+/** Whether this account played the show: it is theirs, or they are tagged on it. */
+export async function playedEvent(
+  supabase: SupabaseClient,
+  userId: string,
+  eventId: string
+): Promise<boolean> {
+  const [own, tagged] = await Promise.all([
+    supabase.from("events").select("id").eq("id", eventId).eq("artist_id", userId).maybeSingle(),
+    supabase
+      .from("event_artists")
+      .select("event_id")
+      .eq("event_id", eventId)
+      .eq("profile_id", userId)
+      .maybeSingle(),
+  ]);
+  return Boolean(own.data || tagged.data);
 }
 
 /** Photos waiting for review on one show, for the manage-show badge. */

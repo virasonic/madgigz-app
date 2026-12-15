@@ -118,7 +118,7 @@ async function ensureFont(font: string) {
 interface Scaffold {
   canvas: HTMLCanvasElement;
   ctx: CanvasRenderingContext2D;
-  colours: { background: string; surface: string; foreground: string; muted: string; primary: string; accent: string };
+  colours: { background: string; surface: string; foreground: string; muted: string; primaryBright: string; accent: string };
   display: string;
   sans: string;
   contentTop: number;
@@ -136,7 +136,7 @@ async function storyScaffold(copy: StoryCopy): Promise<Scaffold | null> {
     surface: cssVar("--surface", "#171210"),
     foreground: cssVar("--foreground", "#f3f1d1"),
     muted: cssVar("--muted", "#a89f8c"),
-    primary: cssVar("--primary", "#683dbe"),
+    primaryBright: cssVar("--primary-bright", "#b703ff"),
     accent: cssVar("--accent", "#9aa0a6"),
   };
 
@@ -426,8 +426,10 @@ export async function renderNightStory(
   ctx.fillStyle = colours.foreground;
   ctx.font = `400 78px ${display}`;
   fillTextEllipsis(ctx, hero.title, tx, by, innerW);
-  by -= 70;
-  ctx.fillStyle = colours.primary;
+  // Clear of the title's capitals (Anton is tall), in the purple meant for text:
+  // the fill one is unreadable on the scrim.
+  by -= 92;
+  ctx.fillStyle = colours.primaryBright;
   ctx.font = `700 26px ${sans}`;
   ctx.fillText(hero.eyebrow.toUpperCase(), tx, by);
 

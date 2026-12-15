@@ -22,7 +22,6 @@ export default function MyNightPhotos({
   eventTitle,
   photos,
   userId,
-  hasWall,
   className = "",
 }: {
   eventId: string;
@@ -31,8 +30,6 @@ export default function MyNightPhotos({
   /** The visitor's own photos on this show, any status. */
   photos: FanPhoto[];
   userId: string;
-  /** Only a fan has a Memories wall; an organiser who was there adds photos without one. */
-  hasWall: boolean;
   /** Placement on the page; the event page owns where this block sits. */
   className?: string;
 }) {
@@ -199,9 +196,9 @@ export default function MyNightPhotos({
         onChange={(e) => handleFiles(e.target.files)}
       />
       <p className="mt-2 text-xs leading-relaxed text-muted">
-        {t(hasWall ? "fanPhotos.rule" : "fanPhotos.ruleNoWall", { limit: FAN_PHOTO_LIMIT })}
+        {t("fanPhotos.rule", { limit: FAN_PHOTO_LIMIT })}
       </p>
-      {addedToWall && hasWall && (
+      {addedToWall && (
         <p className="mt-1 text-xs text-foreground" role="status">
           {t("fanPhotos.addedToWall")}{" "}
           <Link href="/recuerdos" className="text-accent hover:underline">

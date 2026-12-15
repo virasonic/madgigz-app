@@ -13,11 +13,14 @@ export default function PhotoViewer({
   photo,
   onClose,
   onDelete,
+  onHide,
   eventHref,
 }: {
   photo: FanPhoto;
   onClose: () => void;
   onDelete?: () => void;
+  /** Organiser only: take an approved photo off the public pages. */
+  onHide?: () => void;
   /** In-app link to the photo's show (inAppEventPath). Omit on the show itself. */
   eventHref?: string;
 }) {
@@ -92,6 +95,18 @@ export default function PhotoViewer({
             className="rounded-full border border-danger/40 px-4 py-1.5 text-xs font-heading text-danger"
           >
             {t("fanPhotos.delete")}
+          </button>
+        )}
+        {onHide && (
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              onHide();
+            }}
+            className="rounded-full border border-muted/40 px-4 py-1.5 text-xs font-heading text-foreground"
+          >
+            {t("fanPhotos.hide")}
           </button>
         )}
       </div>
