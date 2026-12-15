@@ -762,6 +762,15 @@ export const es: Messages = {
     },
   },
 
+  // Notificaciones push en el móvil (#253).
+  push: {
+    settingsLabel: "Notificaciones en este móvil",
+    blocked: "Desactivadas en los ajustes del iPhone. Toca para cambiarlo",
+    promptTitle: "Recíbelas en tu móvil",
+    promptBody: "Te avisamos cuando pase algo, aunque tengas MadGigz cerrada. De noche no te molestamos, salvo que un amigo te envíe algo.",
+    promptButton: "Activar notificaciones",
+    failed: "No ha funcionado. Inténtalo de nuevo en un momento.",
+  },
   notifications: {
     title: "Notificaciones",
     emptyArtist:

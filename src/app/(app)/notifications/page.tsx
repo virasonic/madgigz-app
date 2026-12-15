@@ -26,6 +26,7 @@ export default async function NotificationsPage() {
       initialNotifications={notifications}
       now={now}
       isArtist={isArtistRole(user.role)}
+      userId={user.id}
     />
   );
 }

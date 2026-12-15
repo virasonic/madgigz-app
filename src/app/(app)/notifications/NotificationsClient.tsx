@@ -2,13 +2,19 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
-import { AppNotification, describeGroup, groupNotifications, Translate } from "@/lib/notifications";
+import {
+  AppNotification,
+  describeGroup,
+  groupNotifications,
+  notificationPath,
+  Translate,
+} from "@/lib/notifications";
 import { markNotificationsRead } from "./actions";
 import BackButton from "@/components/ui/BackButton";
 import FriendButton from "@/components/friends/FriendButton";
 import { useT } from "@/lib/i18n/LocaleProvider";
 import { dateLocale } from "@/lib/dates";
-import { inAppEventPath } from "@/lib/event-url";
+import PushPrompt from "@/components/native/PushPrompt";
 
 function timeAgo(iso: string, now: number, t: Translate, dl: string) {
   const mins = Math.floor((now - new Date(iso).getTime()) / 60000);
@@ -25,7 +31,9 @@ export default function NotificationsClient({
   initialNotifications,
   now,
   isArtist,
+  userId,
 }: {
+  userId: string;
   initialNotifications: AppNotification[];
   // Only artists get followers or get put on a bill, so promising a fan those
   // things describes an app they aren't using.
@@ -59,6 +67,7 @@ export default function NotificationsClient({
           <BackButton href="/profile" />
           <h1 className="font-display text-2xl text-foreground">{t("notifications.title")}</h1>
         </div>
+        <PushPrompt userId={userId} />
         <p className="text-sm text-muted">
           {isArtist ? t("notifications.emptyArtist") : t("notifications.emptyFan")}
         </p>
@@ -75,6 +84,7 @@ export default function NotificationsClient({
         <h1 className="font-display text-2xl text-foreground">{t("notifications.title")}</h1>
       </div>
 
+      <PushPrompt userId={userId} />
       <div className="flex flex-col gap-2">
         {groups.map((g) => {
           const { title, detail } = describeGroup(g, t);
@@ -117,16 +127,7 @@ export default function NotificationsClient({
           // Only the ones tied to a show, or to a friend, go anywhere. "X started
           // following you" has no page worth opening - a dead tap is worse than
           // none.
-          const href =
-            n.type === "ticket_offer" && n.payload?.token
-              ? `/claim/${n.payload.token}`
-              : n.type === "fan_photo_pending" && n.eventId
-                ? `/profile/fan-photos/${n.eventId}`
-                : n.eventId
-                  ? inAppEventPath(n.eventId)
-                  : n.type === "friend_accepted" && n.actorId
-                    ? `/profile/${n.actorId}`
-                    : null;
+          const href = notificationPath(n);
           return href ? (
             <button
               key={g.key}

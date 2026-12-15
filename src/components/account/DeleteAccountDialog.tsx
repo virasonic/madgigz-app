@@ -10,6 +10,7 @@ import {
   requestAccountDeletion,
 } from "@/app/(app)/profile/account-actions";
 import { createClient } from "@/lib/supabase/client";
+import { forgetPushDevice } from "@/lib/push-client";
 import { useT } from "@/lib/i18n/LocaleProvider";
 import { dateLocale } from "@/lib/dates";
 import { useDragToDismiss } from "@/components/ui/useDragToDismiss";
@@ -60,6 +61,7 @@ export default function DeleteAccountDialog({ onClose }: { onClose: () => void }
       }
       // Signing out is part of the act: leaving them logged in after asking to
       // be deleted invites them to keep using an account that is on its way out.
+      await forgetPushDevice();
       await createClient().auth.signOut();
       router.replace("/");
       router.refresh();

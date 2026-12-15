@@ -11,6 +11,7 @@ import IntroReelNudge from "@/components/artist/IntroReelNudge";
 import { fetchArtistIntro } from "@/lib/supabase/queries";
 import { fetchShellUser } from "@/lib/shell-user";
 import ActivityTouch from "@/components/analytics/ActivityTouch";
+import PushSync from "@/components/native/PushSync";
 
 export default async function AppLayout({
   children,
@@ -86,6 +87,8 @@ export default async function AppLayout({
       <LandscapeGuard />
       {/* Signed-in only: a guest has no row to stamp (#228 activity). */}
       {user && <ActivityTouch userId={user.id} />}
+      {/* Not while "viewing as" someone: their notifications aren't ours. */}
+      {user && !impersonating && <PushSync userId={user.id} unreadCount={unreadCount} />}
       {showLegalUpdate && <LegalUpdateNotice />}
       {showIntroNudge && <IntroReelNudge legalNoticePending={showLegalUpdate} />}
       <TopNav

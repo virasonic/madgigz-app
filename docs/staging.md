@@ -244,6 +244,30 @@ Rebuild only when something under `ios/` changed.
   raised by one. Web changes need no upload.
 - **Not there yet:** an Android version.
 
+### Push notifications on staging (#253) — **(you)**, once
+
+1. **Apple key.** developer.apple.com → Certificates, Identifiers & Profiles →
+   Keys → **+** → tick *Apple Push Notifications service (APNs)* → environment
+   *Sandbox & Production*, team scoped → Register → download the `.p8` (Apple lets
+   you download it once; keep it in the password manager). One key covers both
+   MadGigz and MGZ Staging, and prod later.
+2. **Vercel**, scope **Preview** only: `APNS_KEY_ID` (the 10-character Key ID) and
+   `APNS_PRIVATE_KEY` (everything inside the `.p8`). Then redeploy `staging`.
+   `/api/health` shows both as `ok`.
+3. **Staging Supabase:** Database → Extensions → enable `pg_net`; then run
+   `supabase/addendum_076_push_notifications.sql` in the SQL editor.
+4. Tell that database where its app is:
+   `update public.push_settings set dispatch_url = 'https://madgigz-app-git-staging-aura-sonic.vercel.app/api/push/dispatch';`
+5. **A new MGZ Staging build**, because the push plugin is native.
+
+Then, in the app: Profile → bell → *Turn on notifications*, lock the phone, and
+have another staging account send you a friend request.
+
+Nothing arrives? In order: `select status_code, content from net._http_response
+order by created desc limit 5;` (401 = wrong project's URL, 503 = key missing or
+not redeployed), then `select * from push_devices;` (empty = the phone never
+registered), then the Vercel logs for "push: Apple refused some".
+
 ## Promoting a change to production
 When a change tested on `staging` is good: merge `staging` → `main` (or
 cherry-pick the commits), push `main`, and the normal prod deploy carries it

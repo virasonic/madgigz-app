@@ -5,6 +5,8 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useMemo, useState } from "react";
 import Avatar from "@/components/ui/Avatar";
+import PushSettingsRow from "@/components/native/PushSettingsRow";
+import { forgetPushDevice } from "@/lib/push-client";
 import SocialLinks from "@/components/ui/SocialLinks";
 import { buildSocialLinks } from "@/lib/socials";
 import Button from "@/components/ui/Button";
@@ -79,6 +81,7 @@ function PayoutReturnDetector({ onReturn }: { onReturn: () => void }) {
 }
 
 function SettingsSheet({
+  userId,
   onClose,
   onSendFeedback,
   onLogOut,
@@ -91,6 +94,7 @@ function SettingsSheet({
   canSwitchAccounts,
   proType,
 }: {
+  userId: string;
   onClose: () => void;
   onSendFeedback: () => void;
   onLogOut: () => void;
@@ -168,6 +172,9 @@ function SettingsSheet({
             <span className="text-sm text-foreground">{t("preferences.title")}</span>
             <span className="text-xs text-muted">{t("preferences.settingsHint")}</span>
           </Link>
+
+          {/* Pushes to this phone (#253). Draws nothing outside the app. */}
+          <PushSettingsRow userId={userId} />
 
           {/* Mobile entry to the web admin panel (#157) - the desktop SideNav
               already links here, but the phone had no way in. Label stays
@@ -457,6 +464,8 @@ export default function ProfileClient({
   );
 
   async function handleLogOut() {
+    // Before anything else: this phone stops being theirs to notify (#253).
+    await forgetPushDevice();
     const supabase = createClient();
     await supabase.auth.signOut();
     // Don't leave this account's offline tickets on the device for the next
@@ -816,6 +825,7 @@ export default function ProfileClient({
       )}
       {settingsOpen && (
         <SettingsSheet
+          userId={user.id}
           onClose={settingsModal.close}
           // Closes Settings on the way, so the feedback sheet isn't stacked on
           // top of another one and closing it doesn't reveal a sheet nobody

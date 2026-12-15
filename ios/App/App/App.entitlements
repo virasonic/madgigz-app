@@ -16,5 +16,9 @@
 		     (#235). Drop only once that host has been a redirect for a long while. -->
 		<string>applinks:madgigz.aurasonic.es</string>
 	</array>
+	<!-- Push notifications (#253). "development" is right for both: Xcode swaps
+	     it for "production" when it signs a TestFlight or App Store build. -->
+	<key>aps-environment</key>
+	<string>development</string>
 </dict>
 </plist>

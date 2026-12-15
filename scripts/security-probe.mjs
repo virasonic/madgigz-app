@@ -476,6 +476,39 @@ try {
     report("anon cannot ask who attended a show", Boolean(error), `returned ${data}`);
   }
 
+  // ---- 13. Push notifications are server-only (addendum_076) ---------------
+  console.log("\n13. Phones registered for push");
+  {
+    const token = `PROBE${stamp}`.padEnd(64, "0");
+    const { error: seedError } = await admin
+      .from("push_devices")
+      .insert({ token, user_id: victim.id, platform: "ios", app_id: "probe" });
+    if (seedError) {
+      console.log(`  SKIP  push_devices isn't here yet (${seedError.code}) - run addendum_076`);
+    } else {
+      for (const table of ["push_devices", "push_queue", "push_settings"]) {
+        const { data, error } = await attacker.client.from(table).select("*").limit(1);
+        report(`cannot read ${table}`, Boolean(error), `got ${data?.length} rows and no error`);
+      }
+      await attacker.client.from("push_devices").update({ user_id: attacker.id }).eq("token", token);
+      await attacker.client.from("push_devices").delete().eq("token", token);
+      const { data: phone } = await admin
+        .from("push_devices")
+        .select("user_id")
+        .eq("token", token)
+        .maybeSingle();
+      report("cannot take over or remove someone's phone", phone?.user_id === victim.id, `now ${phone?.user_id}`);
+      for (const [fn, args] of [
+        ["claim_push_queue", { p_limit: 1 }],
+        ["request_push_dispatch", {}],
+        ["push_unread_counts", { p_users: [victim.id] }],
+      ]) {
+        const { error } = await attacker.client.rpc(fn, args);
+        report(`cannot call ${fn}()`, Boolean(error), "it ran");
+      }
+    }
+  }
+
   // ---- Teardown -----------------------------------------------------------
   await admin.from("events").delete().eq("id", victimEvent.id);
 } catch (err) {

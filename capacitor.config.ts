@@ -43,6 +43,11 @@ const config: CapacitorConfig = {
     allowNavigation: ["*.stripe.com", "madgigz.aurasonic.es"],
   },
   plugins: {
+    PushNotifications: {
+      // Show a push even while the app is open (#253): the bell's dot is easy to
+      // miss mid-scroll, and "a friend sent you a ticket" shouldn't wait.
+      presentationOptions: ["banner", "list", "badge", "sound"],
+    },
     SplashScreen: {
       // DON'T auto-hide on a timer. This is a remote-URL shell, so first paint
       // depends on the network + SSR + auth and regularly takes longer than any

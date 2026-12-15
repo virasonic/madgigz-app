@@ -91,12 +91,13 @@ export async function middleware(request: NextRequest) {
 }
 
 export const config = {
-  // api/stripe/webhook and api/cron are excluded deliberately: they're called
-  // by Stripe and by Vercel Cron, not by a signed-in browser, so a Supabase
+  // api/stripe/webhook, api/cron and api/push/dispatch are excluded
+  // deliberately: they're called by Stripe, by Vercel Cron and by our own
+  // database (addendum_076), not by a signed-in browser, so a Supabase
   // auth round-trip per call is pure overhead - and the cookie rewriting this
   // middleware does has no business touching a machine-to-machine request that
   // carries its own credential.
   matcher: [
-    "/((?!api/stripe/webhook|api/cron|api/health|sw.js|offline.html|manifest.webmanifest|_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)",
+    "/((?!api/stripe/webhook|api/cron|api/push/dispatch|api/health|sw.js|offline.html|manifest.webmanifest|_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)",
   ],
 };

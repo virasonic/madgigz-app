@@ -3,8 +3,9 @@ import { addDays } from "@/lib/payouts";
 
 // The morning-after nudge (Memories): the day after a gig, everyone who was
 // there gets ONE notification inviting them to add their photos. Written by the
-// nightly cron on the service role, because clients cannot insert notifications
-// and there is no push - the row behind the bell is the whole delivery.
+// nightly cron on the service role, because clients cannot insert notifications.
+// The row behind the bell is also what becomes a push, held until 10:00 Madrid
+// time by addendum_076 so the cron's 03:00 doesn't wake anyone.
 
 /** One fan at one gig. */
 export interface FanGig {

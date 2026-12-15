@@ -54,6 +54,10 @@ export async function GET() {
     // should still show up here rather than fail silently at signup time.
     { key: "NEXT_PUBLIC_TURNSTILE_SITE_KEY", prefix: "0x", optional: true },
     { key: "TURNSTILE_SECRET_KEY", prefix: "0x", optional: true },
+    // Optional: without Apple's push key (#253) notifications stay behind the
+    // bell and nothing else changes.
+    { key: "APNS_KEY_ID", prefix: null, optional: true },
+    { key: "APNS_PRIVATE_KEY", prefix: null, optional: true },
   ] as const;
 
   const config = Object.fromEntries(

@@ -6,11 +6,16 @@ import {
   isNativeAuthCallback,
   restoreStatusBarOverlay,
 } from "@/lib/native";
+import { onPushTap } from "@/lib/push-client";
+import { markNotificationsRead } from "@/app/(app)/notifications/actions";
+
+// How long a tapped push waits for "mark as read" before opening its page.
+const READ_WAIT_MS = 600;
 
 // Native-shell wiring, mounted app-wide from the root layout so it's listening
 // whichever screen a sign-in was started from. A complete no-op on the web.
 //
-// Two jobs:
+// Three jobs:
 //  1. OAuth return trip - the system browser (opened by startOAuth) redirects to
 //     madgigz://auth-callback?code=...&role=...&next=... . We dismiss the browser
 //     sheet and forward that query to the site's own /auth/callback inside the
@@ -18,6 +23,8 @@ import {
 //     the user. No auth logic is duplicated here.
 //  2. Startup chrome - hide the splash once web content is up and set a light
 //     status bar for the near-black canvas.
+//  3. A tapped push notification - open what it is about (#253). Here rather
+//     than in the signed-in shell, so it works from any page the app was left on.
 export default function NativeBridge() {
   useEffect(() => {
     if (!isNativeApp()) return;
@@ -27,6 +34,20 @@ export default function NativeBridge() {
     // ships with a normal web deploy — no native rebuild needed.
     document.documentElement.classList.add("native-app");
     let removeListener: (() => void) | undefined;
+    let removePushTap: (() => void) | undefined;
+
+    void onPushTap(async (path, ids) => {
+      // Tapping it is reading it, so the bell and the icon agree. Not worth
+      // keeping anyone waiting for.
+      await Promise.race([
+        markNotificationsRead(ids).catch(() => {}),
+        new Promise((resolve) => setTimeout(resolve, READ_WAIT_MS)),
+      ]);
+      // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+      window.location.href = `${window.location.origin}${path}`;
+    }).then((remove) => {
+      removePushTap = remove;
+    });
 
     (async () => {
       const { App } = await import("@capacitor/app");
@@ -103,7 +124,10 @@ export default function NativeBridge() {
       removeListener = () => sub.remove();
     })();
 
-    return () => removeListener?.();
+    return () => {
+      removeListener?.();
+      removePushTap?.();
+    };
   }, []);
 
   return null;

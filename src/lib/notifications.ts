@@ -1,4 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { inAppEventPath } from "@/lib/event-url";
 
 export type NotificationType =
   | "tagged_in_event"
@@ -30,7 +31,7 @@ export interface AppNotification {
   payload: { note?: string; token?: string } | null;
 }
 
-interface NotificationRow {
+export interface NotificationRow {
   id: string;
   type: NotificationType;
   created_at: string;
@@ -40,6 +41,39 @@ interface NotificationRow {
   payload: { note?: string; token?: string } | null;
   events: { title: string; event_date: string } | null;
   actor: { artist_name: string | null; username: string } | null;
+}
+
+// Shared with the push sender (src/lib/push-dispatch.ts), so the phone and the
+// bell are built from exactly the same fields.
+export const NOTIFICATION_COLUMNS =
+  "id, type, created_at, read_at, event_id, actor_id, payload, events(title, event_date), actor:profiles!notifications_actor_id_fkey(artist_name, username)";
+
+export function toNotification(row: NotificationRow): AppNotification {
+  return {
+    id: row.id,
+    type: row.type,
+    createdAt: row.created_at,
+    readAt: row.read_at,
+    eventId: row.event_id,
+    eventTitle: row.events?.title ?? null,
+    eventDate: row.events?.event_date ?? null,
+    actorName: row.actor?.artist_name ?? row.actor?.username ?? null,
+    actorId: row.actor_id,
+    payload: row.payload ?? null,
+  };
+}
+
+/**
+ * Where tapping a notification goes, or null when there is no page worth
+ * opening ("X started following you"). Used by the bell's rows and by the push
+ * on the lock screen, so the two can't disagree.
+ */
+export function notificationPath(n: AppNotification): string | null {
+  if (n.type === "ticket_offer" && n.payload?.token) return `/claim/${n.payload.token}`;
+  if (n.type === "fan_photo_pending" && n.eventId) return `/profile/fan-photos/${n.eventId}`;
+  if (n.eventId) return inAppEventPath(n.eventId);
+  if (n.type === "friend_accepted" && n.actorId) return `/profile/${n.actorId}`;
+  return null;
 }
 
 // One query with both joins rather than a lookup per row - a busy fan's list is
@@ -52,9 +86,7 @@ export async function fetchNotifications(
 ): Promise<AppNotification[]> {
   const { data, error } = await supabase
     .from("notifications")
-    .select(
-      "id, type, created_at, read_at, event_id, actor_id, payload, events(title, event_date), actor:profiles!notifications_actor_id_fkey(artist_name, username)"
-    )
+    .select(NOTIFICATION_COLUMNS)
     .eq("recipient_id", userId)
     .order("created_at", { ascending: false })
     .limit(limit);
@@ -66,18 +98,7 @@ export async function fetchNotifications(
     return [];
   }
 
-  return ((data ?? []) as unknown as NotificationRow[]).map((row) => ({
-    id: row.id,
-    type: row.type,
-    createdAt: row.created_at,
-    readAt: row.read_at,
-    eventId: row.event_id,
-    eventTitle: row.events?.title ?? null,
-    eventDate: row.events?.event_date ?? null,
-    actorName: row.actor?.artist_name ?? row.actor?.username ?? null,
-    actorId: row.actor_id,
-    payload: row.payload ?? null,
-  }));
+  return ((data ?? []) as unknown as NotificationRow[]).map(toNotification);
 }
 
 export async function fetchUnreadCount(

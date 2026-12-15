@@ -814,6 +814,15 @@ export const en = {
     },
   },
 
+  // Push notifications on the phone (#253).
+  push: {
+    settingsLabel: "Notifications on this phone",
+    blocked: "Off in your iPhone settings. Tap to change",
+    promptTitle: "Get these on your phone",
+    promptBody: "We'll let you know when something happens, even with MadGigz closed. Nothing at night unless a friend is sending you something.",
+    promptButton: "Turn on notifications",
+    failed: "That didn't work. Try again in a moment.",
+  },
   notifications: {
     title: "Notifications",
     emptyArtist:
