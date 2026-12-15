@@ -9,6 +9,7 @@ import ServiceWorkerRegistrar from "@/components/pwa/ServiceWorkerRegistrar";
 import AppDownloadBanner from "@/components/pwa/AppDownloadBanner";
 import BootSplash from "@/components/pwa/BootSplash";
 import NativeBridge from "@/components/native/NativeBridge";
+import UpdateAppNotice from "@/components/native/UpdateAppNotice";
 import AttributionCapture from "@/components/analytics/AttributionCapture";
 
 // The brand type (#250): Anton for display, Poppins for everything else -
@@ -86,8 +87,9 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
       <body className="min-h-full flex flex-col bg-background text-foreground">
         <LocaleProvider locale={locale}>
           <StripeModeProvider testMode={stripeTestMode}>{children}</StripeModeProvider>
-          {/* Inside LocaleProvider: it reads useT for its copy. */}
+          {/* Inside LocaleProvider: both read useT for their copy. */}
           <AppDownloadBanner />
+          <UpdateAppNotice />
         </LocaleProvider>
         <BootSplash />
         <ServiceWorkerRegistrar />
