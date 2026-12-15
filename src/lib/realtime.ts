@@ -16,6 +16,20 @@ import { fetchUnreadCount } from "@/lib/notifications";
 // server-rendered value stands - the feature degrades to "reload to refresh",
 // exactly today's behaviour, rather than breaking.
 
+// Every subscription gets a topic of its own. The browser client is a singleton
+// and `.channel(name)` hands back the existing channel when the name is already
+// open, so two components watching the same thing under one name collide: the
+// second `.on()` throws "cannot add callbacks after subscribe()" and that
+// component never goes live, and whichever unmounts first closes the channel
+// for both. TopNav and BottomNav are mounted together and did exactly that -
+// the phone's Profile dot lost. The name is only a label (the `filter` picks
+// the rows), so a counter is enough to keep them apart.
+let subscriptionSeq = 0;
+function uniqueTopic(name: string): string {
+  subscriptionSeq += 1;
+  return `${name}-${subscriptionSeq}`;
+}
+
 // The bell. Seeded from the server-rendered count so there's no flash, then
 // kept live: any insert/update/delete on the caller's own notifications
 // triggers a fresh count. We re-count rather than track a delta because a
@@ -57,9 +71,12 @@ export function useLiveUnreadCount(userId: string, initial: number): number {
       const { data } = await supabase.auth.getSession();
       if (cancelled) return;
       if (data.session) await supabase.realtime.setAuth(data.session.access_token);
+      // Again: an unmount during setAuth has already run the cleanup, which had
+      // no channel to remove yet, so opening one now would leak it.
+      if (cancelled) return;
 
       channel = supabase
-        .channel(`notif-count-${userId}`)
+        .channel(uniqueTopic(`notif-count-${userId}`))
         .on(
           "postgres_changes",
           {
@@ -117,9 +134,12 @@ export function useLiveEventStats(
       const { data } = await supabase.auth.getSession();
       if (cancelled) return;
       if (data.session) await supabase.realtime.setAuth(data.session.access_token);
+      // Again: an unmount during setAuth has already run the cleanup, which had
+      // no channel to remove yet, so opening one now would leak it.
+      if (cancelled) return;
 
       channel = supabase
-        .channel(`event-stats-${eventId}`)
+        .channel(uniqueTopic(`event-stats-${eventId}`))
         .on(
           "postgres_changes",
           {
