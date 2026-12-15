@@ -17,7 +17,7 @@ const base: EventItem = {
   time: "21:00",
   price: 8,
   currency: "EUR",
-  accentColor: "#d76616",
+  accentColor: "#432663",
   category: "Live Music",
   image: "https://cdn.example/poster.jpg",
   capacity: 100,

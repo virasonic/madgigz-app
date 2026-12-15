@@ -250,7 +250,7 @@ export default function ContentReelCard({
 
         <button
           onClick={onOpen}
-          className="flex items-center justify-between rounded-2xl px-5 py-3.5"
+          className="flex w-fit items-center gap-4 rounded-full px-6 py-2.5 text-lg"
           style={{ backgroundColor: event.accentColor }}
         >
           {/* Externally-ticketed shows aren't sold through MadGigz, so the button

@@ -4,13 +4,14 @@
   --background: #0a0807;
   --surface: #171210;
   --surface-raised: #211a17;
-  /* #250: purple replaces the orange. --primary fills buttons and tinted chips
-     (cream text on it is 6.1:1). It is too dark to read as text or as a thin
-     outline on the near-black page (2.9:1), so those use --primary-bright
-     (4.3:1) instead: text-primary-bright, border-primary-bright,
-     ring-primary-bright. --primary-dark is the pressed/hover fill. */
-  --primary: #683dbe;
-  --primary-dark: #4f2b85;
+  /* #250: purple replaces the orange. --primary fills buttons and chips; it is
+     the logo's own purple (#262), and cream text on it is about 11:1. It is far
+     too dark for anything that has no text on it or must be noticed on the
+     near-black page (1.6:1): text, thin outlines, dots, switches and progress
+     bars use --primary-bright (4.3:1) instead. --primary-dark is the
+     pressed/hover fill. The first two are repeated in src/lib/accent.ts. */
+  --primary: #432663;
+  --primary-dark: #341c4f;
   --primary-bright: #b703ff;
   /* #202: dropped the teal for a cool silver/gunmetal grey matching the logo M.
      --accent is the lighter silver (links, tints, secondary-button hover);

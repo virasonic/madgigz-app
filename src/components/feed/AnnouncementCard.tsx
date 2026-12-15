@@ -4,6 +4,7 @@ import Image from "next/image";
 import { useEffect, useRef } from "react";
 import { ContentPost } from "@/lib/types";
 import { useT } from "@/lib/i18n/LocaleProvider";
+import { announcementAccent } from "@/lib/accent";
 
 // A post from MadGigz itself rather than from an artist about a show.
 //
@@ -40,7 +41,7 @@ export default function AnnouncementCard({
   // CSS below, which is how the admin panel composes one without any image
   // generation. See addendum_029.
   const isText = post.mediaType === "text" || (!post.image && !showVideo);
-  const accent = post.accentColor || "#683dbe";
+  const accent = announcementAccent(post.accentColor);
 
   // "Seen" means it filled the screen for a moment, not that it existed in the
   // DOM - the whole list is mounted at once in a snap scroller, so mount-time
@@ -104,7 +105,7 @@ export default function AnnouncementCard({
       style={
         isText
           ? {
-              backgroundImage: `radial-gradient(120% 80% at 15% 12%, ${accent}55, transparent 60%), radial-gradient(120% 80% at 90% 95%, #0d5c6d55, transparent 55%)`,
+              backgroundImage: `radial-gradient(120% 80% at 15% 12%, ${accent.glow}55, transparent 60%), radial-gradient(120% 80% at 90% 95%, #0d5c6d55, transparent 55%)`,
             }
           : undefined
       }
@@ -141,7 +142,7 @@ export default function AnnouncementCard({
       <div className="pointer-events-none relative flex flex-col gap-5">
         <span
           className="w-fit rounded-full px-3 py-1 text-xs font-heading uppercase tracking-wide text-foreground"
-          style={{ backgroundColor: accent }}
+          style={{ backgroundColor: accent.fill }}
         >
           {t("feed.fromMadgigz")}
         </span>

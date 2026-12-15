@@ -109,7 +109,7 @@ export default function BottomNav({
               {item.href === "/profile" && liveUnread > 0 && (
                 <span
                   aria-label={`${liveUnread} unread notifications`}
-                  className="absolute -right-1.5 -top-0.5 h-2.5 w-2.5 rounded-full bg-primary ring-2 ring-background"
+                  className="absolute -right-1.5 -top-0.5 h-2.5 w-2.5 rounded-full bg-primary-bright ring-2 ring-background"
                 />
               )}
             </span>

@@ -630,7 +630,7 @@ export default function TicketModal({
                           <input
                             id="guest-consent"
                             type="checkbox"
-                            className="mt-0.5 h-4 w-4 shrink-0 accent-primary"
+                            className="mt-0.5 h-4 w-4 shrink-0 accent-primary-bright"
                             checked={guestConsent}
                             onChange={(e) => setGuestConsent(e.target.checked)}
                           />
@@ -861,14 +861,23 @@ export default function TicketModal({
           // and the facts side by side: poster left and sticky, everything
           // else - title, tabs, tiers, buy - in the right column.
           <div className="xl:grid xl:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] xl:gap-8">
-            <div className="relative mb-4 aspect-[3/4] w-full overflow-hidden rounded-2xl bg-background xl:sticky xl:top-12 xl:mb-0 xl:self-start">
-              <Image
-                src={event.image}
-                alt={event.title}
-                fill
-                sizes="480px"
-                className="object-contain"
-              />
+            {/* No poster yet: a low band in the show's colour, not a tall empty
+                frame around a broken image. */}
+            <div
+              className={`relative mb-4 w-full overflow-hidden rounded-2xl bg-background xl:sticky xl:top-12 xl:mb-0 xl:self-start ${
+                event.image ? "aspect-[3/4]" : "aspect-[3/1] xl:aspect-[3/4]"
+              }`}
+              style={event.image ? undefined : { backgroundColor: event.accentColor }}
+            >
+              {event.image && (
+                <Image
+                  src={event.image}
+                  alt={event.title}
+                  fill
+                  sizes="480px"
+                  className="object-contain"
+                />
+              )}
             </div>
             <div className="min-w-0">
 

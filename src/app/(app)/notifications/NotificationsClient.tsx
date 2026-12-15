@@ -96,7 +96,7 @@ export default function NotificationsClient({
                 {g.unread && (
                   <span
                     aria-label={t("notifications.unread")}
-                    className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-primary"
+                    className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-primary-bright"
                   />
                 )}
               </div>

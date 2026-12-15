@@ -119,7 +119,7 @@ export default function LegalContactForm({ kind }: { kind: "complaint" | "conten
 
       {kind === "content-report" && (
         <label className="flex items-start gap-3 text-sm text-foreground/85">
-          <input type="checkbox" name="goodFaith" required className="mt-1 accent-primary" />
+          <input type="checkbox" name="goodFaith" required className="mt-1 accent-primary-bright" />
           <span>{t("legalForms.goodFaith")}</span>
         </label>
       )}

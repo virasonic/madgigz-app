@@ -355,7 +355,7 @@ export default function ProfileClient({
             <path d="M13.7 20a2 2 0 0 1-3.4 0" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
           </svg>
           {unreadCount > 0 && (
-            <span className="absolute right-2 top-2 h-2.5 w-2.5 rounded-full bg-primary ring-2 ring-surface" />
+            <span className="absolute right-2 top-2 h-2.5 w-2.5 rounded-full bg-primary-bright ring-2 ring-surface" />
           )}
         </Link>
 
@@ -570,7 +570,7 @@ export default function ProfileClient({
                 {key === "fanPhotos" && waitingPhotos > 0 && (
                   <span
                     aria-label={t("fanPhotos.ownWaitingCount", { count: waitingPhotos })}
-                    className="min-w-5 rounded-full bg-primary px-1.5 py-0.5 text-center font-heading text-[11px] leading-none text-foreground"
+                    className="min-w-5 rounded-full bg-primary-bright px-1.5 py-0.5 text-center font-heading text-[11px] leading-none text-foreground"
                   >
                     {waitingPhotos}
                   </span>

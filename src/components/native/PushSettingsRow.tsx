@@ -41,7 +41,7 @@ export default function PushSettingsRow({ userId }: { userId: string }) {
         onClick={on ? turnOff : turnOn}
         disabled={busy}
         className={`relative h-7 w-12 shrink-0 rounded-full transition-colors disabled:opacity-60 ${
-          on ? "bg-primary" : "bg-muted/30"
+          on ? "bg-primary-bright" : "bg-muted/30"
         }`}
       >
         <span

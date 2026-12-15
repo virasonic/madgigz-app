@@ -1,6 +1,7 @@
 "use client";
 
 import { EventItem } from "@/lib/types";
+import { accentInk } from "@/lib/accent";
 
 function HeartIcon({ filled, size }: { filled: boolean; size: number }) {
   return (
@@ -43,7 +44,7 @@ export default function LikeButton({
       className={`flex flex-col items-center gap-1 ${className}`}
       // The event's own accent when liked, so the fill reads as part of that
       // show rather than a generic red.
-      style={{ color: liked ? event.accentColor : "var(--foreground)" }}
+      style={{ color: liked ? accentInk(event.accentColor) : "var(--foreground)" }}
     >
       <HeartIcon filled={liked} size={size} />
       {showLabel && <span className="text-xs text-muted">{liked ? "Liked" : "Like"}</span>}

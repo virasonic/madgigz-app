@@ -5,6 +5,7 @@
 import { PKPass } from "passkit-generator";
 import { ICON, ICON_2X, ICON_3X, LOGO, LOGO_2X } from "@/lib/apple-wallet-assets";
 import { appleWalletConfig } from "@/lib/apple-wallet-config";
+import { accentInk } from "@/lib/accent";
 
 const decode = (b64: string) => Buffer.from(b64, "base64");
 
@@ -22,7 +23,7 @@ export interface TicketPassInput {
   dateISO: string; // event_date, YYYY-MM-DD
   time: string; // event_time, HH:MM
   quantity: number;
-  accentColor?: string | null; // hex, e.g. "#d76616"
+  accentColor?: string | null; // hex, e.g. "#54c3bd"
 }
 
 // hex → "rgb(r, g, b)", the colour form pass.json expects.
@@ -78,7 +79,7 @@ export async function buildTicketPass(input: TicketPassInput): Promise<Buffer | 
       serialNumber: input.ticketId,
       backgroundColor: "rgb(10, 8, 7)",
       foregroundColor: "rgb(245, 240, 232)",
-      labelColor: toRgb(input.accentColor, "rgb(183, 3, 255)"),
+      labelColor: toRgb(accentInk(input.accentColor), "rgb(183, 3, 255)"),
       // A unique grouping id per ticket so Wallet shows each as its own card,
       // instead of stacking every MadGigz event ticket into one pile (they share
       // a Pass Type ID, which Wallet groups by default).

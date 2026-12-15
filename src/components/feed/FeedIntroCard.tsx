@@ -128,7 +128,7 @@ export default function FeedIntroCard({ post, muted, onToggleMute, preload = "no
         {post.artistId && (
           <Link
             href={`/profile/${post.artistId}`}
-            className="flex items-center justify-center rounded-2xl bg-primary px-5 py-3.5 font-heading font-semibold text-foreground"
+            className="w-fit rounded-full bg-primary px-6 py-2.5 font-heading text-lg font-semibold text-foreground"
           >
             {t("feed.viewProfile")}
           </Link>

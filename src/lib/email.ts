@@ -134,7 +134,7 @@ export async function sendTicketEmail(input: {
       <div style="margin:0 24px 20px;padding:16px;border-radius:14px;background:#221a14;border:1px solid #322820;">
         <p style="margin:0 0 6px;font-size:15px;font-weight:600;color:#f4ece0;">${t.claimHeading}</p>
         <p style="margin:0 0 12px;font-size:13px;line-height:1.5;color:#a2937f;">${t.claimBody}</p>
-        <a href="${input.claimUrl}" style="display:inline-block;background:#e6812f;color:#17110d;text-decoration:none;font-weight:600;padding:11px 20px;border-radius:999px;font-size:14px;">${t.claimButton}</a>
+        <a href="${input.claimUrl}" style="display:inline-block;background:#432663;color:#f3f1d1;text-decoration:none;font-weight:600;padding:11px 20px;border-radius:999px;font-size:14px;">${t.claimButton}</a>
         <p style="margin:12px 0 0;font-size:12px;color:#6f6154;">${t.claimFallback}</p>
       </div>`
     : "";
@@ -143,7 +143,7 @@ export async function sendTicketEmail(input: {
   <div style="margin:0;padding:24px 12px;background:#0a0807;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;">
     <div style="max-width:420px;margin:0 auto;background:#17110d;border-radius:20px;overflow:hidden;border:1px solid #322820;">
       <div style="padding:24px 24px 8px;">
-        <p style="margin:0 0 4px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#e6812f;">MadGigz</p>
+        <p style="margin:0 0 4px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#b703ff;">MadGigz</p>
         <h1 style="margin:0;font-size:22px;line-height:1.15;color:#f4ece0;">${escapeHtml(
           input.eventTitle
         )}</h1>
@@ -168,10 +168,8 @@ export async function sendTicketEmail(input: {
       : ""
   }</p>
         <a href="${input.appUrl}" style="display:inline-block;background:${
-    input.claimUrl ? "#322820" : "#e6812f"
-  };color:${
-    input.claimUrl ? "#f4ece0" : "#17110d"
-  };text-decoration:none;font-weight:600;padding:11px 20px;border-radius:999px;font-size:14px;">${
+    input.claimUrl ? "#322820" : "#432663"
+  };color:#f4ece0;text-decoration:none;font-weight:600;padding:11px 20px;border-radius:999px;font-size:14px;">${
     t.openApp
   }</a>
         <p style="margin:18px 0 0;font-size:12px;color:#6f6154;">${t.footer}</p>
@@ -405,7 +403,7 @@ export async function sendProInviteEmail(input: {
       <p style="margin:0 0 24px">
         <a href="${
           input.setPasswordUrl
-        }" style="display:inline-block;background:#d76616;color:#12100f;text-decoration:none;font-weight:600;padding:12px 22px;border-radius:999px">
+        }" style="display:inline-block;background:#432663;color:#f3f1d1;text-decoration:none;font-weight:600;padding:12px 22px;border-radius:999px">
           ${copy.cta}
         </a>
       </p>

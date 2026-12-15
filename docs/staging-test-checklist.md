@@ -206,6 +206,14 @@ and redeploy again afterwards.
 - [ ] Your artist name reads well next to the three buttons
 - [ ] Fan: Friends is still a row in the page
 
+### Colours and feed buttons (#250)
+
+- [ ] Buttons and selected tabs are the logo's dark purple, and easy to read on the phone
+- [ ] No orange button anywhere, also on older shows
+- [ ] The bell's dot, switches and upload bars are easy to see
+- [ ] In the feed, "View profile" and "Get Tickets" fit their text
+- [ ] A confirmation and a reset email have a purple button (after pasting the two templates)
+
 ### Past shows fold away (#261)
 
 - [ ] Artist with more than 3 past shows: "Past shows" starts closed with the number
@@ -243,8 +251,9 @@ In this order. Each one is done by hand, and the order matters.
      fans add to their shows (#258)
    - Vercel **Production**: `NEXT_PUBLIC_META_APP_ID`, or the Instagram button
      stays hidden
-   - Supabase **prod** → Auth → Email Templates → Reset Password: paste
-     `supabase/email-templates/reset-password.html`
+   - Supabase **prod** → Auth → Email Templates: paste
+     `supabase/email-templates/reset-password.html` into Reset Password and
+     `confirm-signup.html` into Confirm signup
 3. **Privacy texts:** the privacy policy (in the app and on aurasonic.es) and the
    App Store and Play answers mention the phone identifier used for notifications
 4. **Release the new version** on the App Store and Google Play, and wait until it

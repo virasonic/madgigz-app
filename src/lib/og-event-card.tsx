@@ -2,6 +2,7 @@ import { ImageResponse } from "next/og";
 import type { EventItem } from "@/lib/types";
 import sharp from "sharp";
 import { GALDERN_MEDIUM_B64, GALDERN_BOLD_B64, WORDMARK_DATA_URI } from "@/lib/og-assets";
+import { BRAND_PURPLE } from "@/lib/accent";
 
 // A per-event social preview card (#172). The stored poster can be a multi-MB
 // A3 print JPG that WhatsApp/X skip, so instead of pointing og:image straight at
@@ -15,7 +16,7 @@ const wordmark = WORDMARK_DATA_URI;
 
 const BG = "#0a0807";
 const CREAM = "#f3f1d1";
-const PURPLE = "#683dbe";
+const PURPLE = BRAND_PURPLE;
 const TEAL = "#54c3bd";
 const MUTED = "#a89f8c";
 

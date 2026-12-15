@@ -63,7 +63,7 @@ export default function FriendsGoingStrip({
   const faces = lines.flatMap((l) => l.friends).slice(0, 4);
 
   return (
-    <div className="mt-4 flex items-center gap-3 rounded-2xl border border-primary/35 bg-background px-3.5 py-2.5">
+    <div className="mt-4 flex items-center gap-3 rounded-2xl border border-primary-bright/35 bg-background px-3.5 py-2.5">
       <div className="flex shrink-0">
         {faces.map((f, i) => (
           <Link

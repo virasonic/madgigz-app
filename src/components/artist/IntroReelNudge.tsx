@@ -81,7 +81,7 @@ export default function IntroReelNudge({
             type="checkbox"
             checked={dontShowAgain}
             onChange={(e) => setDontShowAgain(e.target.checked)}
-            className="h-4 w-4 accent-primary"
+            className="h-4 w-4 accent-primary-bright"
           />
           {t("introNudge.dontShowAgain")}
         </label>

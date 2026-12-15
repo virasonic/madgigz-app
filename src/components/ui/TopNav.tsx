@@ -266,7 +266,7 @@ export default function TopNav({
                 >
                   {BellIcon(pathname === "/notifications")}
                   {liveUnread > 0 && (
-                    <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-heading text-foreground ring-2 ring-background">
+                    <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary-bright px-1 text-[10px] font-heading text-foreground ring-2 ring-background">
                       {liveUnread > 99 ? "99+" : liveUnread}
                     </span>
                   )}

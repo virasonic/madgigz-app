@@ -495,7 +495,7 @@ function PostFlow({ shows, artistName, onClose, onPosted }: ContentFlowProps) {
                       value={coverPct}
                       onChange={onScrub}
                       aria-label={t("addContent.coverLabel")}
-                      className="w-full accent-primary"
+                      className="w-full accent-primary-bright"
                     />
                   </div>
                 )}
@@ -559,7 +559,7 @@ function PostFlow({ shows, artistName, onClose, onPosted }: ContentFlowProps) {
                     <span>{uploadState === "done" ? "✓" : "↑"}</span>
                     <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-surface">
                       <span
-                        className={`block h-full rounded-full ${uploadState === "done" ? "bg-accent" : "bg-primary"}`}
+                        className={`block h-full rounded-full ${uploadState === "done" ? "bg-accent" : "bg-primary-bright"}`}
                         style={{ width: `${uploadState === "done" ? 100 : uploadPct}%` }}
                       />
                     </span>

@@ -169,7 +169,7 @@ export default async function AdminEventDetailPage({
                 <span className="w-28 shrink-0 text-muted">{d.day}</span>
                 <div className="h-2 flex-1 rounded-full bg-background">
                   <div
-                    className="h-2 rounded-full bg-primary"
+                    className="h-2 rounded-full bg-primary-bright"
                     style={{ width: `${Math.max(4, Math.round((d.revenueCents / maxDayRevenue) * 100))}%` }}
                   />
                 </div>

@@ -62,7 +62,7 @@ export default async function ProDashboardPage() {
           paid, and a promoter finding that out at the moment of the first sale
           is the worst time to learn it. */}
       {!payoutsReady && (
-        <div className="rounded-2xl border border-primary/30 bg-primary/10 p-5">
+        <div className="rounded-2xl border border-primary-bright/30 bg-primary/10 p-5">
           <h2 className="font-heading text-sm text-foreground">{t("pro.connectTitle")}</h2>
           <p className="mt-1 text-sm text-muted">
             {t("pro.connectBody")}
@@ -81,7 +81,7 @@ export default async function ProDashboardPage() {
           them selling, they stop them being PAID, which is a thing you want to
           learn well before the money is sitting there. */}
       {payoutsReady && !fiscalProvided && (
-        <div className="rounded-2xl border border-primary/30 bg-primary/10 p-5">
+        <div className="rounded-2xl border border-primary-bright/30 bg-primary/10 p-5">
           <h2 className="font-heading text-sm text-foreground">{t("pro.taxNeededTitle")}</h2>
           <p className="mt-1 text-sm text-muted">{t("pro.taxNeededBody")}</p>
           <Link
@@ -147,7 +147,7 @@ export default async function ProDashboardPage() {
                 </span>
                 <div className="h-2 flex-1 rounded-full bg-background">
                   <div
-                    className="h-2 rounded-full bg-primary"
+                    className="h-2 rounded-full bg-primary-bright"
                     style={{ width: `${Math.max(2, (amount / peak) * 100)}%` }}
                   />
                 </div>
