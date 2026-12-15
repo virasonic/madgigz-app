@@ -123,12 +123,12 @@ export default function FeedIntroCard({ post, muted, onToggleMute, preload = "no
       </div>
 
       <div className="absolute bottom-0 left-0 right-0 flex flex-col gap-3 p-5 pb-8">
-        <h2 className="font-display text-2xl text-foreground">{post.artist}</h2>
+        <h2 className="font-heading text-2xl font-semibold text-foreground">{post.artist}</h2>
         {post.caption && <p className="text-sm text-foreground/90">{post.caption}</p>}
         {post.artistId && (
           <Link
             href={`/profile/${post.artistId}`}
-            className="flex items-center justify-center rounded-2xl bg-primary px-5 py-3.5 font-display text-foreground"
+            className="flex items-center justify-center rounded-2xl bg-primary px-5 py-3.5 font-heading font-semibold text-foreground"
           >
             {t("feed.viewProfile")}
           </Link>
