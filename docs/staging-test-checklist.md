@@ -200,6 +200,12 @@ and redeploy again afterwards.
 - [ ] Promoter or venue account: "Pro panel" is under More
 - [ ] On the phone, Settings is still the panel that slides up
 
+### Friends button on artist, promoter and venue profiles (#260)
+
+- [ ] Artist: a round Friends button left of the bell, and it opens Friends
+- [ ] Your artist name reads well next to the three buttons
+- [ ] Fan: Friends is still a row in the page
+
 ## 7. Still to be built or finished first
 
 These get their own checks here once they are on staging.
