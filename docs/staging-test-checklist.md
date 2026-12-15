@@ -216,6 +216,16 @@ and redeploy again afterwards.
 - [ ] Every button is in the rounder font (Poppins); show and page titles keep the tall one
 - [ ] A confirmation and a reset email have a purple button (after pasting the two templates)
 
+### The name on a guest ticket (#240)
+
+Needs `addendum_077` on staging first. Use a show with guest checkout switched on.
+
+- [ ] Without an account, the sheet asks for a full name and won't continue without it
+- [ ] After paying with a test card, the door list shows that name, with the username under it
+- [ ] Searching the door list by name finds it, with or without accents
+- [ ] The same name shows in admin, on the event page and in Users
+- [ ] It shows nowhere else: not on the profile, not to friends
+
 ### Past shows fold away (#261)
 
 - [ ] Artist with more than 3 past shows: "Past shows" starts closed with the number
@@ -253,6 +263,7 @@ In this order. Each one is done by hand, and the order matters.
      fans add to their shows (#258)
    - Vercel **Production**: `NEXT_PUBLIC_META_APP_ID`, or the Instagram button
      stays hidden
+   - Supabase **prod**: run `addendum_077_ticket_buyer_name.sql` (#240)
    - Supabase **prod** → Auth → Email Templates: paste
      `supabase/email-templates/reset-password.html` into Reset Password and
      `confirm-signup.html` into Confirm signup

@@ -123,7 +123,12 @@ export default function UsersTable({ users }: { users: AdminUserRow[] }) {
                         {u.username.slice(0, 1).toUpperCase()}
                       </span>
                     )}
-                    {u.username}
+                    <span>
+                      {u.username}
+                      {u.buyerName && (
+                        <span className="block text-xs text-muted">{u.buyerName}</span>
+                      )}
+                    </span>
                   </Link>
                 </td>
                 <td className="py-2 text-muted">{u.email}</td>

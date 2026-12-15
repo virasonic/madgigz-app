@@ -457,6 +457,8 @@ export interface TicketRow {
   qr_secret?: string | null;
   // Absent until addendum_039 runs; null for single-price shows.
   tier_id?: string | null;
+  // Absent until addendum_077 runs. Private: door list and /admin only (#240).
+  buyer_name?: string | null;
 }
 
 export function mapTicket(row: TicketRow): Ticket {

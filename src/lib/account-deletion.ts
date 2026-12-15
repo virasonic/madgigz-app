@@ -3,6 +3,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { ARTIST_EVIDENCE_BUCKET } from "@/lib/supabase/storage";
 import { deleteStreamVideo } from "@/lib/cloudflare-stream-server";
+import { buyerNameMissing } from "@/lib/buyer-name";
 
 // How long an account sits in limbo before it is actually scrubbed. Signing in
 // during this window cancels the request - accidental and regretted deletions
@@ -175,6 +176,14 @@ export async function purgeAccount(
     .update({ active: false })
     .eq("artist_id", profileId)
     .gte("event_date", TODAY());
+
+  // The tickets stay as accounting records; the name typed on them (#240) goes.
+  const { error: nameError } = await admin
+    .from("tickets")
+    .update({ buyer_name: null })
+    .eq("user_id", profileId);
+  if (nameError && !buyerNameMissing(nameError))
+    return { ok: false, error: nameError.message };
 
   const { error: scrubError } = await admin
     .from("profiles")

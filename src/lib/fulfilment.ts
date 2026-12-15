@@ -3,6 +3,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { toEuros } from "@/lib/pricing";
 import { settleHold } from "@/lib/checkout-holds";
 import { sendGuestOrderEmail } from "@/lib/guest-checkout";
+import { buyerNameMissing, cleanBuyerName } from "@/lib/buyer-name";
 import { DEFAULT_LOCALE, isLocale } from "@/lib/i18n/config";
 import { siteOrigin } from "@/lib/site";
 
@@ -46,6 +47,21 @@ export async function fulfilCheckoutSession(session: Stripe.Checkout.Session) {
 
   // The held seats are a ticket now, so the hold goes without releasing them.
   if (meta.hold_id) await settleHold(admin, meta.hold_id);
+
+  // The name a guest gave, for the door list (#240). On every run, not only the
+  // one that made the ticket, so a retry repairs a write that failed. Limited to
+  // a ticket the buyer still holds: one passed on must not get the name back.
+  const buyerName = meta.guest === "1" ? cleanBuyerName(meta.guest_name) : null;
+  if (buyerName) {
+    const { error: nameError } = await admin
+      .from("tickets")
+      .update({ buyer_name: buyerName })
+      .eq("stripe_session_id", session.id)
+      .eq("user_id", userId)
+      .is("buyer_name", null);
+    if (nameError && !buyerNameMissing(nameError))
+      console.error("Guest order name failed:", nameError);
+  }
 
   // A guest order (#234) has no app session to show the ticket in, so the
   // email IS the ticket. Sent by whichever path fulfilled first (ticketId is

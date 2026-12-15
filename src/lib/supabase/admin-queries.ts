@@ -59,6 +59,8 @@ export interface AdminUserRow {
   id: string;
   email: string;
   username: string;
+  /** The name given at their latest guest checkout (#240), null otherwise. */
+  buyerName: string | null;
   role: string;
   /** "promoter" | "venue" for an active pro account, else null (#88). */
   proType: string | null;
@@ -98,6 +100,17 @@ export async function fetchAllUsers(admin: SupabaseClient): Promise<AdminUserRow
     );
   const { data: ticketRows } = await admin.from("tickets").select("user_id");
 
+  // Guest orders' names (#240), oldest first so the latest one wins. Its own
+  // query, so a database without the column only goes without the names.
+  const { data: nameRows } = await admin
+    .from("tickets")
+    .select("user_id, buyer_name")
+    .not("buyer_name", "is", null)
+    .order("purchased_at", { ascending: true });
+  const buyerNameById = new Map(
+    (nameRows ?? []).map((r) => [r.user_id as string, r.buyer_name as string])
+  );
+
   const ticketCounts = new Map<string, number>();
   (ticketRows ?? []).forEach((row: { user_id: string }) => {
     ticketCounts.set(row.user_id, (ticketCounts.get(row.user_id) ?? 0) + 1);
@@ -111,6 +124,7 @@ export async function fetchAllUsers(admin: SupabaseClient): Promise<AdminUserRow
       id: u.id,
       email: u.email ?? "",
       username: profile?.username ?? "-",
+      buyerName: buyerNameById.get(u.id) ?? null,
       role: profile?.role ?? "fan",
       // Public mirror of an ACTIVE pro account (addendum_053): null for a plain
       // fan or a deactivated pro. A promoter/venue login is deliberately a
@@ -444,6 +458,8 @@ export async function fetchAllDiscounts(admin: SupabaseClient) {
 export interface AdminEventOrder {
   ticketId: string;
   username: string;
+  /** The name given at guest checkout (#240), null otherwise. */
+  buyerName: string | null;
   quantity: number;
   pricePaidCents: number;
   feeCents: number;
@@ -553,6 +569,7 @@ export async function fetchEventDetail(
   const orders: AdminEventOrder[] = tickets.map((t) => ({
     ticketId: t.id,
     username: usernameById.get(t.user_id) ?? "-",
+    buyerName: t.buyer_name ?? null,
     quantity: t.quantity,
     pricePaidCents: toCents(Number(t.price_paid)),
     feeCents: Number(t.application_fee_cents ?? 0),

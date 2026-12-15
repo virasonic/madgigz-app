@@ -237,7 +237,12 @@ export default async function AdminEventDetailPage({
             <tbody>
               {orders.map((o) => (
                 <tr key={o.ticketId} className="border-b border-muted/10 last:border-0">
-                  <td className="py-2 text-foreground">{o.username}</td>
+                  <td className="py-2 text-foreground">
+                    {o.buyerName ?? o.username}
+                    {o.buyerName && (
+                      <span className="block text-xs text-muted">{o.username}</span>
+                    )}
+                  </td>
                   <td className="py-2 text-muted">{o.quantity}</td>
                   <td className={`py-2 ${o.refunded ? "text-muted line-through" : "text-muted"}`}>
                     {formatEuros(o.pricePaidCents)}
@@ -266,7 +271,7 @@ export default async function AdminEventDetailPage({
                     {!o.refunded && o.pricePaidCents > 0 && (
                       <RefundButton
                         ticketId={o.ticketId}
-                        description={`${o.username}'s ${formatEuros(o.pricePaidCents)} order for ${event.title}`}
+                        description={`${o.buyerName ?? o.username}'s ${formatEuros(o.pricePaidCents)} order for ${event.title}`}
                       />
                     )}
                   </td>

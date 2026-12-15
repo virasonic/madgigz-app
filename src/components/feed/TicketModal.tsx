@@ -41,6 +41,7 @@ import {
 } from "@/lib/supabase/queries";
 import { buildLineupLinks, normName } from "@/lib/lineup-links";
 import { accentInk } from "@/lib/accent";
+import { BUYER_NAME_MAX, cleanBuyerName } from "@/lib/buyer-name";
 
 type Tab = "tickets" | "info";
 
@@ -137,6 +138,8 @@ export default function TicketModal({
 
   // Guest checkout (#234): email-only purchase, offered on shows an admin has
   // opened to it. Everything else about the sheet is the signed-in one.
+  const [guestName, setGuestName] = useState("");
+  const [guestNameError, setGuestNameError] = useState<string | undefined>();
   const [guestEmail, setGuestEmail] = useState("");
   const [guestConsent, setGuestConsent] = useState(false);
   const [guestError, setGuestError] = useState<string | undefined>();
@@ -342,10 +345,11 @@ export default function TicketModal({
     setGuestError(undefined);
     setBuyError(undefined);
     setGuestHasAccount(false);
-    if (!/^\S+@\S+\.\S+$/.test(guestEmail.trim())) {
-      setGuestError(t("signup.errorEmail"));
-      return;
-    }
+    const name = cleanBuyerName(guestName);
+    const emailOk = /^\S+@\S+\.\S+$/.test(guestEmail.trim());
+    setGuestNameError(name ? undefined : t("ticket.guestNameRequired"));
+    if (!emailOk) setGuestError(t("signup.errorEmail"));
+    if (!name || !emailOk) return;
     if (!guestConsent) {
       setBuyError(t("ticket.guestConsentRequired"));
       return;
@@ -357,7 +361,7 @@ export default function TicketModal({
       quantity,
       promoCode.trim() || null,
       selectedTierId,
-      { email: guestEmail.trim(), turnstileToken, locale }
+      { name, email: guestEmail.trim(), turnstileToken, locale }
     );
     if (result.url) {
       void navigateToStripe(result.url);
@@ -615,6 +619,20 @@ export default function TicketModal({
                           </p>
                           <p className="mt-1 text-xs text-muted">
                             {t("ticket.guestBody")}
+                          </p>
+                        </div>
+                        <div>
+                          <Input
+                            label={t("ticket.guestName")}
+                            autoComplete="name"
+                            autoCapitalize="words"
+                            maxLength={BUYER_NAME_MAX}
+                            value={guestName}
+                            onChange={(e) => setGuestName(e.target.value)}
+                            error={guestNameError}
+                          />
+                          <p className="mt-1.5 text-xs text-muted">
+                            {t("ticket.guestNameHint")}
                           </p>
                         </div>
                         <Input

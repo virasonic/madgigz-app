@@ -230,6 +230,9 @@ export const es: Messages = {
     guestTitle: "Entradas sin cuenta",
     guestBody:
       "Te enviaremos la entrada a este correo. Después podrás crear tu cuenta y tenerla en la app.",
+    guestName: "Nombre y apellidos",
+    guestNameHint: "Para la lista de la puerta. Solo lo ven el organizador y MadGigz.",
+    guestNameRequired: "Escribe tu nombre",
     guestEmail: "Correo electrónico",
     guestConsent: "Tengo 16 años o más y acepto los {terms} y la {privacy}.",
     guestConsentRequired: "Confirma que tienes 16 años o más y aceptas las condiciones para continuar",
@@ -1239,7 +1242,7 @@ export const es: Messages = {
     guestList: "Lista de asistentes",
     guestPickShow: "¿Qué concierto?",
     guestNoShows: "No hay conciertos en los que dar entrada.",
-    guestSearch: "Buscar por nombre de usuario",
+    guestSearch: "Buscar por nombre o usuario",
     guestLoading: "Cargando…",
     guestEmpty: "Aún no se ha vendido ninguna entrada.",
     guestNoMatch: "Nadie coincide con “{query}”.",
