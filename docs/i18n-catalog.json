@@ -123,7 +123,11 @@
       "previousReel": "Previous",
       "nextReel": "Next",
       "newArtist": "New artist",
-      "viewProfile": "View profile"
+      "viewProfile": "View profile",
+      "like": "Like",
+      "liked": "Liked",
+      "likeAria": "Like {title}",
+      "unlikeAria": "Unlike {title}"
     },
     "city": {
       "youAreIn": "You're in {city}",
@@ -186,6 +190,9 @@
     "ticket": {
       "guestTitle": "Get tickets without an account",
       "guestBody": "We'll email your ticket to this address. Afterwards you can create your account and keep it in the app.",
+      "guestName": "Full name",
+      "guestNameHint": "For the door list. Only the organiser and MadGigz can see it.",
+      "guestNameRequired": "Enter your name",
       "guestEmail": "Email",
       "guestConsent": "I'm 16 or over and I accept the {terms} and the {privacy}.",
       "guestConsentRequired": "Confirm you're 16 or over and accept the terms to continue",
@@ -420,7 +427,22 @@
       "switchConfirmTitle": "Become an artist?",
       "switchConfirmBody": "You'll set up your artist profile and we'll verify it before you can sell tickets. Your tickets and the artists you follow stay exactly as they are.",
       "switchLegalNotice": "By continuing you accept the {organiserTerms}.",
-      "switching": "Switching..."
+      "switching": "Switching...",
+      "saved": "Saved",
+      "secProfile": "Profile",
+      "secProfileHint": "Your picture and username.",
+      "secProfileHintOrganiser": "What people see on your page.",
+      "secAccount": "Account",
+      "secAccountHint": "How you sign in.",
+      "secPayouts": "Payouts",
+      "secPayoutsHint": "Where your ticket money goes, and the details for invoices.",
+      "secPreferences": "Preferences",
+      "secLanguage": "Language",
+      "secLanguageHint": "The language you see MadGigz in.",
+      "secMore": "More",
+      "secMoreHint": "Feedback, shortcuts and the legal pages.",
+      "secLeave": "Log out",
+      "secLeaveHint": "Log out of this device, or delete your account."
     },
     "account": {
       "title": "Account",
@@ -832,6 +854,14 @@
       "download": "Download the app",
       "continueWeb": "Continue on web"
     },
+    "appUpdate": {
+      "title": "New version available",
+      "body": "Update the app to get the latest features and fixes.",
+      "postTitle": "Update the app to post",
+      "postBody": "Posting has changed, and this version of the app can't do it. Update and you can post straight away.",
+      "button": "Update",
+      "later": "Not now"
+    },
     "introNudge": {
       "title": "Add an intro reel",
       "body": "Let fans get to know you — post a short \"this is me, this is my sound\" clip on your profile, even when you've no show coming up.",
@@ -917,7 +947,7 @@
       "posterAlt": "Poster preview",
       "tapPoster": "Tap to upload a poster",
       "accentColor": "Accent color",
-      "swatchOrange": "Orange",
+      "swatchPurple": "Purple",
       "swatchMaroon": "Maroon",
       "swatchTeal": "Teal",
       "swatchDarkTeal": "Dark teal",
@@ -1037,7 +1067,7 @@
       "guestList": "Guest list",
       "guestPickShow": "Which show?",
       "guestNoShows": "No shows to check people into.",
-      "guestSearch": "Search by username",
+      "guestSearch": "Search by name or username",
       "guestLoading": "Loading…",
       "guestEmpty": "No tickets sold yet.",
       "guestNoMatch": "Nobody matching “{query}”.",
@@ -1391,7 +1421,7 @@
       "replacePoster": "Replace poster (optional)",
       "posterPreview": "Poster preview",
       "accentColour": "Accent colour",
-      "swatchOrange": "Orange",
+      "swatchPurple": "Purple",
       "swatchMaroon": "Maroon",
       "swatchTeal": "Teal",
       "swatchDarkTeal": "Dark teal",
@@ -1541,7 +1571,11 @@
       "previousReel": "Anterior",
       "nextReel": "Siguiente",
       "newArtist": "Artista nuevo",
-      "viewProfile": "Ver perfil"
+      "viewProfile": "Ver perfil",
+      "like": "Me gusta",
+      "liked": "Te gusta",
+      "likeAria": "Me gusta {title}",
+      "unlikeAria": "Ya no me gusta {title}"
     },
     "city": {
       "youAreIn": "Estás en {city}",
@@ -1604,6 +1638,9 @@
     "ticket": {
       "guestTitle": "Entradas sin cuenta",
       "guestBody": "Te enviaremos la entrada a este correo. Después podrás crear tu cuenta y tenerla en la app.",
+      "guestName": "Nombre y apellidos",
+      "guestNameHint": "Para la lista de la puerta. Solo lo ven el organizador y MadGigz.",
+      "guestNameRequired": "Escribe tu nombre",
       "guestEmail": "Correo electrónico",
       "guestConsent": "Tengo 16 años o más y acepto los {terms} y la {privacy}.",
       "guestConsentRequired": "Confirma que tienes 16 años o más y aceptas las condiciones para continuar",
@@ -1838,7 +1875,22 @@
       "switchConfirmTitle": "¿Hacerte artista?",
       "switchConfirmBody": "Configurarás tu perfil de artista y lo verificaremos antes de que puedas vender entradas. Tus entradas y los artistas que sigues se quedan igual.",
       "switchLegalNotice": "Al continuar aceptas las {organiserTerms}.",
-      "switching": "Cambiando..."
+      "switching": "Cambiando...",
+      "saved": "Guardado",
+      "secProfile": "Perfil",
+      "secProfileHint": "Tu foto y tu nombre de usuario.",
+      "secProfileHintOrganiser": "Lo que la gente ve en tu página.",
+      "secAccount": "Cuenta",
+      "secAccountHint": "Cómo inicias sesión.",
+      "secPayouts": "Pagos",
+      "secPayoutsHint": "Dónde recibes el dinero de las entradas y los datos para las facturas.",
+      "secPreferences": "Preferencias",
+      "secLanguage": "Idioma",
+      "secLanguageHint": "El idioma en el que ves MadGigz.",
+      "secMore": "Más",
+      "secMoreHint": "Sugerencias, accesos directos y las páginas legales.",
+      "secLeave": "Cerrar sesión",
+      "secLeaveHint": "Cierra sesión en este dispositivo o elimina tu cuenta."
     },
     "account": {
       "title": "Cuenta",
@@ -2250,6 +2302,14 @@
       "download": "Descargar la app",
       "continueWeb": "Seguir en la web"
     },
+    "appUpdate": {
+      "title": "Nueva versión disponible",
+      "body": "Actualiza la app para tener las últimas novedades y mejoras.",
+      "postTitle": "Actualiza la app para publicar",
+      "postBody": "La forma de publicar ha cambiado y esta versión de la app no es compatible. Actualízala y podrás publicar enseguida.",
+      "button": "Actualizar",
+      "later": "Ahora no"
+    },
     "introNudge": {
       "title": "Añade un reel de presentación",
       "body": "Deja que los fans te conozcan: sube a tu perfil un clip corto de \"este soy yo, este es mi sonido\", aunque no tengas ningún bolo a la vista.",
@@ -2335,7 +2395,7 @@
       "posterAlt": "Vista previa del cartel",
       "tapPoster": "Toca para subir un cartel",
       "accentColor": "Color",
-      "swatchOrange": "Naranja",
+      "swatchPurple": "Morado",
       "swatchMaroon": "Granate",
       "swatchTeal": "Verde azulado",
       "swatchDarkTeal": "Verde azulado oscuro",
@@ -2455,7 +2515,7 @@
       "guestList": "Lista de asistentes",
       "guestPickShow": "¿Qué concierto?",
       "guestNoShows": "No hay conciertos en los que dar entrada.",
-      "guestSearch": "Buscar por nombre de usuario",
+      "guestSearch": "Buscar por nombre o usuario",
       "guestLoading": "Cargando…",
       "guestEmpty": "Aún no se ha vendido ninguna entrada.",
       "guestNoMatch": "Nadie coincide con “{query}”.",
@@ -2809,7 +2869,7 @@
       "replacePoster": "Cambiar el cartel (opcional)",
       "posterPreview": "Vista previa del cartel",
       "accentColour": "Color de acento",
-      "swatchOrange": "Naranja",
+      "swatchPurple": "Morado",
       "swatchMaroon": "Granate",
       "swatchTeal": "Turquesa",
       "swatchDarkTeal": "Turquesa oscuro",
