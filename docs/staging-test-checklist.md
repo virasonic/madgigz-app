@@ -250,6 +250,9 @@ These get their own checks here once they are on staging.
 
 ## When everything above is ticked: going to prod
 
+Already on prod since 15 Dec 2026 (`ca2a3dc`), at Vir's request: #251, #259, #260, #261,
+#240 and the new colours and fonts (#250). Their SQL and email steps below still count.
+
 In this order. Each one is done by hand, and the order matters.
 
 1. **Prod setup for notifications**
