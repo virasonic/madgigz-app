@@ -368,6 +368,7 @@ export const es: Messages = {
     body: "Regístrate para guardar bolos, seguir a artistas y conseguir entradas.",
     createAccount: "Crear cuenta",
     signIn: "Iniciar sesión",
+    keepBrowsing: "Seguir mirando",
   },
   checkout: {
     guestTitle: "Tu entrada está en camino",
@@ -854,6 +855,7 @@ export const es: Messages = {
     submitting: "Enviando...",
     backToSignIn: "Volver a iniciar sesión",
     sentTo: "Te enviamos un enlace para restablecer la contraseña a",
+    linkOrCode: "Toca el enlace o escribe aquí abajo el código del email.",
     resend: "Reenviar enlace",
   },
 

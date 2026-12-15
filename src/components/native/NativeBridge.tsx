@@ -34,11 +34,13 @@ export default function NativeBridge() {
       const { SplashScreen } = await import("@capacitor/splash-screen");
       const { StatusBar, Style } = await import("@capacitor/status-bar");
 
-      // Light content (white text) reads against the #0a0807 background.
+      // Light content (white text) reads against the #0a0807 background. The
+      // plugin names the style after the BACKGROUND: Style.Dark is light text,
+      // Style.Light is dark text (which drew the clock black on black).
       // (Android status/nav-bar insets are handled natively in MainActivity so
       // they apply uniformly across every screen - see the WindowInsets padding
       // there; iOS uses env(safe-area-inset-*) in globals.css.)
-      StatusBar.setStyle({ style: Style.Light }).catch(() => {});
+      StatusBar.setStyle({ style: Style.Dark }).catch(() => {});
       // Put the webview back under the status bar. It is only ever moved out
       // from under it for a trip to a Stripe-hosted page (navigateToStripe in
       // src/lib/native.ts, #241); every way back from one - success_url,

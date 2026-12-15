@@ -405,6 +405,7 @@ export const en = {
     body: "Sign up to save shows, follow artists and get tickets.",
     createAccount: "Create account",
     signIn: "Sign in",
+    keepBrowsing: "Keep browsing",
   },
   checkout: {
     guestTitle: "Your ticket is on its way",
@@ -909,6 +910,7 @@ export const en = {
     submitting: "Sending...",
     backToSignIn: "Back to sign in",
     sentTo: "We sent a password reset link to",
+    linkOrCode: "Tap the link, or enter the code from the email below.",
     resend: "Resend link",
   },
 
