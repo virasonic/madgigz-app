@@ -575,7 +575,7 @@ function PostFlow({ shows, artistName, onClose, onPosted }: ContentFlowProps) {
                   type="button"
                   onClick={handlePost}
                   disabled={posting || !tagged}
-                  className={`w-full rounded-2xl py-4 font-display text-lg uppercase tracking-wide ${
+                  className={`w-full rounded-2xl py-4 font-heading font-semibold text-lg uppercase ${
                     tagged && !posting ? "bg-primary text-foreground" : "bg-surface text-muted"
                   }`}
                 >

@@ -158,6 +158,10 @@ export const es: Messages = {
     nextReel: "Siguiente",
     newArtist: "Artista nuevo",
     viewProfile: "Ver perfil",
+    like: "Me gusta",
+    liked: "Te gusta",
+    likeAria: "Me gusta {title}",
+    unlikeAria: "Ya no me gusta {title}",
   },
 
   city: {

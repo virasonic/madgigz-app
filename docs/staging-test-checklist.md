@@ -211,7 +211,9 @@ and redeploy again afterwards.
 - [ ] Buttons and selected tabs are the logo's dark purple, and easy to read on the phone
 - [ ] No orange button anywhere, also on older shows
 - [ ] The bell's dot, switches and upload bars are easy to see
-- [ ] In the feed, "View profile" and "Get Tickets" fit their text
+- [ ] In the feed, "View profile" and "Get Tickets" fit their text, and "Get Tickets" is
+      always purple
+- [ ] Every button is in the rounder font (Poppins); show and page titles keep the tall one
 - [ ] A confirmation and a reset email have a purple button (after pasting the two templates)
 
 ### Past shows fold away (#261)

@@ -20,7 +20,7 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>(
     return (
       <button
         ref={ref}
-        className={`font-display w-full rounded-full px-6 py-4 text-base tracking-wide transition-colors duration-150 disabled:cursor-not-allowed ${variantClasses[variant]} ${className}`}
+        className={`font-heading font-semibold w-full rounded-full px-6 py-4 text-base transition-colors duration-150 disabled:cursor-not-allowed ${variantClasses[variant]} ${className}`}
         {...props}
       >
         {children}

@@ -794,7 +794,7 @@ export default function ManageShowModal({
                     type="button"
                     onClick={handleToggleVisibility}
                     disabled={togglingVisibility}
-                    className="font-display shrink-0 rounded-full border border-muted/40 px-5 py-2.5 text-sm tracking-wide text-foreground transition-colors duration-150 hover:border-foreground disabled:border-muted/20 disabled:text-muted"
+                    className="font-heading font-semibold shrink-0 rounded-full border border-muted/40 px-5 py-2.5 text-sm text-foreground transition-colors duration-150 hover:border-foreground disabled:border-muted/20 disabled:text-muted"
                   >
                     {togglingVisibility
                       ? t("common.saving")

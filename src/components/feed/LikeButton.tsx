@@ -2,6 +2,7 @@
 
 import { EventItem } from "@/lib/types";
 import { accentInk } from "@/lib/accent";
+import { useT } from "@/lib/i18n/LocaleProvider";
 
 function HeartIcon({ filled, size }: { filled: boolean; size: number }) {
   return (
@@ -35,11 +36,12 @@ export default function LikeButton({
   size?: number;
   className?: string;
 }) {
+  const { t } = useT();
   return (
     <button
       type="button"
       onClick={onToggle}
-      aria-label={liked ? `Unlike ${event.title}` : `Like ${event.title}`}
+      aria-label={t(liked ? "feed.unlikeAria" : "feed.likeAria", { title: event.title })}
       aria-pressed={liked}
       className={`flex flex-col items-center gap-1 ${className}`}
       // The event's own accent when liked, so the fill reads as part of that
@@ -47,7 +49,7 @@ export default function LikeButton({
       style={{ color: liked ? accentInk(event.accentColor) : "var(--foreground)" }}
     >
       <HeartIcon filled={liked} size={size} />
-      {showLabel && <span className="text-xs text-muted">{liked ? "Liked" : "Like"}</span>}
+      {showLabel && <span className="text-xs text-muted">{liked ? t("feed.liked") : t("feed.like")}</span>}
     </button>
   );
 }

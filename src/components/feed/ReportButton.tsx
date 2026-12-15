@@ -70,7 +70,7 @@ export default function ReportButton({ contentPostId }: { contentPostId: string 
                 <p className="text-sm text-muted">{t("report.doneBody")}</p>
                 <button
                   onClick={() => setOpen(false)}
-                  className="rounded-full bg-primary px-6 py-3.5 font-display text-foreground"
+                  className="rounded-full bg-primary px-6 py-3.5 font-heading font-semibold text-foreground"
                 >
                   {t("common.done")}
                 </button>
@@ -108,7 +108,7 @@ export default function ReportButton({ contentPostId }: { contentPostId: string 
                 <button
                   onClick={submit}
                   disabled={submitting}
-                  className="mt-4 w-full rounded-full bg-primary px-6 py-3.5 font-display text-foreground disabled:opacity-50"
+                  className="mt-4 w-full rounded-full bg-primary px-6 py-3.5 font-heading font-semibold text-foreground disabled:opacity-50"
                 >
                   {submitting ? t("report.sending") : t("report.submit")}
                 </button>

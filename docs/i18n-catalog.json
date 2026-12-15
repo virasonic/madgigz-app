@@ -123,7 +123,11 @@
       "previousReel": "Previous",
       "nextReel": "Next",
       "newArtist": "New artist",
-      "viewProfile": "View profile"
+      "viewProfile": "View profile",
+      "like": "Like",
+      "liked": "Liked",
+      "likeAria": "Like {title}",
+      "unlikeAria": "Unlike {title}"
     },
     "city": {
       "youAreIn": "You're in {city}",
@@ -1623,7 +1627,11 @@
       "previousReel": "Anterior",
       "nextReel": "Siguiente",
       "newArtist": "Artista nuevo",
-      "viewProfile": "Ver perfil"
+      "viewProfile": "Ver perfil",
+      "like": "Me gusta",
+      "liked": "Te gusta",
+      "likeAria": "Me gusta {title}",
+      "unlikeAria": "Ya no me gusta {title}"
     },
     "city": {
       "youAreIn": "Estás en {city}",

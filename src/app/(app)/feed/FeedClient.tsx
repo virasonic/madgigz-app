@@ -827,7 +827,7 @@ export default function FeedClient({
         <button
           type="button"
           onClick={() => setAddContentOpen(true)}
-          className="fixed bottom-8 left-1/2 z-10 hidden -translate-x-1/2 items-center gap-2 rounded-full bg-primary px-7 py-4 font-display text-base text-foreground shadow-2xl shadow-black/50 transition-colors hover:bg-primary-dark lg:flex"
+          className="fixed bottom-8 left-1/2 z-10 hidden -translate-x-1/2 items-center gap-2 rounded-full bg-primary px-7 py-4 font-heading font-semibold text-base text-foreground shadow-2xl shadow-black/50 transition-colors hover:bg-primary-dark lg:flex"
         >
           <span aria-hidden="true" className="text-xl leading-none">+</span>
           {t("feed.addContent")}

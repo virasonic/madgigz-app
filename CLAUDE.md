@@ -108,7 +108,8 @@ Colours and type come from **design tokens**, never hardcoded hex. `globals.css`
 defines the brand palette (purple/cream/silver on a warm near-black, #250) as CSS
 vars exposed through Tailwind's `@theme inline` — use `bg-surface`,
 `text-foreground`, `text-muted`, `bg-primary`, `text-accent`, `text-danger`,
-etc. Display type is **Anton** (`font-display`); headings, labels and body are
+etc. Display type is **Anton** (`font-display`), for titles and big numbers
+only, never a button (those are `font-heading font-semibold`); headings, labels and body are
 all **Poppins** (`font-heading` is kept as its own token, pointing at Poppins,
 so the heading face can be swapped in one line — it was Antonio until users
 said they didn't like it). Reuse the primitives in

@@ -399,7 +399,7 @@ export default function PosterWallExportButton({
                       type="button"
                       onClick={onStories}
                       disabled={!ready}
-                      className="flex w-full items-center justify-center gap-2 rounded-full bg-primary px-6 py-3.5 font-display text-foreground transition-colors hover:bg-primary-dark disabled:opacity-50"
+                      className="flex w-full items-center justify-center gap-2 rounded-full bg-primary px-6 py-3.5 font-heading font-semibold text-foreground transition-colors hover:bg-primary-dark disabled:opacity-50"
                     >
                       <svg viewBox="0 0 24 24" className="h-[18px] w-[18px]" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                         <rect x="3" y="3" width="18" height="18" rx="5" />
@@ -415,8 +415,8 @@ export default function PosterWallExportButton({
                     disabled={!ready}
                     className={
                       stories
-                        ? "flex w-full items-center justify-center gap-2 rounded-full border border-muted/25 bg-background px-6 py-3.5 font-display text-foreground transition-colors hover:border-muted/40 disabled:opacity-50"
-                        : "flex w-full items-center justify-center gap-2 rounded-full bg-primary px-6 py-3.5 font-display text-foreground transition-colors hover:bg-primary-dark disabled:opacity-50"
+                        ? "flex w-full items-center justify-center gap-2 rounded-full border border-muted/25 bg-background px-6 py-3.5 font-heading font-semibold text-foreground transition-colors hover:border-muted/40 disabled:opacity-50"
+                        : "flex w-full items-center justify-center gap-2 rounded-full bg-primary px-6 py-3.5 font-heading font-semibold text-foreground transition-colors hover:bg-primary-dark disabled:opacity-50"
                     }
                   >
                     <svg viewBox="0 0 24 24" className="h-[18px] w-[18px]" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -429,7 +429,7 @@ export default function PosterWallExportButton({
                     type="button"
                     onClick={onSave}
                     disabled={!ready}
-                    className="flex w-full items-center justify-center gap-2 rounded-full border border-muted/25 bg-background px-6 py-3.5 font-display text-foreground transition-colors hover:border-muted/40 disabled:opacity-50"
+                    className="flex w-full items-center justify-center gap-2 rounded-full border border-muted/25 bg-background px-6 py-3.5 font-heading font-semibold text-foreground transition-colors hover:border-muted/40 disabled:opacity-50"
                   >
                     <svg viewBox="0 0 24 24" className="h-[18px] w-[18px]" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                       <path d="M12 3v12m0 0 4-4m-4 4-4-4M5 21h14" />
