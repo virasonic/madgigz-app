@@ -24,6 +24,7 @@ import {
 import { verifyTurnstileToken } from "@/app/(onboarding)/signup/turnstile-actions";
 import { DEFAULT_LOCALE, isLocale, type Locale } from "@/lib/i18n/config";
 import { resolveGuestBuyer } from "@/lib/guest-checkout";
+import { cleanBuyerName } from "@/lib/buyer-name";
 
 export interface CheckoutResult {
   url?: string;
@@ -45,6 +46,8 @@ interface Buyer {
 /** Set for a guest order (#234): what the webhook needs to email the ticket. */
 interface GuestOrder {
   email: string;
+  /** For the door list (#240); stored on the ticket. */
+  name: string;
   locale: Locale;
 }
 
@@ -126,11 +129,18 @@ export async function createGuestCheckout(
   quantity: number,
   promoCode: string | null,
   tierId: string | null,
-  guest: { email: string; turnstileToken: string | null; locale: string }
+  guest: {
+    name: string;
+    email: string;
+    turnstileToken: string | null;
+    locale: string;
+  }
 ): Promise<CheckoutResult> {
   const email = guest.email.trim().toLowerCase();
   if (!/^\S+@\S+\.\S+$/.test(email))
     return { error: "Enter a valid email address" };
+  const name = cleanBuyerName(guest.name);
+  if (!name) return { error: "Enter your name" };
 
   // Same fail-closed rule as signup: a configured secret with no token is a
   // bot, not a glitch.
@@ -172,6 +182,7 @@ export async function createGuestCheckout(
     tierId,
     {
       email,
+      name,
       locale: isLocale(guest.locale) ? guest.locale : DEFAULT_LOCALE,
     }
   );
@@ -502,6 +513,7 @@ async function startCheckout(
         // app session to show it in.
         guest: guest ? "1" : "",
         guest_email: guest?.email ?? "",
+        guest_name: guest?.name ?? "",
         guest_locale: guest?.locale ?? "",
       },
     });

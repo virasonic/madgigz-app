@@ -264,6 +264,9 @@ export const en = {
     guestTitle: "Get tickets without an account",
     guestBody:
       "We'll email your ticket to this address. Afterwards you can create your account and keep it in the app.",
+    guestName: "Full name",
+    guestNameHint: "For the door list. Only the organiser and MadGigz can see it.",
+    guestNameRequired: "Enter your name",
     guestEmail: "Email",
     guestConsent: "I'm 16 or over and I accept the {terms} and the {privacy}.",
     guestConsentRequired: "Confirm you're 16 or over and accept the terms to continue",
@@ -1241,7 +1244,7 @@ export const en = {
     guestList: "Guest list",
     guestPickShow: "Which show?",
     guestNoShows: "No shows to check people into.",
-    guestSearch: "Search by username",
+    guestSearch: "Search by name or username",
     guestLoading: "Loading…",
     guestEmpty: "No tickets sold yet.",
     guestNoMatch: "Nobody matching “{query}”.",

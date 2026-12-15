@@ -28,8 +28,8 @@ export const metadata: Metadata = {
 // GDPR rights, not two.
 const SUPPORT_EMAIL = "info@aurasonic.es";
 const COOKIE_POLICY = "https://aurasonic.es/cookie-policy";
-const EFFECTIVE = "19 August 2026";
-const EFFECTIVE_ES = "19 de agosto de 2026";
+const EFFECTIVE = "15 December 2026";
+const EFFECTIVE_ES = "15 de diciembre de 2026";
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
@@ -89,7 +89,8 @@ export default function PrivacyPolicyPage() {
           </li>
           <li>
             <strong>Activity</strong> — the events you save, like, and buy tickets for, the artists
-            you follow, and tickets you are checked in to.
+            you follow, and tickets you are checked in to. If you buy without an account, also the
+            name you give for the ticket.
           </li>
           <li>
             <strong>Messages you send us</strong> — through the contact or feedback forms.
@@ -191,8 +192,8 @@ export default function PrivacyPolicyPage() {
         </ul>
         <p>
           Show organisers are <strong>not</strong> among them: when you buy a ticket, the organiser
-          sees only what is needed to admit you — your ticket and its check-in status, not your
-          email. We never share fan contact details with organisers for marketing; if that ever
+          sees only what is needed to admit you — your ticket, its check-in status and your username,
+          or the name you gave if you bought without an account, not your email. We never share fan contact details with organisers for marketing; if that ever
           changes, we will ask for your separate consent first. We may also disclose data where the
           law requires it.
         </p>
@@ -323,6 +324,7 @@ export default function PrivacyPolicyPage() {
           <li>
             <strong>Actividad</strong> — los eventos que guardas, marcas con me gusta y para los que
             compras entradas, los artistas que sigues y las entradas en las que se registra tu acceso.
+            Si compras sin cuenta, también el nombre que indicas para la entrada.
           </li>
           <li>
             <strong>Mensajes que nos envías</strong> — a través de los formularios de contacto o de
@@ -428,8 +430,9 @@ export default function PrivacyPolicyPage() {
         </ul>
         <p>
           Los organizadores de eventos <strong>no</strong> están entre ellos: cuando compras una
-          entrada, el organizador solo ve lo necesario para darte acceso — tu entrada y su estado de
-          check-in, no tu correo. Nunca compartimos los datos de contacto de los fans con
+          entrada, el organizador solo ve lo necesario para darte acceso — tu entrada, su estado de
+          check-in y tu nombre de usuario, o el nombre que indicaste si compraste sin cuenta, no tu
+          correo. Nunca compartimos los datos de contacto de los fans con
           organizadores para marketing; si eso cambiara, te pediríamos antes tu consentimiento
           específico. También podemos comunicar datos cuando lo exija la ley.
         </p>

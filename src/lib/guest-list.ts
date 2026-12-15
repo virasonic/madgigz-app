@@ -6,11 +6,13 @@
 //
 // Deliberately narrow: a door link is held by an anonymous phone, so this is
 // the ticket, who it's for, the seat and the type. No price, no email, no id
-// of the buyer - the username is what the door needs to say "yes, that's me".
+// of the buyer - the name is what the door needs to say "yes, that's me".
 export interface GuestEntry {
   ticketId: string;
   /** The buyer's MadGigz username - what the fan tells the door. */
   username: string;
+  /** The name given at guest checkout (#240); null when bought with an account. */
+  name: string | null;
   /** People on this ticket row (1 since #150 split rows per seat; older rows may carry more). */
   quantity: number;
   /** Seat number within the order (#150), null on pre-split rows. */
@@ -20,28 +22,39 @@ export interface GuestEntry {
   checkedInAt: string | null;
 }
 
-// Usernames are [A-Za-z0-9._-]; the door may type "@name" or "Name " from
-// hearing it, so the match is case-insensitive, trimmed, and ignores a leading @.
-function normalise(query: string): string {
-  return query.trim().replace(/^@+/, "").toLowerCase();
+// The door types what it hears, so "garcia" has to find "García": the match
+// ignores case, accents, doubled spaces and a leading @.
+function normalise(text: string): string {
+  return text
+    .normalize("NFD")
+    .replace(/\p{M}/gu, "")
+    .replace(/\s+/g, " ")
+    .trim()
+    .replace(/^@+/, "")
+    .toLowerCase();
 }
 
-/** Guests whose username contains the query; everyone when the query is blank. */
+/** Guests whose name or username contains the query; everyone when it's blank. */
 export function filterGuests(guests: GuestEntry[], query: string): GuestEntry[] {
   const q = normalise(query);
   if (!q) return guests;
-  return guests.filter((g) => g.username.toLowerCase().includes(q));
+  return guests.filter(
+    (g) => normalise(g.username).includes(q) || normalise(g.name ?? "").includes(q)
+  );
 }
 
 /**
- * Alphabetical by username, then by seat, so a group's tickets sit together
+ * Alphabetical by the name shown, then by seat, so a group's tickets sit together
  * under one name. Not "unchecked first": a list that reorders under the
  * door's thumb the moment they tap Check in is worse than a stable one.
  */
 export function sortGuests(guests: GuestEntry[]): GuestEntry[] {
   return [...guests].sort(
     (a, b) =>
-      a.username.localeCompare(b.username, undefined, { sensitivity: "base" }) ||
+      (a.name ?? a.username).localeCompare(b.name ?? b.username, undefined, {
+        sensitivity: "base",
+      }) ||
+      a.username.localeCompare(b.username) ||
       (a.seat ?? 0) - (b.seat ?? 0) ||
       a.ticketId.localeCompare(b.ticketId)
   );

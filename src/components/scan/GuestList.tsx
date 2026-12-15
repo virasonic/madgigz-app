@@ -12,7 +12,7 @@ import {
 import { countAdmissions } from "@/lib/scan-stats";
 
 // The manual check-in panel, laid over the camera in ScannerView: search the
-// guest list by username and check someone in by hand - a dead phone, a QR
+// guest list by name or username and check someone in by hand - a dead phone, a QR
 // that won't scan, a ticket that never arrived. Same panel for both scanners;
 // only where the rows and the check-in come from differs, and ScannerView
 // already owns that.
@@ -182,10 +182,11 @@ export default function GuestList({
                 >
                   <div className="min-w-0">
                     <p className="truncate font-heading text-sm text-foreground">
-                      {g.username}
+                      {g.name ?? g.username}
                     </p>
                     <p className="truncate text-xs text-muted">
                       {[
+                        g.name ? g.username : null,
                         g.seat !== null
                           ? t("scan.guestSeat", { seat: g.seat })
                           : null,
