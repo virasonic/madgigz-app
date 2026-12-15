@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useMemo, useState } from "react";
 import Avatar from "@/components/ui/Avatar";
+import { FriendsIcon } from "@/components/ui/nav-icons";
 import SocialLinks from "@/components/ui/SocialLinks";
 import { buildSocialLinks } from "@/lib/socials";
 import Button from "@/components/ui/Button";
@@ -261,7 +262,18 @@ export default function ProfileClient({
     [shows]
   );
 
-  // A fan reaches Friends from here, as it left their bottom bar (#230).
+  // The profile with the show tools on it: a promoter, a venue, or an artist
+  // who has been approved.
+  const organiserProfile = isPro || (user.role !== "fan" && user.artistStatus === "approved");
+
+  // Three buttons beside it leave a phone's width for about ten letters at full
+  // size. A longer word would be cut in two, so the name steps down instead.
+  const longName =
+    organiserProfile &&
+    (displayName.length > 20 || displayName.split(/\s+/).some((word) => word.length > 10));
+
+  // A fan reaches Friends from this row, as it left their bottom bar (#230). An
+  // organiser has a round button by the bell instead (#260).
   const friendsRow = (
     <Link
       href="/friends"
@@ -278,18 +290,33 @@ export default function ProfileClient({
         <RestoredNotice />
       </Suspense>
 
-      <div className="mb-6 flex items-center justify-between gap-4">
-        <div className="flex items-center gap-4">
+      <div className="mb-6 flex items-center justify-between gap-3 md:gap-4">
+        <div className="flex min-w-0 items-center gap-3 md:gap-4">
           <Avatar photoUrl={user.artistPhotoUrl} name={displayName} size={64} />
-          <div>
-            <h1 className="font-display text-2xl text-foreground">{displayName}</h1>
+          <div className="min-w-0">
+            <h1
+              className={`font-display text-foreground wrap-anywhere ${
+                longName ? "text-lg leading-snug md:text-2xl" : "text-2xl"
+              }`}
+            >
+              {displayName}
+            </h1>
             <span className="rounded-full bg-surface px-2.5 py-0.5 text-xs font-heading uppercase tracking-wide text-muted">
               {roleLabel}
             </span>
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex shrink-0 items-center gap-1.5 md:gap-2">
+        {organiserProfile && (
+          <Link
+            href="/friends"
+            aria-label={t("nav.friends")}
+            className="flex h-10 w-10 items-center justify-center rounded-full bg-surface text-foreground [&_svg]:h-5 [&_svg]:w-5"
+          >
+            {FriendsIcon(false)}
+          </Link>
+        )}
         <Link
           href="/notifications"
           aria-label={t("profile.notificationsAria")}
