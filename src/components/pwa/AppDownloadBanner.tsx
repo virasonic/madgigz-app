@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Button from "@/components/ui/Button";
 import { useT } from "@/lib/i18n/LocaleProvider";
 import { isNativeApp } from "@/lib/native";
+import { APP_STORE_URL, PLAY_URL } from "@/lib/app-stores";
 
 // The mobile-web "get the app" prompt (the pattern TikTok/Instagram use): a
 // visitor who opens MadGigz in a phone browser - e.g. from the download poster's
@@ -13,8 +14,6 @@ import { isNativeApp } from "@/lib/native";
 // per device. The iOS Safari Smart App Banner (layout metadata) is the other,
 // native half of this.
 
-const APP_STORE_URL = "https://apps.apple.com/app/id6800783921";
-const PLAY_URL = "https://play.google.com/store/apps/details?id=es.aurasonic.madgigz";
 const KEY = "madgigz_seen_app_banner";
 
 function markSeen() {

@@ -985,6 +985,14 @@ export const es: Messages = {
     download: "Descargar la app",
     continueWeb: "Seguir en la web",
   },
+  appUpdate: {
+    title: "Nueva versión disponible",
+    body: "Actualiza la app para tener las últimas novedades y mejoras.",
+    postTitle: "Actualiza la app para publicar",
+    postBody: "La forma de publicar ha cambiado y esta versión de la app no es compatible. Actualízala y podrás publicar enseguida.",
+    button: "Actualizar",
+    later: "Ahora no",
+  },
   introNudge: {
     title: "Añade un reel de presentación",
     body: "Deja que los fans te conozcan: sube a tu perfil un clip corto de \"este soy yo, este es mi sonido\", aunque no tengas ningún bolo a la vista.",

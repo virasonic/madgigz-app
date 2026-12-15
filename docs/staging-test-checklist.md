@@ -178,13 +178,23 @@ the insert, every fan photo upload is refused.
 - [ ] The same quick tour in a laptop browser
 - [ ] Delete a throwaway account
 
+### The "Update the app" popup (#251)
+
+It stays off until a number is set on Vercel. To see it on staging, set
+`NEXT_PUBLIC_APP_LATEST_BUILD_IOS` to `99` for **Preview** and redeploy; delete it
+and redeploy again afterwards.
+
+- [ ] With the number set, opening MGZ Staging shows "New version available"
+- [ ] Update opens the App Store on MadGigz
+- [ ] Not now closes it, and it stays away when you reopen the app
+- [ ] The same in Spanish
+- [ ] With the number removed: no popup
+- [ ] In a browser: never
+
 ## 7. Still to be built or finished first
 
 These get their own checks here once they are on staging.
 
-- [ ] **"Update the app" popup (#251).** On an old build: it appears, in both
-      languages, and the button opens the App Store. On the new build and in a
-      browser: nothing
 - [ ] **Unread badge bug (#254).** The number on the bell updates by itself when
       something arrives, without changing page
 - [ ] **Android.** There is no Android staging app, so #243 and Instagram Stories
@@ -213,13 +223,17 @@ In this order. Each one is done by hand, and the order matters.
      `supabase/email-templates/reset-password.html`
 3. **Privacy texts:** the privacy policy (in the app and on aurasonic.es) and the
    App Store and Play answers mention the phone identifier used for notifications
-4. **Put the "Update the app" popup (#251) on prod** by itself
-5. **Release the new version** on the App Store and Google Play, with the version
-   number raised, and wait until it is actually available
-6. **Only then promote the rest of staging.** Doing this before step 5 makes the
-   current iPhone app crash when an artist taps "+". `main` and `staging` have
-   split, so follow the steps written in #243. #244 (MGZ Staging) was meant to stay
-   on staging: decide then whether its code may come along, since it does nothing
-   on prod
+4. **Release the new version** on the App Store and Google Play, and wait until it
+   is actually available. Build numbers must go up: iPhone above 3
+   (`CURRENT_PROJECT_VERSION`), Android above 5 (`versionCode`)
+5. **Turn on the "Update the app" popup (#251):** on Vercel **Production**, set
+   `NEXT_PUBLIC_APP_LATEST_BUILD_IOS` and `NEXT_PUBLIC_APP_LATEST_BUILD_ANDROID` to
+   those two new build numbers. They take effect with the push in step 6. If one
+   store is slower, leave its number out until it has the new version
+6. **Promote staging.** On an old iPhone app "+" now asks people to update instead
+   of crashing, but they need a new version to update to, hence step 4 first.
+   `main` and `staging` have split, so follow the steps written in #243. #244 (MGZ
+   Staging) was meant to stay on staging: decide then whether its code may come
+   along, since it does nothing on prod
 7. **Check on prod, with the store app:** post a clip, receive one notification,
    share to Instagram, reset a password, buy one real ticket

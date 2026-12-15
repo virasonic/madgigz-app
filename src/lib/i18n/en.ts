@@ -1040,6 +1040,14 @@ export const en = {
     download: "Download the app",
     continueWeb: "Continue on web",
   },
+  appUpdate: {
+    title: "New version available",
+    body: "Update the app to get the latest features and fixes.",
+    postTitle: "Update the app to post",
+    postBody: "Posting has changed, and this version of the app can't do it. Update and you can post straight away.",
+    button: "Update",
+    later: "Not now",
+  },
   introNudge: {
     title: "Add an intro reel",
     body: "Let fans get to know you — post a short \"this is me, this is my sound\" clip on your profile, even when you've no show coming up.",

@@ -3,6 +3,7 @@ import { Wordmark } from "@/components/ui/Wordmark";
 import BackButton from "@/components/ui/BackButton";
 import LanguageToggle from "@/components/ui/LanguageToggle";
 import TopNav from "@/components/ui/TopNav";
+import { APP_STORE_URL, PLAY_URL } from "@/lib/app-stores";
 import { getServerT } from "@/lib/i18n/server";
 import { legalUrl } from "@/lib/legal";
 import { createClient } from "@/lib/supabase/server";
@@ -22,9 +23,6 @@ import { fetchShellUser } from "@/lib/shell-user";
 // stranger between Tonight and the feed, never changes chrome (#242 round 2).
 // The bar needs to know who is looking, so this fetches the session itself
 // (fetchShellUser) rather than taking a signedIn flag from the page.
-
-const APP_STORE_URL = "https://apps.apple.com/app/id6800783921";
-const PLAY_URL = "https://play.google.com/store/apps/details?id=es.aurasonic.madgigz";
 
 export default async function PublicShell({
   children,

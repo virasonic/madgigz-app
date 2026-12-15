@@ -10,6 +10,8 @@ import { setNativeLibraryPicker } from "@/lib/native";
 import { shortEventDate, todayInMadrid } from "@/lib/dates";
 import { EventItem } from "@/lib/types";
 import { useT } from "@/lib/i18n/LocaleProvider";
+import { shellCanFilm } from "@/lib/app-update";
+import UpdateAppSheet from "@/components/native/UpdateAppSheet";
 import InAppCamera from "./InAppCamera";
 
 interface ContentFlowProps {
@@ -21,6 +23,24 @@ interface ContentFlowProps {
 
 type MediaType = "image" | "video";
 type UploadState = "idle" | "uploading" | "done" | "error";
+
+/**
+ * The door to the post flow. An iPhone build too old to film crashes the moment
+ * the camera starts, so there it offers the update instead (#251). Checked here,
+ * not at the "+", so no future way in can forget it.
+ */
+export default function ContentFlow(props: ContentFlowProps) {
+  const { t } = useT();
+  const [canFilm] = useState(() => shellCanFilm());
+  if (canFilm) return <PostFlow {...props} />;
+  return (
+    <UpdateAppSheet
+      title={t("appUpdate.postTitle")}
+      body={t("appUpdate.postBody")}
+      onClose={props.onClose}
+    />
+  );
+}
 
 /**
  * The capture-first post flow (#243). Three full-screen steps — Create (record
@@ -45,7 +65,7 @@ type UploadState = "idle" | "uploading" | "done" | "error";
  * Built decoupled from its entry point: today the feed "+", later reusable for
  * fans (upload-only).
  */
-export default function ContentFlow({ shows, artistName, onClose, onPosted }: ContentFlowProps) {
+function PostFlow({ shows, artistName, onClose, onPosted }: ContentFlowProps) {
   const { t, locale } = useT();
   const [step, setStep] = useState<1 | 2 | 3>(1);
 
