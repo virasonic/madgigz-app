@@ -253,6 +253,13 @@ These get their own checks here once they are on staging.
 Already on prod since 15 Dec 2026 (`ca2a3dc`), at Vir's request: #251, #259, #260, #261,
 #240 and the new colours and fonts (#250). Their SQL and email steps below still count.
 
+Also on prod since 15 Dec 2026 (`7298ecb`), at Vir's request: Memories for artists and fan
+photos on the profile (#257, #258), the ways back on the phone and the reset code (#252),
+the fan-photo address check (#249) and the Instagram hand-off code, hidden until the store
+release (#228). **Only notifications (#253) and the new posting flow (#243) still wait for
+the store release**, plus MGZ Staging's own code (#244). Steps 075, 077 and the emails in
+part 2 below are now due on prod.
+
 In this order. Each one is done by hand, and the order matters.
 
 1. **Prod setup for notifications**
