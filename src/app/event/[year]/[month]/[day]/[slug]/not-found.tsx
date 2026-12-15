@@ -33,7 +33,7 @@ export default async function EventNotFound() {
         </p>
         <Link
           href="/"
-          className="font-display mt-8 w-full rounded-full bg-primary px-6 py-4 text-base tracking-wide text-foreground transition-colors duration-150 hover:bg-primary-dark"
+          className="font-heading font-semibold mt-8 w-full rounded-full bg-primary px-6 py-4 text-base text-foreground transition-colors duration-150 hover:bg-primary-dark"
         >
           {t("eventPage.notFoundCta")}
         </Link>

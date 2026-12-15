@@ -40,6 +40,7 @@ import {
   fetchTaggedArtistProfiles,
 } from "@/lib/supabase/queries";
 import { buildLineupLinks, normName } from "@/lib/lineup-links";
+import { accentInk } from "@/lib/accent";
 
 type Tab = "tickets" | "info";
 
@@ -531,7 +532,7 @@ export default function TicketModal({
                             className="h-full rounded-full"
                             style={{
                               width: `${soldPercent}%`,
-                              backgroundColor: event.accentColor,
+                              backgroundColor: accentInk(event.accentColor),
                             }}
                           />
                         </div>

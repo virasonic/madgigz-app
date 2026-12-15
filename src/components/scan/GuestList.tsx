@@ -224,7 +224,7 @@ export default function GuestList({
                       type="button"
                       disabled={busy === g.ticketId}
                       onClick={() => handleCheckIn(g.ticketId)}
-                      className="shrink-0 rounded-full bg-primary px-4 py-2 font-display text-sm tracking-wide text-foreground hover:bg-primary-dark disabled:bg-surface-raised disabled:text-muted"
+                      className="shrink-0 rounded-full bg-primary px-4 py-2 font-heading font-semibold text-sm text-foreground hover:bg-primary-dark disabled:bg-surface-raised disabled:text-muted"
                     >
                       {t("scan.guestCheckIn")}
                     </button>

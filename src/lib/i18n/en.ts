@@ -184,6 +184,10 @@ export const en = {
     nextReel: "Next",
     newArtist: "New artist",
     viewProfile: "View profile",
+    like: "Like",
+    liked: "Liked",
+    likeAria: "Like {title}",
+    unlikeAria: "Unlike {title}",
   },
 
   // #90: the local-first identity. One city for now (Madrid); the name is

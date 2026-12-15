@@ -96,7 +96,7 @@ export default async function ForArtistsPage() {
 
             <Link
               href={signUp}
-              className="mt-7 block rounded-2xl bg-primary px-6 py-4 text-center font-display text-xl tracking-wide text-foreground transition-transform duration-150 hover:bg-primary-dark active:scale-[0.98] lg:inline-block lg:px-10"
+              className="mt-7 block rounded-2xl bg-primary px-6 py-4 text-center font-heading font-semibold text-xl text-foreground transition-transform duration-150 hover:bg-primary-dark active:scale-[0.98] lg:inline-block lg:px-10"
             >
               {t("forArtists.cta")}
             </Link>
@@ -176,7 +176,7 @@ export default async function ForArtistsPage() {
             </p>
             <Link
               href={signUp}
-              className="mt-6 w-full rounded-2xl bg-primary px-6 py-4 text-center font-display text-xl tracking-wide text-foreground transition-transform duration-150 hover:bg-primary-dark active:scale-[0.98] lg:w-auto lg:px-10"
+              className="mt-6 w-full rounded-2xl bg-primary px-6 py-4 text-center font-heading font-semibold text-xl text-foreground transition-transform duration-150 hover:bg-primary-dark active:scale-[0.98] lg:w-auto lg:px-10"
             >
               {t("forArtists.cta")}
             </Link>

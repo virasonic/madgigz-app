@@ -177,8 +177,7 @@ export default function ContentReelCard({
 
       <div className="absolute left-4 right-4 top-6 flex items-center gap-3">
         <div
-          className="relative flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full text-foreground"
-          style={{ backgroundColor: event.accentColor }}
+          className="relative flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-primary text-foreground"
         >
           {post.artistPhotoUrl ? (
             <Image
@@ -230,14 +229,13 @@ export default function ContentReelCard({
 
       <div className="absolute bottom-0 left-0 right-0 flex flex-col gap-3 p-5 pb-8">
         <span
-          className="w-fit rounded-full px-3 py-1 text-xs font-heading uppercase tracking-wide text-foreground"
-          style={{ backgroundColor: `${event.accentColor}CC` }}
+          className="w-fit rounded-full bg-primary/80 px-3 py-1 text-xs font-heading uppercase tracking-wide text-foreground"
         >
           {t("feed.artistContent")}
         </span>
 
         <div>
-          <h2 className="font-heading text-2xl font-semibold text-foreground">{event.title}</h2>
+          <h2 className="font-display text-2xl text-foreground">{event.title}</h2>
           <p className="mt-1 text-sm text-muted">{event.venue}</p>
           <p className="text-sm text-muted">
             {formatDate(event.date, dl)} · {event.time}
@@ -250,8 +248,9 @@ export default function ContentReelCard({
 
         <button
           onClick={onOpen}
-          className="flex w-fit items-center gap-4 rounded-full px-6 py-2.5 text-lg"
-          style={{ backgroundColor: event.accentColor }}
+          // Always the brand purple, not the show's colour: the button that sells
+          // tickets looks the same on every card.
+          className="flex w-fit items-center gap-4 rounded-full bg-primary px-6 py-2.5 text-lg"
         >
           {/* Externally-ticketed shows aren't sold through MadGigz, so the button
               is informational, not a buy (#173). */}

@@ -65,7 +65,7 @@ export default function AppleButton({ role, next, label = "Continue with Apple" 
         type="button"
         onClick={handleClick}
         disabled={busy}
-        className="flex w-full items-center justify-center gap-3 rounded-full border border-muted/40 bg-transparent px-6 py-4 font-display text-base tracking-wide text-foreground transition-colors duration-150 hover:border-foreground disabled:cursor-not-allowed disabled:border-muted/20 disabled:text-muted"
+        className="flex w-full items-center justify-center gap-3 rounded-full border border-muted/40 bg-transparent px-6 py-4 font-heading font-semibold text-base text-foreground transition-colors duration-150 hover:border-foreground disabled:cursor-not-allowed disabled:border-muted/20 disabled:text-muted"
       >
         <AppleMark />
         {busy ? "Opening Apple..." : label}
