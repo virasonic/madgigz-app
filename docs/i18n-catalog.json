@@ -303,7 +303,8 @@
       "title": "Create a free account",
       "body": "Sign up to save shows, follow artists and get tickets.",
       "createAccount": "Create account",
-      "signIn": "Sign in"
+      "signIn": "Sign in",
+      "keepBrowsing": "Keep browsing"
     },
     "checkout": {
       "guestTitle": "Your ticket is on its way",
@@ -740,6 +741,7 @@
       "submitting": "Sending...",
       "backToSignIn": "Back to sign in",
       "sentTo": "We sent a password reset link to",
+      "linkOrCode": "Tap the link, or enter the code from the email below.",
       "resend": "Resend link"
     },
     "resetPassword": {
@@ -1748,7 +1750,8 @@
       "title": "Crea una cuenta gratis",
       "body": "Regístrate para guardar bolos, seguir a artistas y conseguir entradas.",
       "createAccount": "Crear cuenta",
-      "signIn": "Iniciar sesión"
+      "signIn": "Iniciar sesión",
+      "keepBrowsing": "Seguir mirando"
     },
     "checkout": {
       "guestTitle": "Tu entrada está en camino",
@@ -2185,6 +2188,7 @@
       "submitting": "Enviando...",
       "backToSignIn": "Volver a iniciar sesión",
       "sentTo": "Te enviamos un enlace para restablecer la contraseña a",
+      "linkOrCode": "Toca el enlace o escribe aquí abajo el código del email.",
       "resend": "Reenviar enlace"
     },
     "resetPassword": {

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useState } from "react";
 import Button from "@/components/ui/Button";
+import { useDragToDismiss } from "@/components/ui/useDragToDismiss";
 import { useT } from "@/lib/i18n/LocaleProvider";
 
 // Guests (logged-out visitors) can browse Feed and Explore, but any action that
@@ -24,6 +25,7 @@ export function useGuestGate() {
 function GuestSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
   const { t } = useT();
   const pathname = usePathname();
+  const { handleProps, sheetStyle } = useDragToDismiss(onClose);
   if (!open) return null;
 
   const next = encodeURIComponent(pathname || "/feed");
@@ -34,10 +36,13 @@ function GuestSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
       onClick={onClose}
     >
       <div
-        className="w-full max-w-md rounded-t-3xl bg-surface p-6 pb-10"
+        className="w-full max-w-md rounded-t-3xl bg-surface p-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))]"
+        style={sheetStyle}
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="mx-auto mb-5 h-1 w-10 rounded-full bg-muted/30" />
+        <div {...handleProps} className="mx-auto -mt-3 mb-2 flex w-full justify-center pb-3 pt-3">
+          <div className="h-1 w-10 rounded-full bg-muted/30" />
+        </div>
         <h2 className="font-display text-2xl text-foreground">{t("guest.title")}</h2>
         <p className="mt-2 text-sm text-muted">{t("guest.body")}</p>
         <div className="mt-6 flex flex-col gap-3">
@@ -50,6 +55,15 @@ function GuestSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
           <Link href={`/signin?next=${next}`} className="block">
             <Button variant="ghost">{t("guest.signIn")}</Button>
           </Link>
+          {/* The way out, in words: tapping the dimmed page also closes this,
+              but nothing on screen said so (Vir, 15 Dec 2026). */}
+          <button
+            type="button"
+            onClick={onClose}
+            className="py-3 text-center font-heading text-sm text-muted transition-colors hover:text-foreground"
+          >
+            {t("guest.keepBrowsing")}
+          </button>
         </div>
       </div>
     </div>

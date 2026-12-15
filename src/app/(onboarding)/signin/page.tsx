@@ -3,6 +3,7 @@
 import { useSearchParams } from "next/navigation";
 import { Suspense } from "react";
 import SignInForm from "@/components/auth/SignInForm";
+import BackButton from "@/components/ui/BackButton";
 import { safeNext } from "@/lib/site";
 
 // The route that sends people here only ever passes a safe code, never
@@ -81,11 +82,14 @@ function SignInContent() {
   // query-string context: where to go next, a prefilled address (the "already
   // confirmed? sign in" return trip), and the link-notice banner.
   return (
-    <SignInForm
-      next={next}
-      defaultIdentifier={searchParams.get("email") ?? ""}
-      notice={<LinkNotice code={searchParams.get("notice")} />}
-    />
+    <div className="flex flex-1 flex-col">
+      <BackButton fallbackHref="/" />
+      <SignInForm
+        next={next}
+        defaultIdentifier={searchParams.get("email") ?? ""}
+        notice={<LinkNotice code={searchParams.get("notice")} />}
+      />
+    </div>
   );
 }
 
