@@ -206,6 +206,13 @@ and redeploy again afterwards.
 - [ ] Your artist name reads well next to the three buttons
 - [ ] Fan: Friends is still a row in the page
 
+### Past shows fold away (#261)
+
+- [ ] Artist with more than 3 past shows: "Past shows" starts closed with the number
+      next to it, and a tap opens and closes it
+- [ ] The same on that artist's public page
+- [ ] With 3 or fewer, the shows are just listed
+
 ## 7. Still to be built or finished first
 
 These get their own checks here once they are on staging.

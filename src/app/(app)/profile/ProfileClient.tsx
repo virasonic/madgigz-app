@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useMemo, useState } from "react";
 import Avatar from "@/components/ui/Avatar";
+import FoldingSection from "@/components/ui/FoldingSection";
 import { FriendsIcon } from "@/components/ui/nav-icons";
 import SocialLinks from "@/components/ui/SocialLinks";
 import { buildSocialLinks } from "@/lib/socials";
@@ -92,6 +93,19 @@ function CogIcon() {
   );
 }
 
+// Poster thumbnail (#114): an artist recognises a show by its art far faster than
+// by reading titles down a list. No poster yet: the show's colour, as EventCard.
+function PosterThumb({ show }: { show: EventItem }) {
+  return (
+    <div
+      className="relative h-14 w-14 shrink-0 overflow-hidden rounded-xl bg-background"
+      style={show.image ? undefined : { backgroundColor: show.accentColor }}
+    >
+      {show.image && <Image src={show.image} alt="" fill sizes="56px" className="object-cover" />}
+    </div>
+  );
+}
+
 function ShowRow({ show, onOpen }: { show: EventItem; onOpen: () => void }) {
   const { t, locale } = useT();
   const dl = dateLocale(locale);
@@ -100,11 +114,7 @@ function ShowRow({ show, onOpen }: { show: EventItem; onOpen: () => void }) {
       onClick={onOpen}
       className="flex items-center gap-3 rounded-2xl bg-surface p-3 text-left"
     >
-      {/* Poster thumbnail (#114): an artist recognises a show by its art far
-          faster than by reading titles down a list. */}
-      <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-xl bg-background">
-        <Image src={show.image} alt="" fill sizes="56px" className="object-cover" />
-      </div>
+      <PosterThumb show={show} />
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-2">
           <p className="truncate font-heading text-sm text-foreground">{show.title}</p>
@@ -134,9 +144,7 @@ function TaggedShowCard({ show, onOpen }: { show: EventItem; onOpen: () => void 
       onClick={onOpen}
       className="flex items-center gap-3 rounded-2xl bg-surface p-3 text-left"
     >
-      <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-xl bg-background">
-        <Image src={show.image} alt="" fill sizes="56px" className="object-cover" />
-      </div>
+      <PosterThumb show={show} />
       <div className="min-w-0 flex-1">
         <p className="truncate font-heading text-sm text-foreground">{show.title}</p>
         <p className="truncate text-xs text-muted">
@@ -211,7 +219,6 @@ export default function ProfileClient({
     if (settingsOpen && hasTopBar()) router.replace("/settings");
   }, [settingsOpen, router]);
   const [feedbackOpen, setFeedbackOpen] = useState(false);
-  const [hiddenOpen, setHiddenOpen] = useState(false);
   const [tab, setTab] = useState<"shows" | "fanPhotos">(initialTab);
   const [deleteOpen, setDeleteOpen] = useState(false);
   // Artist intro reel (#143): local so add/replace/remove reflect immediately.
@@ -255,8 +262,12 @@ export default function ProfileClient({
     () => shows.filter((show) => (show.active || isScheduled(show)) && show.date >= TODAY),
     [shows]
   );
+  // Newest first, as on the public page: the last gig is the one to look up.
   const pastShows = useMemo(
-    () => shows.filter((show) => show.active && show.date < TODAY),
+    () =>
+      shows
+        .filter((show) => show.active && show.date < TODAY)
+        .sort((a, b) => b.date.localeCompare(a.date)),
     [shows]
   );
   // Shows the artist is tagged on that are still to come — surfaced under
@@ -602,49 +613,33 @@ export default function ProfileClient({
                   {/* Past shows separated (#141): still the artist's to manage (sales,
                       content), but not mixed in with what's coming up. */}
                   {pastShows.length > 0 && (
-                    <>
-                      <h3 className="mb-1 mt-4 font-heading text-sm uppercase tracking-wide text-muted">
-                        {t("profile.pastShows")}
-                      </h3>
+                    <FoldingSection
+                      title={t("profile.pastShows")}
+                      count={pastShows.length}
+                      className="mt-4"
+                      listClassName="flex flex-col gap-3"
+                    >
                       {pastShows.map((show) => (
                         <ShowRow key={show.id} show={show} onOpen={() => setActiveShow(show)} />
                       ))}
-                    </>
+                    </FoldingSection>
                   )}
 
                   {/* Hidden shows are the ones an artist has deliberately parked -
                       still theirs to manage, but not what they came to the page
                       for, so they stay folded away until asked for. */}
                   {hiddenShows.length > 0 && (
-                    <>
-                      <button
-                        onClick={() => setHiddenOpen((open) => !open)}
-                        aria-expanded={hiddenOpen}
-                        className="flex items-center gap-2 self-start py-1 text-sm font-heading text-muted"
-                      >
-                        <svg
-                          width="14"
-                          height="14"
-                          viewBox="0 0 24 24"
-                          fill="none"
-                          aria-hidden="true"
-                          className={`transition-transform duration-150 ${hiddenOpen ? "rotate-90" : ""}`}
-                        >
-                          <path
-                            d="M9 6l6 6-6 6"
-                            stroke="currentColor"
-                            strokeWidth="2.2"
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                          />
-                        </svg>
-                        {t("profile.hiddenShows")} ({hiddenShows.length})
-                      </button>
-                      {hiddenOpen &&
-                        hiddenShows.map((show) => (
-                          <ShowRow key={show.id} show={show} onOpen={() => setActiveShow(show)} />
-                        ))}
-                    </>
+                    <FoldingSection
+                      title={t("profile.hiddenShows")}
+                      count={hiddenShows.length}
+                      foldAbove={0}
+                      className="mt-4"
+                      listClassName="flex flex-col gap-3"
+                    >
+                      {hiddenShows.map((show) => (
+                        <ShowRow key={show.id} show={show} onOpen={() => setActiveShow(show)} />
+                      ))}
+                    </FoldingSection>
                   )}
                 </div>
               )}
