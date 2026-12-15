@@ -135,6 +135,23 @@ Each kind, at least once. Where it should open is in brackets:
       else
 - [ ] After approval it shows on the gig page for everyone
 
+## 4b. Memories for artists, and fan photos on their profile (#257, #258)
+
+Needs `addendum_075` **and its one-line insert** on staging first (#249). Without
+the insert, every fan photo upload is refused.
+
+- [ ] Artist account: Memories is in the bottom bar, Friends is a row on the profile
+- [ ] "I played" shows your past shows, including one another artist tagged you on
+- [ ] "I went" shows only gigs you went to
+- [ ] Add a photo to a night you played, without marking "Were you here?"
+- [ ] "Fan photos waiting" opens your profile on Fan photos; Approve, Hide and
+      Approve all work
+- [ ] An approved photo shows on the public profile of every artist on that show
+- [ ] "Share my wall" on "I played": three designs, fan photos included, and it
+      opens in Instagram from the phone
+- [ ] A promoter or venue account: Memories and the profile look normal
+- [ ] The same in Spanish
+
 ## 5. Ways back and signing in (#252)
 
 - [ ] Share my wall: the close button is always reachable, nothing hides under the
@@ -186,6 +203,10 @@ In this order. Each one is done by hand, and the order matters.
      then `update public.push_settings set dispatch_url = 'https://madgigz.app/api/push/dispatch';`
    - Vercel **Production**: `APNS_KEY_ID` and `APNS_PRIVATE_KEY` (the same key)
 2. **Prod setup for the rest**
+   - Supabase **prod**: run `addendum_075_fan_photo_media_url.sql` and, straight
+     after it, its **prod** insert. Between the two, photo uploads are refused
+   - Terms, section 11 ("Tu contenido"): a line saying artists can share the photos
+     fans add to their shows (#258)
    - Vercel **Production**: `NEXT_PUBLIC_META_APP_ID`, or the Instagram button
      stays hidden
    - Supabase **prod** → Auth → Email Templates → Reset Password: paste
