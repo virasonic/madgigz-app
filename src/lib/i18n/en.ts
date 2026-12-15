@@ -535,6 +535,23 @@ export const en = {
     // the moment the account gains that ability.
     switchLegalNotice: "By continuing you accept the {organiserTerms}.",
     switching: "Switching...",
+    saved: "Saved",
+    // The desktop Settings page (#259): the list on the left and the heading
+    // over each group. The phone's sheet never shows them.
+    secProfile: "Profile",
+    secProfileHint: "Your picture and username.",
+    secProfileHintOrganiser: "What people see on your page.",
+    secAccount: "Account",
+    secAccountHint: "How you sign in.",
+    secPayouts: "Payouts",
+    secPayoutsHint: "Where your ticket money goes, and the details for invoices.",
+    secPreferences: "Preferences",
+    secLanguage: "Language",
+    secLanguageHint: "The language you see MadGigz in.",
+    secMore: "More",
+    secMoreHint: "Feedback, shortcuts and the legal pages.",
+    secLeave: "Log out",
+    secLeaveHint: "Log out of this device, or delete your account.",
   },
 
   account: {

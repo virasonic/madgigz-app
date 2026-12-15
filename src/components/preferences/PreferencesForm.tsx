@@ -58,9 +58,11 @@ function ChipMultiSelect<T extends string | number>({
 export default function PreferencesForm({
   genres,
   initialPreferences,
+  saveClassName = "",
 }: {
   genres: Genre[];
   initialPreferences: FanPreferences;
+  saveClassName?: string;
 }) {
   const { t, locale } = useT();
   const router = useRouter();
@@ -85,6 +87,15 @@ export default function PreferencesForm({
     );
   }, [locale]);
 
+  // Any change means there is something to save again, so the button must stop
+  // saying "Saved".
+  function changed<T>(apply: (value: T) => void) {
+    return (value: T) => {
+      setSaved(false);
+      apply(value);
+    };
+  }
+
   function toggle<T>(list: T[], value: T): T[] {
     return list.includes(value) ? list.filter((v) => v !== value) : [...list, value];
   }
@@ -108,7 +119,7 @@ export default function PreferencesForm({
         <h2 className="mb-3 font-heading text-sm uppercase tracking-wide text-muted">
           {t("preferences.genres")}
         </h2>
-        <GenrePicker genres={genres} selectedIds={genreIds} onChange={setGenreIds} />
+        <GenrePicker genres={genres} selectedIds={genreIds} onChange={changed(setGenreIds)} />
       </section>
 
       <section>
@@ -119,7 +130,7 @@ export default function PreferencesForm({
           options={WEEKDAYS}
           selected={weekdays}
           labelFor={(i) => dayLabels[i]}
-          onToggle={(v) => setWeekdays((w) => toggle(w, v))}
+          onToggle={changed((v) => setWeekdays((w) => toggle(w, v)))}
         />
       </section>
 
@@ -131,7 +142,7 @@ export default function PreferencesForm({
           options={TIME_BUCKETS}
           selected={timeBuckets}
           labelFor={(b) => t(`preferences.time_${b}`)}
-          onToggle={(v) => setTimeBuckets((s) => toggle(s, v))}
+          onToggle={changed((v) => setTimeBuckets((s) => toggle(s, v)))}
         />
       </section>
 
@@ -143,13 +154,13 @@ export default function PreferencesForm({
           options={CAPACITY_BUCKETS}
           selected={capacityBuckets}
           labelFor={(b) => t(`preferences.capacity_${b}`)}
-          onToggle={(v) => setCapacityBuckets((s) => toggle(s, v))}
+          onToggle={changed((v) => setCapacityBuckets((s) => toggle(s, v)))}
         />
       </section>
 
       {error && <p className="text-sm text-danger">{t("preferences.saveError")}</p>}
 
-      <Button onClick={handleSave} disabled={saving}>
+      <Button onClick={handleSave} disabled={saving} className={saveClassName}>
         {saving
           ? t("common.saving")
           : saved

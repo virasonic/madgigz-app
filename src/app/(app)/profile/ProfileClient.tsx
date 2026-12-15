@@ -5,40 +5,35 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useMemo, useState } from "react";
 import Avatar from "@/components/ui/Avatar";
-import PushSettingsRow from "@/components/native/PushSettingsRow";
-import { forgetPushDevice } from "@/lib/push-client";
 import SocialLinks from "@/components/ui/SocialLinks";
 import { buildSocialLinks } from "@/lib/socials";
 import Button from "@/components/ui/Button";
 import ManageShowModal from "@/components/artist/ManageShowModal";
 import OwnFanPhotos from "@/components/fan-photos/OwnFanPhotos";
-import PayoutCard from "@/components/artist/PayoutCard";
-import FiscalIdentityCard from "@/components/artist/FiscalIdentityCard";
 import IntroReel from "@/components/artist/IntroReel";
 import IntroReelModal from "@/components/artist/IntroReelModal";
 import { removeIntroReel } from "./intro-actions";
-import { clearSwitchOnSignOut } from "../account/actions";
-import { createClient } from "@/lib/supabase/client";
-import { clearOfflineTickets } from "@/lib/offline-tickets";
-import { clearNativeOfflineTickets } from "@/lib/offline-tickets-native";
 import { AppUser, ContentPost, EventItem } from "@/lib/types";
 import { isArtistRole, organiserLabel } from "@/lib/roles";
 import DeleteAccountDialog from "@/components/account/DeleteAccountDialog";
 import FeedbackDialog from "@/components/account/FeedbackDialog";
-import { LegalLinksRow } from "@/components/legal/LegalNotice";
-import SwitchToArtistRow from "./SwitchToArtistRow";
+import SettingsSheet from "@/components/settings/SettingsSheet";
+import { useLogOut } from "@/components/settings/useLogOut";
 import { useT } from "@/lib/i18n/LocaleProvider";
-import { LOCALES, LOCALE_LABELS } from "@/lib/i18n/config";
 import { useUrlModal } from "@/lib/useUrlModal";
 import { dateLocale } from "@/lib/dates";
 import { isScheduled } from "@/lib/schedule";
 import type { FanPhoto } from "@/lib/fan-photos";
-import { useDragToDismiss } from "@/components/ui/useDragToDismiss";
 import type { ProAccountType } from "@/lib/pro";
 
 // Read once at module load (React purity), same pattern as the feed/tickets
 // "now" reads. Splits the artist's upcoming shows from past ones (#141).
 const TODAY = new Date().toISOString().slice(0, 10);
+
+/** Wide enough for the top bar (Tailwind's md), where Settings is a page. */
+function hasTopBar(): boolean {
+  return window.matchMedia("(min-width: 48rem)").matches;
+}
 
 function formatDate(iso: string, dl: string) {
   return new Date(iso).toLocaleDateString(dl, {
@@ -68,12 +63,12 @@ function RestoredNotice() {
   );
 }
 
-function PayoutReturnDetector({ onReturn }: { onReturn: () => void }) {
+function PayoutReturnDetector({ onReturn }: { onReturn: (payout: string) => void }) {
   const searchParams = useSearchParams();
   const payoutParam = searchParams.get("payout");
 
   useEffect(() => {
-    if (payoutParam === "return" || payoutParam === "refresh") onReturn();
+    if (payoutParam === "return" || payoutParam === "refresh") onReturn(payoutParam);
     // onReturn is a fresh closure every render (setSettingsOpen(true)) - only
     // payoutParam actually identifies when this should fire.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -82,221 +77,17 @@ function PayoutReturnDetector({ onReturn }: { onReturn: () => void }) {
   return null;
 }
 
-function SettingsSheet({
-  userId,
-  onClose,
-  onSendFeedback,
-  onLogOut,
-  onDeleteAccount,
-  payoutConnected,
-  payoutReady,
-  fiscalProvided,
-  isArtist,
-  isAdmin,
-  canSwitchAccounts,
-  proType,
-}: {
-  userId: string;
-  onClose: () => void;
-  onSendFeedback: () => void;
-  onLogOut: () => void;
-  onDeleteAccount: () => void;
-  payoutConnected: boolean;
-  payoutReady: boolean;
-  fiscalProvided: boolean;
-  isArtist: boolean;
-  isAdmin: boolean;
-  canSwitchAccounts: boolean;
-  proType: ProAccountType | null;
-}) {
-  const { t, locale, setLocale } = useT();
-  const { handleProps, sheetStyle } = useDragToDismiss(onClose);
-  const comingSoonRows = ["profile.promotions", "profile.analytics"];
+function CogIcon() {
   return (
-    <div
-      className="fixed inset-0 z-30 flex items-end justify-center bg-black/60"
-      onClick={onClose}
-    >
-      <div
-        className="max-h-[88dvh] w-full max-w-md overflow-y-auto rounded-t-3xl bg-surface p-6 pb-10"
-        style={sheetStyle}
-        onClick={(e) => e.stopPropagation()}
-      >
-        <div {...handleProps} className="mx-auto -mt-3 mb-2 flex w-full justify-center pb-3 pt-3">
-          <div className="h-1 w-10 rounded-full bg-muted/30" />
-        </div>
-        {/* Explicit close control: the sheet also dismisses on drag / tap-out,
-            but in the native app there's no browser back button, so without a
-            visible X the settings screen felt like a dead end (esp. iOS). */}
-        <div className="flex items-start justify-between gap-3">
-          <h2 className="font-display text-xl text-foreground">{t("settings.title")}</h2>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label={t("common.close")}
-            className="-mr-1 -mt-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-background text-muted transition-colors hover:bg-primary hover:text-foreground"
-          >
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-              <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-            </svg>
-          </button>
-        </div>
-        <div className="mt-4 flex flex-col gap-2">
-          <Link
-            href="/profile/edit"
-            className="flex items-center justify-between rounded-2xl bg-background px-4 py-3.5"
-          >
-            <span className="text-sm text-foreground">{t("settings.editProfile")}</span>
-            <span className="text-xs text-muted">
-              {isArtist ? t("settings.editProfileBioPhoto") : t("settings.editProfilePhoto")}
-            </span>
-          </Link>
-
-          {/* Credentials (email + password) live on their own page, since they
-              go through Supabase Auth rather than the profiles row that Edit
-              Profile writes. Shown to everyone - a fan needs them as much as an
-              artist does. */}
-          <Link
-            href="/profile/account"
-            className="flex items-center justify-between rounded-2xl bg-background px-4 py-3.5"
-          >
-            <span className="text-sm text-foreground">{t("settings.account")}</span>
-            <span className="text-xs text-muted">{t("settings.accountHint")}</span>
-          </Link>
-
-          {/* #170: discovery preferences. Shown to everyone here - artists browse
-              and explore shows too, they just reach it from Settings rather than
-              the feed's top-right slot (which is their content "+"). */}
-          <Link
-            href="/preferences"
-            className="flex items-center justify-between rounded-2xl bg-background px-4 py-3.5"
-          >
-            <span className="text-sm text-foreground">{t("preferences.title")}</span>
-            <span className="text-xs text-muted">{t("preferences.settingsHint")}</span>
-          </Link>
-
-          {/* Pushes to this phone (#253). Draws nothing outside the app. */}
-          <PushSettingsRow userId={userId} />
-
-          {/* Mobile entry to the web admin panel (#157) - the desktop SideNav
-              already links here, but the phone had no way in. Label stays
-              English on purpose: the admin panel is English-only by design. */}
-          {isAdmin && (
-            <Link
-              href="/admin"
-              className="flex items-center justify-between rounded-2xl bg-background px-4 py-3.5"
-            >
-              <span className="text-sm text-foreground">Admin panel</span>
-              <span className="text-xs text-muted">Manage gigs, scan at the door</span>
-            </Link>
-          )}
-
-          {/* Multi-account switcher (#192), admin-only. Shows for an admin, and
-              stays visible while "acting as" another account (canSwitchAccounts)
-              so there's always a way back. English on purpose, like the rows
-              above — back-office tooling, not a fan screen. */}
-          {canSwitchAccounts && (
-            <Link
-              href="/account"
-              className="flex items-center justify-between rounded-2xl bg-background px-4 py-3.5"
-            >
-              <span className="text-sm text-foreground">Switch account</span>
-              <span className="text-xs text-muted">Jump between your accounts</span>
-            </Link>
-          )}
-
-          {/* Same door for a promoter or venue (#88). English on purpose, like
-              the admin row: the pro panel is English-only by design. */}
-          {proType && (
-            <Link
-              href="/pro"
-              className="flex items-center justify-between rounded-2xl bg-background px-4 py-3.5"
-            >
-              <span className="text-sm text-foreground">Pro panel</span>
-              <span className="text-xs text-muted">
-                {proType === "venue" ? "Your venue's shows and sales" : "Your shows and sales"}
-              </span>
-            </Link>
-          )}
-
-          {/* Detected from the browser on the first visit; this is the manual
-              override, remembered after. */}
-          <div className="flex items-center justify-between rounded-2xl bg-background px-4 py-3">
-            <span className="text-sm text-foreground">{t("language.label")}</span>
-            <div className="flex gap-1 rounded-full bg-surface p-1">
-              {LOCALES.map((code) => (
-                <button
-                  key={code}
-                  type="button"
-                  onClick={() => setLocale(code)}
-                  className={`rounded-full px-3 py-1 text-xs font-heading ${
-                    locale === code ? "bg-primary text-foreground" : "text-muted"
-                  }`}
-                >
-                  {LOCALE_LABELS[code]}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          {isArtist && <PayoutCard connected={payoutConnected} ready={payoutReady} />}
-          {isArtist && <FiscalIdentityCard provided={fiscalProvided} />}
-          {isArtist &&
-            comingSoonRows.map((row) => (
-              <div
-                key={row}
-                className="flex items-center justify-between rounded-2xl bg-background px-4 py-3.5"
-              >
-                <span className="text-sm text-foreground">{t(row)}</span>
-                <span className="text-xs uppercase text-muted">{t("settings.comingSoon")}</span>
-              </div>
-            ))}
-
-          {/* Fans can opt into becoming an artist here; it drops them on the
-              same claim form and admin review a new artist goes through. Not
-              offered to a promoter or venue: they already have the organiser
-              tools, and the artist claim asks them to prove they are the act,
-              which they aren't. */}
-          {!isArtist && !proType && <SwitchToArtistRow />}
-
-          {/* Below the real settings, above nothing - it is a thing you reach
-              for when something has gone wrong, so it should be findable
-              without competing with what people came here to do. */}
-          <button
-            type="button"
-            onClick={onSendFeedback}
-            className="flex items-center justify-between rounded-2xl bg-background px-4 py-3.5 text-left"
-          >
-            <span className="text-sm text-foreground">{t("settings.sendFeedback")}</span>
-            <span className="text-xs text-muted">{t("settings.sendFeedbackHint")}</span>
-          </button>
-
-          {/* Account controls live here now (#113) rather than loose on the
-              profile body. Log Out as a normal row. */}
-          <button
-            type="button"
-            onClick={onLogOut}
-            className="flex items-center justify-between rounded-2xl bg-background px-4 py-3.5 text-left"
-          >
-            <span className="text-sm text-foreground">{t("profile.logOut")}</span>
-          </button>
-        </div>
-
-        {/* The permanent home of the legal documents - consumer law expects
-            them findable any time, not only flashed at signup/checkout. */}
-        <LegalLinksRow className="mt-6 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-xs text-muted" />
-
-        {/* Quiet and last: rare and irreversible, kept apart from the rows above
-            so it doesn't sit like just another setting. */}
-        <button
-          type="button"
-          onClick={onDeleteAccount}
-          className="mt-4 w-full text-center text-xs text-muted underline underline-offset-4"
-        >
-          {t("profile.deleteAccount")}
-        </button>
-      </div>
-    </div>
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3" stroke="currentColor" strokeWidth="1.8" />
+      <path
+        d="M19.4 13a7.6 7.6 0 0 0 0-2l2-1.6-2-3.4-2.4 1a7.7 7.7 0 0 0-1.7-1L15 3h-4l-.3 2.5a7.7 7.7 0 0 0-1.7 1l-2.4-1-2 3.4L6.6 11a7.6 7.6 0 0 0 0 2l-2 1.6 2 3.4 2.4-1a7.7 7.7 0 0 0 1.7 1L11 21h4l.3-2.5a7.7 7.7 0 0 0 1.7-1l2.4 1 2-3.4-2-1.6Z"
+        stroke="currentColor"
+        strokeWidth="1.4"
+        strokeLinejoin="round"
+      />
+    </svg>
   );
 }
 
@@ -411,6 +202,13 @@ export default function ProfileClient({
   // gear button both open it through this.
   const settingsModal = useUrlModal("settings");
   const settingsOpen = settingsModal.isOpen;
+  const logOut = useLogOut();
+  // From md, Settings is a page (#259). Links that can't know the screen size -
+  // the delete-account page, an old bookmark - still say ?settings=1, so send
+  // them on. The sheet itself never shows there (md:hidden).
+  useEffect(() => {
+    if (settingsOpen && hasTopBar()) router.replace("/settings");
+  }, [settingsOpen, router]);
   const [feedbackOpen, setFeedbackOpen] = useState(false);
   const [hiddenOpen, setHiddenOpen] = useState(false);
   const [tab, setTab] = useState<"shows" | "fanPhotos">(initialTab);
@@ -474,22 +272,6 @@ export default function ProfileClient({
 
   const waitingPhotos = fanPhotos.filter((p) => p.status === "pending").length;
 
-  async function handleLogOut() {
-    // Before anything else: this phone stops being theirs to notify (#253).
-    await forgetPushDevice();
-    const supabase = createClient();
-    await supabase.auth.signOut();
-    // Don't leave this account's offline tickets on the device for the next
-    // person to sign in (#129) — both the web cache and the native mirror.
-    clearOfflineTickets();
-    void clearNativeOfflineTickets();
-    // Wipe any remembered account-switcher sessions (#192) so one person's saved
-    // logins never carry over to the next on a shared device.
-    await clearSwitchOnSignOut();
-    router.replace("/");
-    router.refresh();
-  }
-
   // Friends left the bottom nav (#230 for fans, #258 for everyone else), so
   // every kind of account reaches it from here.
   const friendsRow = (
@@ -545,18 +327,17 @@ export default function ProfileClient({
           type="button"
           onClick={() => settingsModal.open("1")}
           aria-label={t("profile.settingsAria")}
-          className="flex h-10 w-10 items-center justify-center rounded-full bg-surface text-foreground"
+          className="flex h-10 w-10 items-center justify-center rounded-full bg-surface text-foreground md:hidden"
         >
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
-            <circle cx="12" cy="12" r="3" stroke="currentColor" strokeWidth="1.8" />
-            <path
-              d="M19.4 13a7.6 7.6 0 0 0 0-2l2-1.6-2-3.4-2.4 1a7.7 7.7 0 0 0-1.7-1L15 3h-4l-.3 2.5a7.7 7.7 0 0 0-1.7 1l-2.4-1-2 3.4L6.6 11a7.6 7.6 0 0 0 0 2l-2 1.6 2 3.4 2.4-1a7.7 7.7 0 0 0 1.7 1L11 21h4l.3-2.5a7.7 7.7 0 0 0 1.7-1l2.4 1 2-3.4-2-1.6Z"
-              stroke="currentColor"
-              strokeWidth="1.4"
-              strokeLinejoin="round"
-            />
-          </svg>
+          <CogIcon />
         </button>
+        <Link
+          href="/settings"
+          aria-label={t("profile.settingsAria")}
+          className="hidden h-10 w-10 items-center justify-center rounded-full bg-surface text-foreground md:flex"
+        >
+          <CogIcon />
+        </Link>
         </div>
       </div>
 
@@ -640,7 +421,13 @@ export default function ProfileClient({
       ) : (
         <>
           <Suspense>
-            <PayoutReturnDetector onReturn={() => settingsModal.open("1")} />
+            <PayoutReturnDetector
+              onReturn={(payout) =>
+                hasTopBar()
+                  ? router.replace(`/settings?payout=${payout}`)
+                  : settingsModal.open("1")
+              }
+            />
           </Suspense>
 
           {/* Phone only (#242 round 2): on a desktop the bar carries Add Show,
@@ -896,7 +683,7 @@ export default function ProfileClient({
             settingsModal.close();
             setFeedbackOpen(true);
           }}
-          onLogOut={handleLogOut}
+          onLogOut={logOut}
           // Close Settings first so the delete dialog isn't stacked on the sheet.
           onDeleteAccount={() => {
             settingsModal.close();

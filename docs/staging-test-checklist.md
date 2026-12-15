@@ -191,6 +191,15 @@ and redeploy again afterwards.
 - [ ] With the number removed: no popup
 - [ ] In a browser: never
 
+### Settings in a laptop browser (#259)
+
+- [ ] The cog opens Settings as a full page, with the list of sections on the left
+- [ ] Change your photo and bio, save, and see them on your profile
+- [ ] Change your password there, then sign in with the new one
+- [ ] Artist: "Connect payouts" goes to Stripe and comes back to Payouts
+- [ ] Promoter or venue account: "Pro panel" is under More
+- [ ] On the phone, Settings is still the panel that slides up
+
 ## 7. Still to be built or finished first
 
 These get their own checks here once they are on staging.
@@ -200,6 +209,8 @@ These get their own checks here once they are on staging.
 - [ ] **Android.** There is no Android staging app, so #243 and Instagram Stories
       have never run on an Android phone. Needs one real run before the Play Store
       release. Notifications there are separate (#256)
+- [ ] **New app icon (#262).** The cat, on iPhone, Android, the web and both store
+      listings. Waiting for the final files
 - [ ] Anything else Vir adds to staging before the release: add it here
 
 ---
