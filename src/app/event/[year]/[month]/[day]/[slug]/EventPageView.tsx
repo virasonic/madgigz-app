@@ -169,7 +169,12 @@ export async function EventPageView({
           : Promise.resolve(false),
       ])
     : [[], false];
-  const canAddPhotos = attendedThis || scannedIn;
+  // Whoever played the show was there: they add photos without first answering
+  // "Were you here?" about their own gig (addFanPhoto marks it for them).
+  const playedThis =
+    auth.user !== null &&
+    (event.artistId === auth.user.id || tagged.some((a) => a.id === auth.user?.id));
+  const canAddPhotos = attendedThis || scannedIn || playedThis;
 
   // "Your night": an attendee's own photos on a past show, in any status - the
   // artist's approval only gates the public surfaces. null for everyone else,
@@ -177,18 +182,6 @@ export async function EventPageView({
   const me = auth.user;
   const myNight =
     me && isPast && canAddPhotos ? fanPhotos.filter((p) => p.userId === me.id) : null;
-  // Only a fan has a Memories wall (/recuerdos sends everyone else to their
-  // profile), so only a fan is told their photos go onto one. Unknown reads as
-  // "no wall": a missing link is better than one that lands somewhere else.
-  const hasWall =
-    myNight && me
-      ? await supabase
-          .from("profiles")
-          .select("role")
-          .eq("id", me.id)
-          .maybeSingle()
-          .then((r) => r.data?.role === "fan")
-      : false;
 
   // Line-up act name -> profile id, for the ones that are tagged MadGigz artists
   // (or the owner). Non-matching acts stay plain text.
@@ -282,7 +275,7 @@ export async function EventPageView({
         <PublicEventActions event={event} signedIn={signedIn} soldOut={soldOut} isPast={isPast} />
       </div>
 
-      {signedIn && isPast && (
+      {signedIn && isPast && (attendedThis || !playedThis) && (
         <AttendedToggle eventId={event.id} initialAttended={attendedThis} myNightShown={myNight !== null} />
       )}
     </>
@@ -381,7 +374,6 @@ export async function EventPageView({
             eventTitle={event.title}
             photos={myNight}
             userId={me.id}
-            hasWall={hasWall}
             className="mb-6 min-w-0 lg:col-start-2 lg:row-start-2 lg:mb-0 lg:mt-8"
           />
         )}

@@ -16,10 +16,16 @@ import {
 import ProfileClient from "./ProfileClient";
 import { isArtistRole } from "@/lib/roles";
 import { fetchUnreadCount } from "@/lib/notifications";
+import { fetchFanPhotosForEvents } from "@/lib/fan-photos";
 import { hasFiscalIdentity } from "@/lib/fiscal-server";
 import { fetchProAccount } from "@/lib/pro";
 
-export default async function ProfilePage() {
+export default async function ProfilePage({
+  searchParams,
+}: {
+  searchParams: Promise<{ tab?: string | string[] }>;
+}) {
+  const { tab } = await searchParams;
   const supabase = await createClient();
   const user = await fetchCurrentUser(supabase);
   if (!user) redirect("/");
@@ -81,6 +87,25 @@ export default async function ProfilePage() {
     (a, b) => new Date(a.date).getTime() - new Date(b.date).getTime()
   );
 
+  // Fan photos (#195) for the organiser's own Fan photos tab. Shows they run
+  // bring photos in every state (theirs to review); shows they are only tagged
+  // on bring the approved ones, which is what their public page shows too. The
+  // waiting ones are read on their own so a long back catalogue of approved
+  // photos can never push one past the limit.
+  const today = new Date().toISOString().slice(0, 10);
+  const managedPast = shows.filter((s) => s.date < today).map((s) => s.id);
+  const managedIds = new Set(shows.map((s) => s.id));
+  const taggedPast = taggedShows
+    .filter((s) => s.date < today && !managedIds.has(s.id))
+    .map((s) => s.id);
+  const fanPhotos = (
+    await Promise.all([
+      fetchFanPhotosForEvents(supabase, managedPast, ["pending"]),
+      fetchFanPhotosForEvents(supabase, [...managedPast, ...taggedPast], ["approved"]),
+      fetchFanPhotosForEvents(supabase, managedPast, ["hidden"]),
+    ])
+  ).flat();
+
   // The wall now counts scanned-in tickets AND manual "I was there" marks, so the
   // stat tracks the wall (attendedEvents is already that union, deduped).
   const attendedCount = attendedEvents.length;
@@ -99,6 +124,8 @@ export default async function ProfilePage() {
       attendedCount={attendedCount}
       shows={shows}
       taggedShows={taggedShows}
+      fanPhotos={fanPhotos}
+      initialTab={tab === "photos" ? "fanPhotos" : "shows"}
       unreadCount={unreadCount}
       initialIntro={intro}
       fiscalProvided={fiscalProvided}

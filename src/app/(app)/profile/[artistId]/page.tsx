@@ -24,7 +24,7 @@ import {
 import FollowButton from "@/components/artist/FollowButton";
 import FriendButton from "@/components/friends/FriendButton";
 import FanProfileView from "./FanProfileView";
-import { fetchApprovedPhotosForFan, fetchApprovedPhotosForOrganiser } from "@/lib/fan-photos";
+import { fetchApprovedPhotosForFan, fetchFanPhotosForEvents } from "@/lib/fan-photos";
 import Avatar from "@/components/ui/Avatar";
 import SocialLinks from "@/components/ui/SocialLinks";
 import { EventItem } from "@/lib/types";
@@ -179,10 +179,6 @@ export default async function PublicArtistProfilePage({
   // plays through FeedIntroCard in the viewer.
   const contentWithIntro = intro ? [intro, ...contentPosts] : contentPosts;
 
-  // Approved fan photos from this organiser's shows (#195): real content from
-  // the crowd on the page, kept or hidden by the organiser themselves.
-  const fanPhotos = await fetchApprovedPhotosForOrganiser(supabase, artistId);
-
   const roleLabel = artist.proType
     ? artist.proType === "venue"
       ? t("profile.publicRoleVenue")
@@ -208,6 +204,15 @@ export default async function PublicArtistProfilePage({
   const pastShows = visibleShows
     .filter((show) => show.date < today)
     .sort((a, b) => b.date.localeCompare(a.date));
+
+  // Approved fan photos (#195) from every past show this page bills, so an act
+  // gets the crowd's photos from nights a promoter or venue put on as well as
+  // their own. Whoever runs the show is the one who approved them.
+  const fanPhotos = await fetchFanPhotosForEvents(
+    supabase,
+    pastShows.map((show) => show.id),
+    ["approved"]
+  );
 
   // #242 phase D: from lg the header is the wide TikTok/DICE shape - a bigger
   // avatar, the name with its buttons beside it, a stats row (followers,

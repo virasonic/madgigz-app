@@ -6,6 +6,7 @@ import { useMemo, useState, useTransition } from "react";
 import Avatar from "@/components/ui/Avatar";
 import EventCard from "@/components/feed/EventCard";
 import TicketModal from "@/components/feed/TicketModal";
+import BackButton from "@/components/ui/BackButton";
 import FriendButton from "@/components/friends/FriendButton";
 import { createClient } from "@/lib/supabase/client";
 import { toggleSavedEvent } from "@/lib/supabase/queries";
@@ -107,7 +108,11 @@ export default function FriendsClient({
   return (
     <div className="p-4 md:mx-auto md:max-w-2xl">
       <div className="mb-5 flex items-center justify-between">
-        <h1 className="font-display text-2xl text-foreground">{t("friends.title")}</h1>
+        <div className="flex items-center gap-3">
+          {/* On a phone this is reached from the profile, not from a tab. */}
+          <BackButton fallbackHref="/profile" className="md:hidden" />
+          <h1 className="font-display text-2xl text-foreground">{t("friends.title")}</h1>
+        </div>
         {findLink}
       </div>
 

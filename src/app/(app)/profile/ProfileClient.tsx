@@ -11,6 +11,7 @@ import SocialLinks from "@/components/ui/SocialLinks";
 import { buildSocialLinks } from "@/lib/socials";
 import Button from "@/components/ui/Button";
 import ManageShowModal from "@/components/artist/ManageShowModal";
+import OwnFanPhotos from "@/components/fan-photos/OwnFanPhotos";
 import PayoutCard from "@/components/artist/PayoutCard";
 import FiscalIdentityCard from "@/components/artist/FiscalIdentityCard";
 import IntroReel from "@/components/artist/IntroReel";
@@ -31,6 +32,7 @@ import { LOCALES, LOCALE_LABELS } from "@/lib/i18n/config";
 import { useUrlModal } from "@/lib/useUrlModal";
 import { dateLocale } from "@/lib/dates";
 import { isScheduled } from "@/lib/schedule";
+import type { FanPhoto } from "@/lib/fan-photos";
 import { useDragToDismiss } from "@/components/ui/useDragToDismiss";
 import type { ProAccountType } from "@/lib/pro";
 
@@ -364,6 +366,10 @@ interface ProfileClientProps {
   attendedCount: number;
   shows: EventItem[];
   taggedShows: EventItem[];
+  /** Fan photos on the organiser's shows (#195). Empty for fans. */
+  fanPhotos: FanPhoto[];
+  /** Which tab opens: the "waiting" link on Memories lands on the photos. */
+  initialTab: "shows" | "fanPhotos";
   unreadCount: number;
   /** The artist's pinned intro reel (#143), or null. Null for fans. */
   initialIntro: ContentPost | null;
@@ -386,6 +392,8 @@ export default function ProfileClient({
   attendedCount,
   shows,
   taggedShows,
+  fanPhotos,
+  initialTab,
   unreadCount,
   initialIntro,
   fiscalProvided,
@@ -405,6 +413,7 @@ export default function ProfileClient({
   const settingsOpen = settingsModal.isOpen;
   const [feedbackOpen, setFeedbackOpen] = useState(false);
   const [hiddenOpen, setHiddenOpen] = useState(false);
+  const [tab, setTab] = useState<"shows" | "fanPhotos">(initialTab);
   const [deleteOpen, setDeleteOpen] = useState(false);
   // Artist intro reel (#143): local so add/replace/remove reflect immediately.
   const [intro, setIntro] = useState<ContentPost | null>(initialIntro);
@@ -463,6 +472,8 @@ export default function ProfileClient({
     [shows]
   );
 
+  const waitingPhotos = fanPhotos.filter((p) => p.status === "pending").length;
+
   async function handleLogOut() {
     // Before anything else: this phone stops being theirs to notify (#253).
     await forgetPushDevice();
@@ -478,6 +489,18 @@ export default function ProfileClient({
     router.replace("/");
     router.refresh();
   }
+
+  // Friends left the bottom nav (#230 for fans, #258 for everyone else), so
+  // every kind of account reaches it from here.
+  const friendsRow = (
+    <Link
+      href="/friends"
+      className="mb-8 flex items-center justify-between rounded-2xl bg-surface px-4 py-3.5"
+    >
+      <span className="text-sm text-foreground">{t("nav.friends")}</span>
+      <span aria-hidden="true" className="text-muted">→</span>
+    </Link>
+  );
 
   return (
     <div className="p-4 md:mx-auto md:max-w-2xl">
@@ -583,40 +606,37 @@ export default function ProfileClient({
               <p className="text-sm text-muted">{t("profile.saved")}</p>
             </Link>
           </div>
-          <Link
-            href="/friends"
-            className="mb-8 flex items-center justify-between rounded-2xl bg-surface px-4 py-3.5"
-          >
-            <span className="text-sm text-foreground">{t("nav.friends")}</span>
-            <span aria-hidden="true" className="text-muted">→</span>
-          </Link>
+          {friendsRow}
         </>
       ) : !isPro && user.artistStatus !== "approved" ? (
-        <div className="mb-8 rounded-2xl bg-surface p-5 text-center">
-          {user.artistStatus === "rejected" ? (
-            <>
-              <p className="font-heading text-foreground">{t("profile.rejectedTitle")}</p>
-              <p className="mt-1 text-sm text-muted">{t("profile.rejectedBody")}</p>
-            </>
-          ) : claimSubmitted ? (
-            <>
-              <p className="font-heading text-foreground">{t("profile.underReviewTitle")}</p>
-              <p className="mt-1 text-sm text-muted">{t("profile.underReviewBody")}</p>
-            </>
-          ) : (
-            // The claim form used to be reachable only via the confirmation
-            // email's redirect, and mail scanners consume that link before the
-            // artist taps it - so they'd sign in, never see the form, and sit
-            // here being told we were reviewing evidence they never sent.
-            <>
-              <p className="font-heading text-foreground">{t("profile.finishTitle")}</p>
-              <p className="mt-1 text-sm text-muted">{t("profile.finishBody")}</p>
-              <Link href="/signup/artist-profile" className="mt-4 block">
-                <Button>{t("common.continue")}</Button>
-              </Link>
-            </>
-          )}
-        </div>
+        <>
+          <div className="mb-8 rounded-2xl bg-surface p-5 text-center">
+            {user.artistStatus === "rejected" ? (
+              <>
+                <p className="font-heading text-foreground">{t("profile.rejectedTitle")}</p>
+                <p className="mt-1 text-sm text-muted">{t("profile.rejectedBody")}</p>
+              </>
+            ) : claimSubmitted ? (
+              <>
+                <p className="font-heading text-foreground">{t("profile.underReviewTitle")}</p>
+                <p className="mt-1 text-sm text-muted">{t("profile.underReviewBody")}</p>
+              </>
+            ) : (
+              // The claim form used to be reachable only via the confirmation
+              // email's redirect, and mail scanners consume that link before the
+              // artist taps it - so they'd sign in, never see the form, and sit
+              // here being told we were reviewing evidence they never sent.
+              <>
+                <p className="font-heading text-foreground">{t("profile.finishTitle")}</p>
+                <p className="mt-1 text-sm text-muted">{t("profile.finishBody")}</p>
+                <Link href="/signup/artist-profile" className="mt-4 block">
+                  <Button>{t("common.continue")}</Button>
+                </Link>
+              </>
+            )}
+          </div>
+          {friendsRow}
+        </>
       ) : (
         <>
           <Suspense>
@@ -700,103 +720,145 @@ export default function ProfileClient({
             </div>
           </div>
 
-          <h2 className="mb-3 font-heading text-sm uppercase tracking-wide text-muted">
-            {t("profile.upcomingShows")}
-          </h2>
-          {shows.length === 0 && upcomingTagged.length === 0 ? (
-            <p className="mb-8 text-sm text-muted">{t("profile.noShows")}</p>
-          ) : (
-            <div className="mb-8 flex flex-col gap-3">
-              {upcomingShows.length === 0 && upcomingTagged.length === 0 && pastShows.length === 0 ? (
-                <p className="text-sm text-muted">{t("profile.allHidden")}</p>
-              ) : upcomingShows.length === 0 && upcomingTagged.length === 0 ? (
-                <p className="text-sm text-muted">{t("profile.noUpcomingShows")}</p>
-              ) : (
-                <>
-                  {upcomingShows.map((show) => (
-                    <ShowRow key={show.id} show={show} onOpen={() => setActiveShow(show)} />
-                  ))}
-                  {/* Upcoming shows you're tagged on, shown here too (read-only). */}
-                  {upcomingTagged.map((show) => (
-                    <TaggedShowCard
-                      key={`up-tag-${show.id}`}
-                      show={show}
-                      onOpen={() => setActiveTaggedShow(show)}
-                    />
-                  ))}
-                </>
-              )}
+          {friendsRow}
 
-              {/* Past shows separated (#141): still the artist's to manage (sales,
-                  content), but not mixed in with what's coming up. */}
-              {pastShows.length > 0 && (
-                <>
-                  <h3 className="mb-1 mt-4 font-heading text-sm uppercase tracking-wide text-muted">
-                    {t("profile.pastShows")}
-                  </h3>
-                  {pastShows.map((show) => (
-                    <ShowRow key={show.id} show={show} onOpen={() => setActiveShow(show)} />
-                  ))}
-                </>
-              )}
-
-              {/* Hidden shows are the ones an artist has deliberately parked -
-                  still theirs to manage, but not what they came to the page
-                  for, so they stay folded away until asked for. */}
-              {hiddenShows.length > 0 && (
-                <>
-                  <button
-                    onClick={() => setHiddenOpen((open) => !open)}
-                    aria-expanded={hiddenOpen}
-                    className="flex items-center gap-2 self-start py-1 text-sm font-heading text-muted"
+          {/* The same split as the public page: shows, and the crowd's photos.
+              The count is what is waiting for this account to review. */}
+          <div role="tablist" className="mb-6 flex border-b border-surface-raised">
+            {(
+              [
+                ["shows", t("profile.tabShows")],
+                ["fanPhotos", t("profile.tabFanPhotos")],
+              ] as const
+            ).map(([key, label]) => (
+              <button
+                key={key}
+                type="button"
+                role="tab"
+                aria-selected={tab === key}
+                onClick={() => setTab(key)}
+                className={`flex flex-1 items-center justify-center gap-2 py-2 text-sm transition ${
+                  tab === key
+                    ? "border-b-2 border-primary-bright font-heading text-foreground"
+                    : "text-muted hover:text-foreground"
+                }`}
+              >
+                {label}
+                {key === "fanPhotos" && waitingPhotos > 0 && (
+                  <span
+                    aria-label={t("fanPhotos.ownWaitingCount", { count: waitingPhotos })}
+                    className="min-w-5 rounded-full bg-primary px-1.5 py-0.5 text-center font-heading text-[11px] leading-none text-foreground"
                   >
-                    <svg
-                      width="14"
-                      height="14"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      aria-hidden="true"
-                      className={`transition-transform duration-150 ${hiddenOpen ? "rotate-90" : ""}`}
-                    >
-                      <path
-                        d="M9 6l6 6-6 6"
-                        stroke="currentColor"
-                        strokeWidth="2.2"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                      />
-                    </svg>
-                    {t("profile.hiddenShows")} ({hiddenShows.length})
-                  </button>
-                  {hiddenOpen &&
-                    hiddenShows.map((show) => (
-                      <ShowRow key={show.id} show={show} onOpen={() => setActiveShow(show)} />
-                    ))}
-                </>
-              )}
-            </div>
-          )}
+                    {waitingPhotos}
+                  </span>
+                )}
+              </button>
+            ))}
+          </div>
 
-          {/* Kept apart from Your Shows on purpose: these belong to someone
-              else, so tapping opens the show read-only - details and content,
-              no editing, no takings. It used to link to /profile/{artistId},
-              which 404s for a show with no owning artist (anything created from
-              the admin panel) and was the wrong destination even when it
-              didn't - you want the show, not the promoter's profile. */}
-          {taggedShows.length > 0 && (
+          {tab === "fanPhotos" ? (
+            <OwnFanPhotos photos={fanPhotos} shows={shows} taggedShows={taggedShows} />
+          ) : (
             <>
               <h2 className="mb-3 font-heading text-sm uppercase tracking-wide text-muted">
-                {t("profile.taggedIn")}
+                {t("profile.upcomingShows")}
               </h2>
-              <div className="mb-8 flex flex-col gap-3">
-                {taggedShows.map((show) => (
-                  <TaggedShowCard
-                    key={show.id}
-                    show={show}
-                    onOpen={() => setActiveTaggedShow(show)}
-                  />
-                ))}
-              </div>
+              {shows.length === 0 && upcomingTagged.length === 0 ? (
+                <p className="mb-8 text-sm text-muted">{t("profile.noShows")}</p>
+              ) : (
+                <div className="mb-8 flex flex-col gap-3">
+                  {upcomingShows.length === 0 && upcomingTagged.length === 0 && pastShows.length === 0 ? (
+                    <p className="text-sm text-muted">{t("profile.allHidden")}</p>
+                  ) : upcomingShows.length === 0 && upcomingTagged.length === 0 ? (
+                    <p className="text-sm text-muted">{t("profile.noUpcomingShows")}</p>
+                  ) : (
+                    <>
+                      {upcomingShows.map((show) => (
+                        <ShowRow key={show.id} show={show} onOpen={() => setActiveShow(show)} />
+                      ))}
+                      {/* Upcoming shows you're tagged on, shown here too (read-only). */}
+                      {upcomingTagged.map((show) => (
+                        <TaggedShowCard
+                          key={`up-tag-${show.id}`}
+                          show={show}
+                          onOpen={() => setActiveTaggedShow(show)}
+                        />
+                      ))}
+                    </>
+                  )}
+
+                  {/* Past shows separated (#141): still the artist's to manage (sales,
+                      content), but not mixed in with what's coming up. */}
+                  {pastShows.length > 0 && (
+                    <>
+                      <h3 className="mb-1 mt-4 font-heading text-sm uppercase tracking-wide text-muted">
+                        {t("profile.pastShows")}
+                      </h3>
+                      {pastShows.map((show) => (
+                        <ShowRow key={show.id} show={show} onOpen={() => setActiveShow(show)} />
+                      ))}
+                    </>
+                  )}
+
+                  {/* Hidden shows are the ones an artist has deliberately parked -
+                      still theirs to manage, but not what they came to the page
+                      for, so they stay folded away until asked for. */}
+                  {hiddenShows.length > 0 && (
+                    <>
+                      <button
+                        onClick={() => setHiddenOpen((open) => !open)}
+                        aria-expanded={hiddenOpen}
+                        className="flex items-center gap-2 self-start py-1 text-sm font-heading text-muted"
+                      >
+                        <svg
+                          width="14"
+                          height="14"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          aria-hidden="true"
+                          className={`transition-transform duration-150 ${hiddenOpen ? "rotate-90" : ""}`}
+                        >
+                          <path
+                            d="M9 6l6 6-6 6"
+                            stroke="currentColor"
+                            strokeWidth="2.2"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                          />
+                        </svg>
+                        {t("profile.hiddenShows")} ({hiddenShows.length})
+                      </button>
+                      {hiddenOpen &&
+                        hiddenShows.map((show) => (
+                          <ShowRow key={show.id} show={show} onOpen={() => setActiveShow(show)} />
+                        ))}
+                    </>
+                  )}
+                </div>
+              )}
+
+              {/* Kept apart from Your Shows on purpose: these belong to someone
+                  else, so tapping opens the show read-only - details and content,
+                  no editing, no takings. It used to link to /profile/{artistId},
+                  which 404s for a show with no owning artist (anything created from
+                  the admin panel) and was the wrong destination even when it
+                  didn't - you want the show, not the promoter's profile. */}
+              {taggedShows.length > 0 && (
+                <>
+                  <h2 className="mb-3 font-heading text-sm uppercase tracking-wide text-muted">
+                    {t("profile.taggedIn")}
+                  </h2>
+                  <div className="mb-8 flex flex-col gap-3">
+                    {taggedShows.map((show) => (
+                      <TaggedShowCard
+                        key={show.id}
+                        show={show}
+                        onOpen={() => setActiveTaggedShow(show)}
+                      />
+                    ))}
+                  </div>
+                </>
+              )}
             </>
           )}
         </>

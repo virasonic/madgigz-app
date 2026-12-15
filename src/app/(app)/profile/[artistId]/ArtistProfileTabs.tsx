@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import ArtistShowsGrid from "./ArtistShowsGrid";
 import ArtistContentGrid from "./ArtistContentGrid";
-import FanPhotoStrip from "@/components/fan-photos/FanPhotoStrip";
+import FanPhotoGrid from "@/components/fan-photos/FanPhotoGrid";
 import type { FanPhoto } from "@/lib/fan-photos";
 import { ContentPost, EventItem } from "@/lib/types";
 import { useT } from "@/lib/i18n/LocaleProvider";
@@ -86,7 +86,7 @@ export default function ArtistProfileTabs({
             initialSavedIds={savedIds}
           />
         )}
-        {tab === "fanPhotos" && <FanPhotoStrip photos={fanPhotos} className="mt-4" />}
+        {tab === "fanPhotos" && <FanPhotoGrid photos={fanPhotos} events={past} className="mt-4" />}
       </div>
     </div>
   );
