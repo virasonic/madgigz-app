@@ -237,7 +237,7 @@ export default function ContentReelCard({
         </span>
 
         <div>
-          <h2 className="font-display text-2xl text-foreground">{event.title}</h2>
+          <h2 className="font-heading text-2xl font-semibold text-foreground">{event.title}</h2>
           <p className="mt-1 text-sm text-muted">{event.venue}</p>
           <p className="text-sm text-muted">
             {formatDate(event.date, dl)} · {event.time}
@@ -255,7 +255,7 @@ export default function ContentReelCard({
         >
           {/* Externally-ticketed shows aren't sold through MadGigz, so the button
               is informational, not a buy (#173). */}
-          <span className="font-display text-foreground">
+          <span className="font-heading font-semibold text-foreground">
             {event.ticketing?.mode === "external" ? t("feed.moreInfo") : t("feed.getTickets")}
           </span>
           <span className="font-heading text-foreground">€{event.price}</span>
