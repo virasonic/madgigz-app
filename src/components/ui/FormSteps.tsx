@@ -14,14 +14,26 @@ export interface FormStep {
 // where the form is the phone column it always was. The active step follows
 // the section nearest the top of the viewport (IntersectionObserver, set only
 // from its callback - never synchronously in the effect body).
-export default function FormSteps({ steps }: { steps: FormStep[] }) {
+// `numbered={false}` drops the numbers for a page that isn't filled in order
+// (Settings, #259).
+export default function FormSteps({
+  steps,
+  numbered = true,
+}: {
+  steps: FormStep[];
+  numbered?: boolean;
+}) {
   const [active, setActive] = useState(steps[0]?.id ?? "");
 
   useEffect(() => {
+    // The callback only hears about sections that changed, so keep the set:
+    // when short ones share the band, the topmost is the current one.
+    const inBand = new Set<string>();
     const observer = new IntersectionObserver(
       (entries) => {
-        const hit = entries.find((e) => e.isIntersecting);
-        if (hit) setActive(hit.target.id);
+        entries.forEach((e) => (e.isIntersecting ? inBand.add(e.target.id) : inBand.delete(e.target.id)));
+        const top = steps.find((step) => inBand.has(step.id));
+        if (top) setActive(top.id);
       },
       // A band across the upper third of the viewport: a section becomes the
       // current one as its top crosses into it.
@@ -43,17 +55,21 @@ export default function FormSteps({ steps }: { steps: FormStep[] }) {
             <button
               type="button"
               onClick={() => document.getElementById(step.id)?.scrollIntoView({ behavior: "smooth", block: "start" })}
-              className={`flex w-full items-center gap-3 rounded-full py-2 pl-1 pr-3 text-left font-heading text-sm transition-colors ${
-                current ? "text-foreground" : "text-muted hover:text-foreground"
+              className={`flex w-full items-center gap-3 rounded-full py-2 pr-3 text-left font-heading text-sm transition-colors ${
+                numbered ? "pl-1" : "pl-4"
+              } ${current ? "text-foreground" : "text-muted hover:text-foreground"} ${
+                current && !numbered ? "bg-surface" : ""
               }`}
             >
-              <span
-                className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full border text-xs transition-colors ${
-                  current ? "border-primary-bright bg-primary text-foreground" : "border-muted/30"
-                }`}
-              >
-                {i + 1}
-              </span>
+              {numbered && (
+                <span
+                  className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full border text-xs transition-colors ${
+                    current ? "border-primary-bright bg-primary text-foreground" : "border-muted/30"
+                  }`}
+                >
+                  {i + 1}
+                </span>
+              )}
               {step.label}
             </button>
           </li>

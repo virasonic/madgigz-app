@@ -15,7 +15,7 @@ export default function PreferencesClient({
 }) {
   const { t } = useT();
   return (
-    <div className="mx-auto w-full max-w-md px-5 pb-24">
+    <div className="mx-auto w-full max-w-md px-5 pb-24 md:max-w-2xl">
       <header className="flex items-center gap-3 pb-2 pt-4">
         <BackButton fallbackHref="/feed" />
         <h1 className="font-display text-2xl text-foreground">{t("preferences.title")}</h1>

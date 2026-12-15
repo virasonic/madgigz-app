@@ -31,6 +31,7 @@ export default function robots(): MetadataRoute.Robots {
           // in the sitemap. The private own-profile view at the bare /profile
           // still redirects a guest to sign-in, which is a harmless soft gate.
           "/saved",
+          "/settings",
           "/signin",
           "/signup",
           "/tickets",

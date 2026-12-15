@@ -45,7 +45,7 @@ interface NavItem {
 //
 // Personal rows a guest can't use route to the sign-in modal (with next) in
 // place, rather than to a page that would just bounce them (#211a).
-const GUEST_GATED = new Set(["/saved", "/recuerdos", "/friends", "/notifications", "/profile", "/profile?settings=1"]);
+const GUEST_GATED = new Set(["/saved", "/recuerdos", "/friends", "/notifications", "/profile", "/settings"]);
 
 export interface TopNavProps {
   role: Role;
@@ -277,16 +277,14 @@ export default function TopNav({
                 >
                   {isArtistRole(role) ? NoteIcon(pathname === "/profile") : PersonIcon(pathname === "/profile")}
                 </Link>
-                {/* Opens the same ?settings=1 sheet (useUrlModal) ProfileClient
-                    renders, so from any page this lands on the profile with
-                    Settings open. Never active, like Announcements. */}
+                {/* A page of its own (#259); the phone's sheet is ProfileClient's. */}
                 <Link
-                  href="/profile?settings=1"
+                  href="/settings"
                   title={t("settings.title")}
                   aria-label={t("settings.title")}
-                  className={iconButton(false)}
+                  className={iconButton(pathname === "/settings")}
                 >
-                  {GearIcon(false)}
+                  {GearIcon(pathname === "/settings")}
                 </Link>
               </>
             )}
