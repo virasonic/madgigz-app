@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { FormEvent, useState } from "react";
 import BackButton from "@/components/ui/BackButton";
+import ResendButton from "@/components/auth/ResendButton";
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
 import { createClient } from "@/lib/supabase/client";
@@ -16,34 +17,36 @@ export default function ForgotPasswordPage() {
   const [email, setEmail] = useState("");
   const [error, setError] = useState<string | undefined>();
   const [submitting, setSubmitting] = useState(false);
-  const [resent, setResent] = useState(false);
   const [code, setCode] = useState("");
   const [codeError, setCodeError] = useState<string | undefined>();
   const [verifying, setVerifying] = useState(false);
 
   async function sendResetLink() {
-    setSubmitting(true);
-    const supabase = createClient();
-    await supabase.auth.resetPasswordForEmail(email, {
+    const { error: sendError } = await createClient().auth.resetPasswordForEmail(email, {
       redirectTo: `${window.location.origin}/auth/confirm`,
     });
-    setSubmitting(false);
-    setSent(true);
+    return sendError;
   }
 
-  function handleSubmit(event: FormEvent) {
+  async function handleSubmit(event: FormEvent) {
     event.preventDefault();
     if (!/^\S+@\S+\.\S+$/.test(email)) {
       setError(t("signup.errorEmail"));
       return;
     }
     setError(undefined);
-    sendResetLink();
-  }
-
-  async function handleResend() {
-    await sendResetLink();
-    setResent(true);
+    setSubmitting(true);
+    const sendError = await sendResetLink();
+    setSubmitting(false);
+    // "You can only request this after N seconds": the email from a moment ago
+    // is still good, so carry on to the inbox screen. Anything else means none
+    // was sent, and claiming one was leaves people waiting for nothing.
+    if (sendError && !/after \d+ seconds/i.test(sendError.message)) {
+      console.error("reset email refused:", sendError.message);
+      setError(t("verifyEmail.resendFailed"));
+      return;
+    }
+    setSent(true);
   }
 
   // The code path, same as signup's verify-email screen: the emailed link opens
@@ -99,9 +102,7 @@ export default function ForgotPasswordPage() {
           </form>
 
           <div className="mt-4 w-full max-w-xs">
-            <Button variant="ghost" onClick={handleResend} disabled={submitting}>
-              {resent ? t("verifyEmail.resent") : t("forgotPassword.resend")}
-            </Button>
+            <ResendButton label={t("forgotPassword.resend")} onSend={sendResetLink} />
           </div>
 
           <p className="mt-6 text-sm text-muted">
