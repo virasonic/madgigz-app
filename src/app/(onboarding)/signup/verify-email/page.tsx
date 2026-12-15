@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
+import ResendButton from "@/components/auth/ResendButton";
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
 import { createClient } from "@/lib/supabase/client";
@@ -16,7 +17,6 @@ function VerifyEmailContent() {
   // Kept on the resend so a second link lands the person on the same event the
   // first one would have - a shared gig shouldn't be lost to a bounced email.
   const next = safeNext(searchParams.get("next"));
-  const [resent, setResent] = useState(false);
 
   const router = useRouter();
   const [code, setCode] = useState("");
@@ -56,7 +56,7 @@ function VerifyEmailContent() {
 
   async function handleResend() {
     const supabase = createClient();
-    await supabase.auth.resend({
+    const { error } = await supabase.auth.resend({
       type: "signup",
       email,
       options: {
@@ -65,7 +65,7 @@ function VerifyEmailContent() {
         }`,
       },
     });
-    setResent(true);
+    return error;
   }
 
   return (
@@ -94,9 +94,7 @@ function VerifyEmailContent() {
       </form>
 
       <div className="mt-4 w-full max-w-xs">
-        <Button variant="ghost" onClick={handleResend}>
-          {resent ? t("verifyEmail.resent") : t("verifyEmail.resend")}
-        </Button>
+        <ResendButton label={t("verifyEmail.resend")} onSend={handleResend} />
       </div>
 
       {/* Once confirmed, this screen must not be a dead end. It matters most in
