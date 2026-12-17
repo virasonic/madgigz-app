@@ -259,6 +259,8 @@ the fan-photo address check (#249) and the Instagram hand-off code, hidden until
 release (#228). **Only notifications (#253) and the new posting flow (#243) still wait for
 the store release**, plus MGZ Staging's own code (#244). Steps 075 and 077 in part 2 below were
 done on prod on 17 Dec; the two emails are still due.
+**Use the `confirm-signup.html` of 17 Dec or later, on staging too:** the earlier copy had no
+code, and the sign-up screen asks for one.
 
 In this order. Each one is done by hand, and the order matters.
 
