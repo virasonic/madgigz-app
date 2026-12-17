@@ -257,8 +257,8 @@ Also on prod since 15 Dec 2026 (`7298ecb`), at Vir's request: Memories for artis
 photos on the profile (#257, #258), the ways back on the phone and the reset code (#252),
 the fan-photo address check (#249) and the Instagram hand-off code, hidden until the store
 release (#228). **Only notifications (#253) and the new posting flow (#243) still wait for
-the store release**, plus MGZ Staging's own code (#244). Steps 075, 077 and the emails in
-part 2 below are now due on prod.
+the store release**, plus MGZ Staging's own code (#244). Step 075 in part 2 below was done on
+prod on 17 Dec; 077 and the emails are still due.
 
 In this order. Each one is done by hand, and the order matters.
 
