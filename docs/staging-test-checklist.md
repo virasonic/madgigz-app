@@ -276,6 +276,7 @@ In this order. Each one is done by hand, and the order matters.
    - Vercel **Production**: `NEXT_PUBLIC_META_APP_ID`, or the Instagram button
      stays hidden
    - Supabase **prod**: run `addendum_077_ticket_buyer_name.sql` (#240)
+   - Supabase **prod**: run `addendum_078_scrub_deleted_logins.sql` (#264)
    - Supabase **prod** → Auth → Email Templates: paste
      `supabase/email-templates/reset-password.html` into Reset Password and
      `confirm-signup.html` into Confirm signup

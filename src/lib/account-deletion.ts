@@ -227,14 +227,29 @@ export async function purgeAccount(
   // expiry yet. When the "purge past retention" job lands, these columns go in
   // it alongside the tombstoned tickets. The privacy policy discloses this
   // category and its retention basis; if that changes here, change it there.
+  //
+  // user_metadata is MERGED, so `{}` removes nothing: each key has to be nulled
+  // by name, or the old email, name and date of birth stay on the login (#264).
+  const { data: login } = await admin.auth.admin.getUserById(profileId);
   const { error: authError } = await admin.auth.admin.updateUserById(profileId, {
     email: `deleted-${profileId}@deleted.madgigz.invalid`,
     password: crypto.randomUUID() + crypto.randomUUID(),
     ban_duration: "876000h", // 100 years; Supabase has no "forever"
-    user_metadata: {},
+    user_metadata: Object.fromEntries(
+      Object.keys(login?.user?.user_metadata ?? {}).map((key) => [key, null])
+    ),
   });
-
   if (authError) return { ok: false, error: authError.message };
+
+  // The Google/Apple link keeps the old address, which blocks that person from
+  // ever signing up again. Only SQL can remove it (addendum_078). Logged rather
+  // than failed: the purge is done by now, and re-running 078 catches leftovers.
+  const { data: scrubbed, error: loginError } = await admin.rpc("scrub_deleted_login", {
+    p_user: profileId,
+  });
+  if (loginError || !scrubbed)
+    console.error("scrub_deleted_login failed:", loginError ?? "account not recognised as purged");
+
   return { ok: true };
 }
 
